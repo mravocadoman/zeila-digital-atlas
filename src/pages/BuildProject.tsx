@@ -79,7 +79,14 @@ const BuildProject = () => {
                     {build.features.map((f) => (
                       <li key={f} className="flex gap-3 text-[15px] leading-relaxed">
                         <span className="text-muted-foreground" aria-hidden="true">–</span>
-                        <span>{f}</span>
+                        <span>{/^[^:]{2,32}: /.test(f) ? (
+                          <>
+                            <b className="font-semibold text-white">{f.slice(0, f.indexOf(": ") + 1)}</b>
+                            {f.slice(f.indexOf(": ") + 1)}
+                          </>
+                        ) : (
+                          f
+                        )}</span>
                       </li>
                     ))}
                   </ul>
