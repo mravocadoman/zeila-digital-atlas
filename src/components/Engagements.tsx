@@ -1,4 +1,5 @@
 import { useReveal } from "@/hooks/use-reveal";
+import { Check } from "lucide-react";
 import { SectionHeader } from "@/components/system";
 
 
@@ -107,7 +108,7 @@ const EngagementRow = ({ e, index }: { e: Engagement; index: number }) => {
       <ul className="mt-4 space-y-1">
         {e.deliverables.map((d) => (
           <li key={d} className="flex gap-2.5 text-sm leading-relaxed text-foreground">
-            <span className="text-muted-foreground" aria-hidden="true">–</span>
+            <Check className="h-4 w-4 mt-[3px] flex-none text-brand-cyan" strokeWidth={2} aria-hidden="true" />
             {d}
           </li>
         ))}

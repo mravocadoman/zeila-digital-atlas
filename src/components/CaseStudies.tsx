@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useReveal } from "@/hooks/use-reveal";
 import { T, useLang } from "@/i18n/lang";
-import { SectionHeader } from "@/components/system";
+import { Rail, SectionHeader } from "@/components/system";
 
 const getCaseStudies = (t: T) => [
   {
@@ -112,67 +110,10 @@ const StudyCard = ({ study }: { study: Study }) => {
   );
 };
 
-/**
- * A slider, done so it doesn't repeat the original's mistake.
- *
- * The first carousel showed one of five with nothing saying there were more,
- * so four were effectively invisible. This one shows three at desktop, two on
- * tablet, and one with the next peeking in on mobile; it says where you are
- * ("1-3 of 5"); and it is native CSS scroll-snap, so trackpad swipes, touch
- * momentum and keyboard arrows all work without a library.
- */
-const scrollBehavior = (): ScrollBehavior =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ? "auto"
-    : "smooth";
-
+/* Case studies ride the shared Rail (system.tsx): three at desktop, a count, prev/next. */
 const CaseStudies = () => {
   const reveal = useReveal<HTMLElement>();
   const { t } = useLang();
-  const caseStudies = getCaseStudies(t);
-  const track = useRef<HTMLDivElement>(null);
-  const [first, setFirst] = useState(0);
-  const [perView, setPerView] = useState(1);
-
-  const measure = useCallback(() => {
-    const el = track.current;
-    if (!el || !el.firstElementChild) return;
-    const card = (el.firstElementChild as HTMLElement).getBoundingClientRect()
-      .width;
-    const gap = parseFloat(getComputedStyle(el).columnGap || "0") || 0;
-    const step = card + gap;
-    setPerView(Math.max(1, Math.round((el.clientWidth + gap) / step)));
-    setFirst(
-      Math.min(caseStudies.length - 1, Math.round(el.scrollLeft / step)),
-    );
-  }, [caseStudies.length]);
-
-  useEffect(() => {
-    measure();
-    const el = track.current;
-    el?.addEventListener("scroll", measure, { passive: true });
-    window.addEventListener("resize", measure);
-    return () => {
-      el?.removeEventListener("scroll", measure);
-      window.removeEventListener("resize", measure);
-    };
-  }, [measure]);
-
-  const scrollByCards = (dir: 1 | -1) => {
-    const el = track.current;
-    if (!el || !el.firstElementChild) return;
-    const card = (el.firstElementChild as HTMLElement).getBoundingClientRect()
-      .width;
-    const gap = parseFloat(getComputedStyle(el).columnGap || "0") || 0;
-    el.scrollBy({ left: dir * (card + gap), behavior: scrollBehavior() });
-  };
-
-  const last = Math.min(first + perView, caseStudies.length);
-  const atStart = first <= 0;
-  const atEnd = last >= caseStudies.length;
-
-  const arrow =
-    "h-11 w-11 grid place-items-center rounded border border-brand-outline text-white hover:border-white disabled:opacity-30 disabled:hover:border-brand-outline transition-colors";
 
   return (
     <section id="case-studies" ref={reveal.ref} className={`container section ${reveal.className}`}>
@@ -181,38 +122,11 @@ const CaseStudies = () => {
         title={t("Case studies.", "Rezultāti, nevis solījumi.")}
         lead={t("Coffee, fashion, coaching, training courses and an EU program, with the numbers.", "No e-komercijas līdz koučingam, no modes līdz fintech.")}
       />
-
-      <div
-        ref={track}
-        tabIndex={0}
-        role="region"
-        aria-label={t("Case studies, scroll horizontally", "Rezultāti, ritini uz sāniem")}
-        className="mt-14 flex gap-7 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {caseStudies.map((s) => (
-          <div
-            key={s.company}
-            className="snap-start shrink-0 basis-[86%] sm:basis-[calc((100%_-_1.75rem)/2)] lg:basis-[calc((100%_-_3.5rem)/3)]"
-          >
-            <StudyCard study={s} />
-          </div>
+      <Rail label="Case studies" noun="case study" className="mt-14">
+        {getCaseStudies(t).map((s) => (
+          <StudyCard key={s.company} study={s} />
         ))}
-      </div>
-
-      <div className="flex items-center justify-between gap-4 mt-6">
-        <span className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-          {first + 1}
-          {last - first > 1 ? `–${last}` : ""} {t("of", "no")} {caseStudies.length}
-        </span>
-        <div className="flex gap-3">
-          <button type="button" onClick={() => scrollByCards(-1)} disabled={atStart} aria-label={t("Previous case study", "Iepriekšējais piemērs")} className={arrow}>
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button type="button" onClick={() => scrollByCards(1)} disabled={atEnd} aria-label={t("Next case study", "Nākamais piemērs")} className={arrow}>
-            <ChevronRight className="h-5 w-5" />
-          </button>
-        </div>
-      </div>
+      </Rail>
     </section>
   );
 };

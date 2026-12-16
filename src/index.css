@@ -194,6 +194,18 @@
     background: #0c0c12;
   }
 
+  /* The icon ring (IconTile in system.tsx): one size, thin stroke, cyan on the ground. */
+  .icon-tile {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    border: 1px solid #2a2a36;
+    color: #22d3ee;
+  }
+
   /* A raised panel: case studies, quotes, the form. */
   .panel {
     background: #0c0c12;

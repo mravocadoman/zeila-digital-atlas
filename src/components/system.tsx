@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { Children, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import { useCountUp } from "@/hooks/use-count-up";
 
 /*
@@ -72,3 +73,125 @@ export const CtaBand = ({
     <div className="flex flex-wrap justify-center gap-3 mt-8">{children}</div>
   </div>
 );
+
+/** One icon at the one size: 18px, 1.5 stroke, cyan, in a 40px ring. Every icon on the site goes through this. */
+export const IconTile = ({ icon: Icon, className = "" }: { icon: LucideIcon; className?: string }) => (
+  <span className={`icon-tile ${className}`} aria-hidden="true">
+    <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} />
+  </span>
+);
+
+/** A block heading inside a section: icon, left-aligned h3, an optional count. */
+export const SubHead = ({ icon, title, count }: { icon: LucideIcon; title: ReactNode; count?: number }) => (
+  <div className="flex items-center gap-3.5">
+    <IconTile icon={icon} />
+    <h3 className="text-xl">
+      {title}
+      {count !== undefined && <span className="text-muted-foreground font-normal"> ({count})</span>}
+    </h3>
+  </div>
+);
+
+/**
+ * The card carousel (case studies, /about's appearances and courses). Native CSS scroll-snap, so trackpad
+ * swipes, touch momentum and arrow keys on the focused track work without a library. Three cards at desktop,
+ * two on tablet, one with the next peeking in on phones; a "1–3 of 11" count and prev/next buttons below.
+ * Every card is in the DOM and reachable by scrolling, so nothing depends on the buttons or on animation.
+ */
+const scrollBehavior = (): ScrollBehavior =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+export const Rail = ({
+  label,
+  noun,
+  children,
+  className = "",
+}: {
+  /** Accessible name of the track, e.g. "Guest appearances". */
+  label: string;
+  /** Singular, for the buttons: "Previous appearance". */
+  noun: string;
+  children: ReactNode;
+  className?: string;
+}) => {
+  const items = Children.toArray(children);
+  const n = items.length;
+  const track = useRef<HTMLDivElement>(null);
+  const [first, setFirst] = useState(0);
+  const [perView, setPerView] = useState(1);
+  const [atEnd, setAtEnd] = useState(n <= 1);
+
+  const step = () => {
+    const el = track.current;
+    if (!el?.firstElementChild) return 0;
+    const gap = parseFloat(getComputedStyle(el).columnGap || "0") || 0;
+    return el.firstElementChild.getBoundingClientRect().width + gap;
+  };
+
+  const measure = useCallback(() => {
+    const el = track.current;
+    const s = step();
+    if (!el || !s) return;
+    const gap = s - el.firstElementChild!.getBoundingClientRect().width;
+    const view = Math.max(1, Math.round((el.clientWidth + gap) / s));
+    const end = el.scrollLeft >= el.scrollWidth - el.clientWidth - 2;
+    setPerView(view);
+    setAtEnd(end);
+    setFirst(end ? Math.max(0, n - view) : Math.min(n - 1, Math.round(el.scrollLeft / s)));
+  }, [n]);
+
+  useEffect(() => {
+    measure();
+    const el = track.current;
+    el?.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      el?.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [measure]);
+
+  const go = (dir: 1 | -1) => {
+    track.current?.scrollBy({ left: dir * step(), behavior: scrollBehavior() });
+  };
+
+  const last = Math.min(first + perView, n);
+  const arrow =
+    "h-11 w-11 grid place-items-center rounded border border-brand-outline text-white hover:border-white disabled:opacity-30 disabled:hover:border-brand-outline transition-colors";
+
+  return (
+    <div className={className}>
+      <div
+        ref={track}
+        tabIndex={0}
+        role="region"
+        aria-label={`${label}, scroll horizontally`}
+        className="flex gap-7 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {items.map((item, i) => (
+          <div
+            key={i}
+            className="snap-start shrink-0 basis-[86%] sm:basis-[calc((100%_-_1.75rem)/2)] lg:basis-[calc((100%_-_3.5rem)/3)]"
+          >
+            {item}
+          </div>
+        ))}
+      </div>
+
+      <div className="flex items-center justify-between gap-4 mt-6">
+        <span className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+          {first + 1}
+          {last - first > 1 ? `–${last}` : ""} of {n}
+        </span>
+        <div className="flex gap-3">
+          <button type="button" onClick={() => go(-1)} disabled={first <= 0} aria-label={`Previous ${noun}`} className={arrow}>
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button type="button" onClick={() => go(1)} disabled={atEnd} aria-label={`Next ${noun}`} className={arrow}>
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

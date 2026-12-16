@@ -59,12 +59,19 @@ const Timeline = () => {
         title="Where I've worked"
         lead="Buying ads, teaching and running my own businesses, newest first."
       />
-      <ol className="mt-14 border-b border-border">
-        {milestones.map((m) => (
-          <li key={`${m.company}-${m.period}`} className="border-t border-border py-6 grid md:grid-cols-[13rem_minmax(0,1fr)] gap-x-7 gap-y-1">
-            <span className="text-[13px] text-muted-foreground tabular-nums md:pt-1">{m.period}</span>
-            <div>
-              <h3 className="text-[19px]">
+      {/* A vertical line with a cyan dot per job: the period in a left column from md, above the role on phones. */}
+      <ol className="mt-14 relative">
+        {milestones.map((m, i) => (
+          <li key={`${m.company}-${m.period}`} className="md:grid md:grid-cols-[11rem_minmax(0,1fr)] pb-10 last:pb-0">
+            <span className="hidden md:block text-[13px] text-muted-foreground tabular-nums pt-[3px] pr-8 text-right">{m.period}</span>
+            <div className="relative pl-8 md:pl-10">
+              {/* The line runs from this dot to the next one, so it stops at the last job. */}
+              {i < milestones.length - 1 && (
+                <span className="absolute left-[4px] top-[12px] -bottom-[52px] w-px bg-brand-edge" aria-hidden="true" />
+              )}
+              <span className="absolute left-0 top-[7px] h-[9px] w-[9px] rounded-full bg-brand-cyan ring-4 ring-background" aria-hidden="true" />
+              <span className="md:hidden block text-[13px] text-muted-foreground tabular-nums mb-1">{m.period}</span>
+              <h3 className="text-[19px] leading-snug">
                 {m.title} <span className="text-muted-foreground font-normal">at</span> {m.company}
               </h3>
               <p className="text-[15px] leading-relaxed text-foreground mt-1.5 max-w-[68ch]">{m.description}</p>

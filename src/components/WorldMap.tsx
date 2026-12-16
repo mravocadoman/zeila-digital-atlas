@@ -3,59 +3,96 @@ import {
   ComposableMap,
   Geographies,
   Geography,
+  Marker,
   ZoomableGroup,
 } from "react-simple-maps";
-import { useLang } from "@/i18n/lang";
 
 const geoUrl = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
-// ISO 3166-1 numeric codes for visited countries
-const visitedCountryCodes: Record<string, string> = {
-  // Europe
-  "428": "Latvia",
-  "440": "Lithuania", 
-  "233": "Estonia",
-  "616": "Poland",
-  "246": "Finland",
-  "752": "Sweden",
-  "578": "Norway",
-  "191": "Croatia",
-  "642": "Romania",
-  "380": "Italy",
-  "276": "Germany",
-  "208": "Denmark",
-  "724": "Spain",
-  "620": "Portugal",
-  "040": "Austria",
-  "203": "Czechia",
-  "348": "Hungary",
-  "300": "Greece",
-  "792": "Turkey",
-  "268": "Georgia",
-  // Southeast Asia
-  "764": "Thailand",
-  "458": "Malaysia",
-  "360": "Indonesia",
-  "702": "Singapore",
-  "704": "Vietnam",
-  // Middle East
-  "400": "Jordan",
-  "376": "Israel",
-  // Africa
-  "894": "Zambia",
-  "072": "Botswana",
-  // Americas
-  "840": "United States",
-  "170": "Colombia",
-  "484": "Mexico"
-};
+/**
+ * Every country visited, by region: the one list both the map and the region columns in Credentials read, so the
+ * two can't drift. `id` is the ISO 3166-1 numeric code the world-atlas file uses. Countries too small for the
+ * 110m atlas (Singapore is not in it) carry `dot`, a [lon, lat] where the map draws a marker instead.
+ */
+type Country = { name: string; id: string; dot?: [number, number] };
+export const regions: { name: string; description: string; countries: Country[] }[] = [
+  {
+    name: "Europe",
+    description: "Deep understanding of European business culture and digital marketing landscapes",
+    countries: [
+      { name: "Latvia", id: "428" },
+      { name: "Lithuania", id: "440" },
+      { name: "Estonia", id: "233" },
+      { name: "Poland", id: "616" },
+      { name: "Finland", id: "246" },
+      { name: "Sweden", id: "752" },
+      { name: "Norway", id: "578" },
+      { name: "Croatia", id: "191" },
+      { name: "Romania", id: "642" },
+      { name: "Italy", id: "380" },
+      { name: "Germany", id: "276" },
+      { name: "Denmark", id: "208" },
+      { name: "Spain", id: "724" },
+      { name: "Portugal", id: "620" },
+      { name: "France", id: "250" },
+      { name: "Austria", id: "040" },
+      { name: "Czechia", id: "203" },
+      { name: "Slovakia", id: "703" },
+      { name: "Hungary", id: "348" },
+      { name: "Greece", id: "300" },
+      { name: "Turkey", id: "792" },
+      { name: "Georgia", id: "268" },
+    ],
+  },
+  {
+    name: "Asia",
+    description: "Experience with emerging markets and diverse consumer behaviors",
+    countries: [
+      { name: "Thailand", id: "764" },
+      { name: "Malaysia", id: "458" },
+      { name: "Indonesia", id: "360" },
+      { name: "Singapore", id: "702", dot: [103.82, 1.35] },
+      { name: "Vietnam", id: "704" },
+      { name: "Japan", id: "392" },
+      { name: "Sri Lanka", id: "144" },
+    ],
+  },
+  {
+    name: "Middle East",
+    description: "Cross-cultural marketing experience in complex markets",
+    countries: [
+      { name: "Jordan", id: "400" },
+      { name: "Israel", id: "376" },
+    ],
+  },
+  {
+    name: "Africa",
+    description: "Implemented fin-tech and digital marketing solutions in developing economies",
+    countries: [
+      { name: "Zambia", id: "894" },
+      { name: "Botswana", id: "072" },
+      { name: "Egypt", id: "818" },
+    ],
+  },
+  {
+    name: "Americas",
+    description: "Experience across diverse American markets from North to South",
+    countries: [
+      { name: "United States", id: "840" },
+      { name: "Colombia", id: "170" },
+      { name: "Mexico", id: "484" },
+    ],
+  },
+];
 
-const visitedIds = Object.keys(visitedCountryCodes);
+const visited = new Map(regions.flatMap((r) => r.countries).map((c) => [c.id, c]));
+export const countryCount = visited.size;
+/* Europe, Asia (the Middle East included), Africa, North America (US, Mexico), South America (Colombia). */
+export const continentCount = 5;
 
 const WorldMap = () => {
   const [hoveredCountry, setHoveredCountry] = useState<string | null>(null);
   const [tooltipContent, setTooltipContent] = useState("");
-  const { t } = useLang();
 
   return (
     <div className="relative w-full">
@@ -64,7 +101,7 @@ const WorldMap = () => {
           projection="geoMercator"
           projectionConfig={{
             scale: 120,
-            center: [20, 30],
+            center: [0, 30],
           }}
           style={{ width: "100%", height: "auto" }}
         >
@@ -73,7 +110,7 @@ const WorldMap = () => {
               {({ geographies }) =>
                 geographies.map((geo) => {
                   const countryId = geo.id;
-                  const isVisited = visitedIds.includes(countryId);
+                  const isVisited = visited.has(countryId);
                   const isHovered = hoveredCountry === countryId;
 
                   return (
@@ -83,7 +120,7 @@ const WorldMap = () => {
                       onMouseEnter={() => {
                         if (isVisited) {
                           setHoveredCountry(countryId);
-                          setTooltipContent(visitedCountryCodes[countryId] || geo.properties.name);
+                          setTooltipContent(visited.get(countryId)?.name || geo.properties.name);
                         }
                       }}
                       onMouseLeave={() => {
@@ -120,6 +157,16 @@ const WorldMap = () => {
                 })
               }
             </Geographies>
+            {[...visited.values()].filter((c) => c.dot).map((c) => (
+              <Marker
+                key={c.id}
+                coordinates={c.dot!}
+                onMouseEnter={() => setTooltipContent(c.name)}
+                onMouseLeave={() => setTooltipContent("")}
+              >
+                <circle r={2.6} fill="#ffffff" stroke="#0c0c12" strokeWidth={0.6} />
+              </Marker>
+            ))}
           </ZoomableGroup>
         </ComposableMap>
       </div>
@@ -137,11 +184,11 @@ const WorldMap = () => {
       <div className="flex justify-center gap-8 mt-6">
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 bg-white rounded-sm" />
-          <span className="text-sm text-muted-foreground">{t("Visited", "Apmeklēta")}</span>
+          <span className="text-sm text-muted-foreground">Visited</span>
         </div>
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 bg-brand-edge rounded-sm" />
-          <span className="text-sm text-muted-foreground">{t("Not yet", "Vēl ne")}</span>
+          <span className="text-sm text-muted-foreground">Not yet</span>
         </div>
       </div>
     </div>

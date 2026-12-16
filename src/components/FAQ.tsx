@@ -1,5 +1,6 @@
 import { useReveal } from "@/hooks/use-reveal";
-import { SectionHeader } from "@/components/system";
+import { MessageCircle } from "lucide-react";
+import { IconTile, SectionHeader } from "@/components/system";
 import {
   Accordion,
   AccordionContent,
@@ -43,18 +44,27 @@ const FAQ = () => {
   return (
     <section id="faq" ref={reveal.ref} className={`container section ${reveal.className}`}>
       <SectionHeader kicker="Questions" title="What people ask before they apply." />
-      <Accordion type="single" collapsible defaultValue="q0" className="mt-14 border-b border-border">
-        {faqs().map((f, i) => (
-          <AccordionItem key={i} value={`q${i}`} className="border-t border-b-0 border-border">
-            <AccordionTrigger className="justify-between gap-6 text-left text-lg font-bold text-white tracking-[-0.015em] py-5 hover:no-underline hover:text-brand-cyan">
-              {f.q}
-            </AccordionTrigger>
-            <AccordionContent className="text-[15px] leading-relaxed text-foreground pb-6 max-w-[68ch]">
-              {f.a}
-            </AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
+      <div className="mt-14 grid lg:grid-cols-[15rem_minmax(0,1fr)] gap-x-14 gap-y-10 items-start">
+        <aside className="hidden lg:block panel p-6 sticky top-28">
+          <IconTile icon={MessageCircle} />
+          <p className="font-semibold text-white mt-4">Not answered here?</p>
+          <a href="#contact" className="more mt-2">
+            → Ask in the contact form
+          </a>
+        </aside>
+        <Accordion type="single" collapsible defaultValue="q0" className="border-b border-border">
+          {faqs().map((f, i) => (
+            <AccordionItem key={i} value={`q${i}`} className="border-t border-b-0 border-border">
+              <AccordionTrigger className="justify-between gap-6 text-left text-lg font-bold text-white tracking-[-0.015em] py-5 hover:no-underline hover:text-brand-cyan">
+                {f.q}
+              </AccordionTrigger>
+              <AccordionContent className="text-[15px] leading-relaxed text-foreground pb-6 max-w-[68ch]">
+                {f.a}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </div>
     </section>
   );
 };

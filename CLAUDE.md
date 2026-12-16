@@ -153,6 +153,22 @@ use `.section` (72px top on phones, 112px from `md`). Headers are centred; conte
 grid, so left edges line up page to page: two columns of numbered rows with hairline tops for offers and steps,
 three columns of screenshot cards (`.frame`, 16:10) for the build log and the blog.
 
+Shared parts beyond the header, also in `system.tsx` (added 2026-12-16, second pass, "not in a big grid"):
+
+- `Rail` — the card carousel. Native CSS scroll-snap (no Embla), three cards at desktop, two on tablet, one with the
+  next peeking on phones, a "1–3 of 11" count and the 44px outlined prev/next buttons below. Case studies, /about's
+  courses (6) and guest appearances (11) use it. Every card stays in the DOM and reachable by scrolling, so nothing
+  depends on the buttons. Lists of three don't get a rail.
+- `IconTile` — every icon on the site: lucide, 18px, stroke 1.5, cyan, in a 40px ring with a #2a2a36 hairline
+  (`.icon-tile`). One size; inline checks in offer lists are the only smaller icon. `SubHead` is IconTile plus a
+  left-aligned h3 and an optional count, the heading for a block inside a section.
+- Body layouts vary on purpose so pages aren't header-plus-hairlines all the way down: icon cards (WhoFor), a
+  numbered stepper (Process), a vertical line with cyan dots (Timeline, Education), chip rows (Tools), 5-step level
+  bars (Languages, ILR scale), a sticky side panel beside the FAQ.
+- The visited countries live once, in `regions` in `WorldMap.tsx`; the map, the region columns and the
+  "N+ countries on 5 continents" heading all read it. The 110m atlas has no Singapore, so it carries a `dot`
+  (a marker) instead of a shape; add `dot` for any other country the atlas lacks.
+
 ## Motion
 
 Minimal since 2026-12-16: no entrance animation in the hero, no hover lift, no marquee.
@@ -192,8 +208,9 @@ portrait were removed on 2026-12-16.
 
 ## Section graphics
 
-None. The cyan schematics (`src/assets/gfx/`) went on 2026-12-16 as stock AI decoration, and the redesign the same
-day added nothing in their place: sections carry a heading, a rule and content. Blog cards keep their line drawings
+No illustrations. The cyan schematics (`src/assets/gfx/`) went on 2026-12-16 as stock AI decoration. What carries
+the eye instead is line work and icons from the system: `IconTile`, the timeline and stepper lines with cyan dots,
+and the world map. Blog cards keep their line drawings
 (`components/blog/drawings.tsx`, grey on the dark frame). If a graphic ever comes back, keep it abstract: a figurative
 AI illustration reintroduces the credibility problem the AI headshot had.
 

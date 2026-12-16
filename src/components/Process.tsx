@@ -25,15 +25,25 @@ const steps = () => [
 
 const Process = () => {
   const reveal = useReveal<HTMLElement>();
+  const list = steps();
   return (
     <section id="process" ref={reveal.ref} className={`container section ${reveal.className}`}>
       <SectionHeader kicker="How an engagement works" title="Four steps, the first automation live in week one." />
-      <ol className="stagger mt-14 grid md:grid-cols-2 gap-x-10">
-        {steps().map((s) => (
-          <li key={s.n} className="border-t border-border pt-7 pb-10">
-            <span className="num">{s.n}</span>
-            <h3 className="text-2xl mt-3.5 mb-2">{s.title}</h3>
-            <p className="text-[15px] leading-relaxed text-foreground">{s.body}</p>
+      {/* A stepper: numbered rings joined by a line, across on desktop, down the left on phones and tablets. */}
+      <ol className="stagger mt-14 grid lg:grid-cols-4 gap-x-8 gap-y-10">
+        {list.map((s, i) => (
+          <li key={s.n} className="relative flex gap-5 lg:block">
+            {i < list.length - 1 && (
+              <span
+                className="absolute bg-brand-edge left-[19.5px] top-[52px] -bottom-[28px] w-px lg:left-[52px] lg:-right-[20px] lg:top-[19.5px] lg:bottom-auto lg:w-auto lg:h-px"
+                aria-hidden="true"
+              />
+            )}
+            <span className="icon-tile text-[13px] font-semibold tabular-nums">{s.n}</span>
+            <div className="lg:mt-6 pt-2 lg:pt-0">
+              <h3 className="text-xl leading-snug mb-2">{s.title}</h3>
+              <p className="text-[15px] leading-relaxed text-foreground">{s.body}</p>
+            </div>
           </li>
         ))}
       </ol>

@@ -1,6 +1,7 @@
 import { useReveal } from "@/hooks/use-reveal";
 import { Link } from "react-router-dom";
-import { SectionHeader } from "@/components/system";
+import { Globe, GraduationCap, Users } from "lucide-react";
+import { IconTile, SectionHeader } from "@/components/system";
 
 /**
  * The teaching CV, compressed from a 2,357px résumé into credibility for the
@@ -9,26 +10,31 @@ import { SectionHeader } from "@/components/system";
  */
 const highlights = () => [
   {
+    icon: GraduationCap,
     org: "Riga Business School",
     role: "MBA Lecturer, Digital Marketing",
     period: "2021–2026",
   },
   {
+    icon: Users,
     org: "LIFT Program (EU-funded)",
     role: "Course leader: Meta Ads and automation for SMEs",
     period: "2024–2026",
   },
   {
+    icon: Globe,
     org: "International Trade Centre",
     role: "Workshop facilitator in Kenya, Palestine, Gambia and Jordan",
     period: "2019",
   },
   {
+    icon: GraduationCap,
     org: "RISEBA University",
     role: "BBA Lecturer, Social Media & Meta Ads",
     period: "2023–2024",
   },
   {
+    icon: GraduationCap,
     org: "University of Lusaka",
     role: "Guest Lecturer (Erasmus+)",
     period: "2024",
@@ -56,12 +62,13 @@ const TeachingEdge = () => {
         </div>
         <ul className="border-b border-border">
           {highlights().map((h) => (
-            <li key={h.org} className="border-t border-border py-4 grid sm:grid-cols-[1fr_auto] gap-x-6 gap-y-0.5 items-baseline">
+            <li key={h.org} className="border-t border-border py-4 grid grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4 sm:gap-x-6 gap-y-0.5 items-center">
+              <IconTile icon={h.icon} />
               <div>
                 <p className="font-semibold text-white">{h.org}</p>
                 <p className="text-sm text-muted-foreground">{h.role}</p>
               </div>
-              <span className="text-[13px] text-muted-foreground whitespace-nowrap tabular-nums">{h.period}</span>
+              <span className="col-start-2 sm:col-start-auto text-[13px] text-muted-foreground whitespace-nowrap tabular-nums">{h.period}</span>
             </li>
           ))}
         </ul>
