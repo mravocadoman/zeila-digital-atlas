@@ -17,7 +17,9 @@ const BuildProject = () => {
   const log = useMemo(() => build?.log.map((e) => ({ ...e, html: renderBody(e.body) })) ?? [], [build]);
 
   usePageMeta(build ? `${build.title}: build log | Rihards Zeila` : "Page not found | Rihards Zeila", build?.tagline);
-  useEffect(() => window.scrollTo(0, 0), [slug]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [slug]);
   if (!build) return <NotFound />;
 
   return (

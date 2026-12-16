@@ -13,7 +13,9 @@ const DESCRIPTION =
 
 const Builds = () => {
   usePageMeta("Build log | Rihards Zeila", DESCRIPTION);
-  useEffect(() => window.scrollTo(0, 0), []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const builds = getBuilds();
   const latest = builds
