@@ -6,7 +6,8 @@ import { getBuilds, getStats } from "@/lib/builds";
 import { lastUpdate, type Build } from "@/lib/builds-core";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
-import { Heatmap, ProgressBar, StatusTag } from "@/components/builds/BuildParts";
+import { BuildCard, Heatmap, ProgressBar, StatusTag } from "@/components/builds/BuildParts";
+import { FactsRow, SectionHeader } from "@/components/system";
 
 const DESCRIPTION =
   "Everything I'm building, in the open: what each project is, what it can do today and what changed, in plain words.";
@@ -18,27 +19,19 @@ const monthHeading = (iso: string) =>
 
 /** A project with a public site: its screenshot leads. */
 const SiteCard = ({ b }: { b: Build }) => (
-  <Link to={`/builds/${b.slug}`} className="group block">
-    <div className="overflow-hidden rounded-lg border border-border bg-[#e4e1d9] aspect-[16/10]">
-      <img
-        src={`/builds/${b.slug}/home.jpg`}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-      />
-    </div>
-    <div className="flex items-center justify-between gap-3 mt-4 mb-1.5">
-      <span className="body-clean text-sm text-muted-foreground">{b.kind}</span>
+  <BuildCard
+    slug={b.slug}
+    name={b.title}
+    title={b.title}
+    text={b.tagline}
+    more="Open the log"
+    meta={`${b.kind} · ${b.log.length} updates, last on ${formatDate(lastUpdate(b))}`}
+  >
+    <div className="mt-3">
       <StatusTag status={b.status} />
     </div>
-    <h3 className="heading-elegant text-2xl group-hover:underline underline-offset-4 decoration-1">{b.title}</h3>
-    <p className="body-clean text-foreground leading-relaxed mt-1.5">{b.tagline}</p>
-    {b.next.length > 0 && <ProgressBar items={b.next} className="mt-4 max-w-xs" />}
-    <p className="body-clean text-sm text-muted-foreground mt-3">
-      {b.log.length} updates, last on {formatDate(lastUpdate(b))}
-    </p>
-  </Link>
+    {b.next.length > 0 && <ProgressBar items={b.next} className="mt-3 max-w-xs" />}
+  </BuildCard>
 );
 
 /** A private tool: no site to show, so a row. */
@@ -46,16 +39,16 @@ const ToolRow = ({ b }: { b: Build }) => (
   <li>
     <Link
       to={`/builds/${b.slug}`}
-      className="group grid sm:grid-cols-[minmax(0,1fr)_auto] gap-x-8 gap-y-1 py-5 border-t border-border"
+      className="group grid sm:grid-cols-[minmax(0,1fr)_auto] gap-x-8 gap-y-2 py-6 border-t border-border"
     >
       <div>
-        <h3 className="heading-elegant text-xl group-hover:underline underline-offset-4 decoration-1">{b.title}</h3>
-        <p className="body-clean text-foreground leading-relaxed mt-1">{b.tagline}</p>
+        <h3 className="text-[19px] group-hover:underline underline-offset-4 decoration-1">{b.title}</h3>
+        <p className="text-[15px] text-foreground leading-relaxed mt-1">{b.tagline}</p>
         {b.next.length > 0 && <ProgressBar items={b.next} className="mt-3 max-w-xs" />}
       </div>
       <div className="flex sm:flex-col sm:items-end gap-x-4 gap-y-1 items-center">
         <StatusTag status={b.status} />
-        <span className="body-clean text-sm text-muted-foreground">
+        <span className="text-[13px] text-muted-foreground">
           {b.log.length} updates, last {shortDate(lastUpdate(b))}
         </span>
       </div>
@@ -83,99 +76,70 @@ const Builds = () => {
     <div className="min-h-screen">
       <Navigation />
       <main>
-        <header className="px-6 lg:px-16 pt-28 pb-12 lg:pt-36 lg:pb-16">
-          <div className="max-w-6xl mx-auto">
-            <span className="eyebrow block mb-4">Building in public</span>
-            <h1 className="heading-elegant text-4xl lg:text-6xl mb-6">Build log</h1>
-            <p className="body-clean text-muted-foreground text-lg lg:text-xl max-w-2xl leading-relaxed">{DESCRIPTION}</p>
-            <dl className="flex flex-wrap gap-x-12 gap-y-6 mt-10">
-              {[
-                [builds.length, "projects"],
-                [builds.filter((b) => b.status === "live").length, "live now"],
-                [updates, "updates logged"],
-              ].map(([n, label]) => (
-                <div key={label} className="flex flex-col-reverse">
-                  <dt className="body-clean text-sm text-muted-foreground mt-1">{label}</dt>
-                  <dd className="numeral text-3xl lg:text-4xl">{n}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+        <header className="container pt-[128px] md:pt-[168px]">
+          <SectionHeader page kicker="Building in public" title="Build log" lead={DESCRIPTION} />
+          <FactsRow
+            className="mt-14"
+            facts={[
+              [String(builds.length), "projects"],
+              [String(builds.filter((b) => b.status === "live").length), "live now"],
+              [String(updates), "updates logged"],
+            ]}
+          />
         </header>
 
-        <div className="paper">
-          <section className="px-6 lg:px-16 py-14 lg:py-20" aria-labelledby="latest">
-            <div className="max-w-6xl mx-auto grid lg:grid-cols-[16rem_minmax(0,1fr)] gap-8 lg:gap-16">
-              <div>
-                <h2 id="latest" className="heading-elegant text-2xl lg:text-3xl">Latest updates</h2>
-                <p className="body-clean text-muted-foreground mt-3 leading-relaxed">
-                  The newest changes across every project, newest first.
-                </p>
-              </div>
-              <div className="max-w-[44rem]">
-                {months.map((month) => (
-                  <div key={month} className="mb-8 last:mb-0">
-                    <h3 className="body-clean text-sm font-semibold text-muted-foreground mb-1">{month}</h3>
-                    <ol>
-                      {latest
-                        .filter((e) => monthHeading(e.date) === month)
-                        .map((e) => (
-                          <li key={`${e.slug}-${e.date}-${e.title}`} className="border-t border-border">
-                            <Link
-                              to={`/builds/${e.slug}`}
-                              className="group grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 py-4"
-                            >
-                              <time dateTime={e.date} className="body-clean text-sm font-semibold text-title tabular-nums pt-1">
-                                {shortDate(e.date)}
-                              </time>
-                              <span>
-                                <span className="block heading-elegant text-title text-lg leading-snug group-hover:underline underline-offset-4 decoration-1">
-                                  {e.title}
-                                </span>
-                                <span className="block body-clean text-sm text-muted-foreground mt-0.5">{e.project}</span>
-                              </span>
-                            </Link>
-                          </li>
-                        ))}
-                    </ol>
-                  </div>
-                ))}
-              </div>
-            </div>
+        <section className="container section" aria-labelledby="projects">
+          <SectionHeader id="projects" kicker="Projects" title="Projects with a public site" lead="Live first, then the most recently changed." />
+          <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-14">
+            {sites.map((b) => (
+              <SiteCard key={b.slug} b={b} />
+            ))}
+          </div>
+        </section>
+
+        {tools.length > 0 && (
+          <section className="container section" aria-labelledby="tools">
+            <SectionHeader id="tools" kicker="Tools" title="Private tools" lead="Built for my own work, so there is no site to show." />
+            <ul className="mt-14 border-b border-border">
+              {tools.map((b) => (
+                <ToolRow key={b.slug} b={b} />
+              ))}
+            </ul>
           </section>
+        )}
 
-          <section className="px-6 lg:px-16 py-14 lg:py-20 section-rule" aria-labelledby="projects">
-            <div className="max-w-6xl mx-auto">
-              <h2 id="projects" className="heading-elegant text-2xl lg:text-3xl mb-2">Projects with a public site</h2>
-              <p className="body-clean text-muted-foreground mb-10">Live first, then the most recently changed.</p>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
-                {sites.map((b) => (
-                  <SiteCard key={b.slug} b={b} />
-                ))}
-              </div>
-
-              {tools.length > 0 && (
-                <>
-                  <h2 className="heading-elegant text-2xl lg:text-3xl mt-20 mb-2">Private tools</h2>
-                  <p className="body-clean text-muted-foreground mb-6">Built for my own work, so there is no site to show.</p>
-                  <ul className="border-b border-border">
-                    {tools.map((b) => (
-                      <ToolRow key={b.slug} b={b} />
+        <section className="container section" aria-labelledby="latest">
+          <SectionHeader id="latest" kicker="Changelog" title="Latest updates" lead="The newest changes across every project, newest first." />
+          <div className="mt-14">
+            {months.map((month) => (
+              <div key={month} className="mb-10 last:mb-0">
+                <h3 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-3">{month}</h3>
+                <ol className="border-b border-border">
+                  {latest
+                    .filter((e) => monthHeading(e.date) === month)
+                    .map((e) => (
+                      <li key={`${e.slug}-${e.date}-${e.title}`} className="border-t border-border">
+                        <Link to={`/builds/${e.slug}`} className="group grid grid-cols-[4.5rem_minmax(0,1fr)] md:grid-cols-[8rem_minmax(0,1fr)_auto] gap-x-7 py-4 items-baseline">
+                          <time dateTime={e.date} className="text-[13px] text-muted-foreground tabular-nums">
+                            {shortDate(e.date)}
+                          </time>
+                          <span className="font-semibold text-white leading-snug group-hover:underline underline-offset-4 decoration-1">{e.title}</span>
+                          <span className="col-start-2 md:col-start-auto text-[13px] text-muted-foreground mt-0.5 md:mt-0">{e.project}</span>
+                        </Link>
+                      </li>
                     ))}
-                  </ul>
-                </>
-              )}
-            </div>
-          </section>
+                </ol>
+              </div>
+            ))}
+          </div>
+        </section>
 
-          <section className="px-6 lg:px-16 py-14 lg:py-20 section-rule" aria-labelledby="where">
-            <div className="max-w-6xl mx-auto">
-              <h2 id="where" className="heading-elegant text-2xl lg:text-3xl mb-2">Where the work went</h2>
-              <p className="body-clean text-muted-foreground mb-8">The last twelve months, counted from each project's own history.</p>
-              <Heatmap rows={builds.map((b) => ({ slug: b.slug, title: b.title, stats: getStats(b.slug) }))} />
-            </div>
-          </section>
-        </div>
+        <section className="container section" aria-labelledby="where">
+          <SectionHeader id="where" kicker="Activity" title="Where the work went" lead="The last twelve months, counted from each project's own history." />
+          <div className="mt-14">
+            <Heatmap rows={builds.map((b) => ({ slug: b.slug, title: b.title, stats: getStats(b.slug) }))} />
+          </div>
+        </section>
       </main>
       <Footer />
     </div>

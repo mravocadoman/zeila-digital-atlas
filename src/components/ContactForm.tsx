@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import VideoBackdrop from "@/components/VideoBackdrop";
+import { CtaBand } from "@/components/system";
 import { useToast } from "@/hooks/use-toast";
 import { postForm } from "@/lib/api";
 import { Mail, Phone, MapPin, Linkedin, Instagram, Facebook } from "lucide-react";
@@ -88,70 +88,64 @@ const ContactForm = () => {
     }
   };
 
+  const label = "block mb-2 text-sm font-medium text-white";
+  const field = "bg-background text-[15px]";
+  const social = "p-2.5 rounded border border-border text-muted-foreground hover:text-white hover:border-white transition-colors";
+
+  /* The close: the band asks for the call, the form below takes anything else. */
   return (
-    <section id="contact" className="py-12 lg:py-32 px-6 lg:px-16 relative overflow-hidden">
-      <VideoBackdrop />
+    <section id="contact" className="container section">
+      <CtaBand
+        kicker="Next step"
+        title="Show me one week of your marketing."
+        lead="Thirty minutes. If a helper would not pay for itself, I say so on the call."
+      >
+        <Link to="/apply?from=band" className="btn-primary">
+          Book a call
+        </Link>
+      </CtaBand>
 
-      <div className="max-w-6xl mx-auto relative z-10">
-        <div className="text-center mb-8 lg:mb-12 animate-fade-in">
-          <h2 className="heading-elegant text-3xl lg:text-display mb-4 lg:mb-6">Book a consultation</h2>
-          <p className="body-clean text-base lg:text-large text-muted-foreground">
-            {"Tell me about the account and where it’s stuck. I reply within two business days."}
-          </p>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
-          {/* Contact Info */}
-          <div className="animate-fade-in" style={{ animationDelay: '0.1s', animationFillMode: 'both' }}>
-            <div className="card-luxury h-full">
-              <h3 className="heading-elegant text-xl lg:text-2xl mb-6">{"Get in Touch"}</h3>
-              
-              <div className="space-y-5 mb-8">
-                <a href="tel:+37126673384" className="flex items-center gap-4 text-muted-foreground hover:text-foreground transition-colors group">
-                  <div className="p-3 rounded-sm bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                    <Phone className="w-5 h-5 text-primary" />
-                  </div>
-                  <span className="body-clean text-body lg:text-large">+371 26673384</span>
-                </a>
-                
-                <a href="mailto:rihards.zeila@gmail.com" className="flex items-center gap-4 text-muted-foreground hover:text-foreground transition-colors group">
-                  <div className="p-3 rounded-sm bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                    <Mail className="w-5 h-5 text-primary" />
-                  </div>
-                  <span className="body-clean text-body lg:text-large">rihards.zeila@gmail.com</span>
-                </a>
-                
-                <div className="flex items-center gap-4 text-muted-foreground">
-                  <div className="p-3 rounded-sm bg-primary/10">
-                    <MapPin className="w-5 h-5 text-primary" />
-                  </div>
-                  <span className="body-clean text-body lg:text-large">{"Riga, Latvia (Remote in winters)"}</span>
-                </div>
-              </div>
-
-              <div className="pt-6 border-t border-border">
-                <h4 className="body-clean font-semibold mb-4 text-large">{"Follow Me"}</h4>
-                <div className="flex gap-4">
-                  <a href="https://www.linkedin.com/in/rihards-ze/" target="_blank" rel="noopener noreferrer" className="p-3 rounded-sm bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" aria-label="LinkedIn profile">
-                    <Linkedin className="w-5 h-5" />
-                  </a>
-                  <a href="https://www.instagram.com/rihards.ze/" target="_blank" rel="noopener noreferrer" className="p-3 rounded-sm bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" aria-label="Instagram profile">
-                    <Instagram className="w-5 h-5" />
-                  </a>
-                  <a href="https://www.tiktok.com/@rihards.ze" target="_blank" rel="noopener noreferrer" className="p-3 rounded-sm bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" aria-label="TikTok profile">
-                    <FaTiktok className="w-5 h-5" />
-                  </a>
-                  <a href="https://www.facebook.com/profile.php?id=100000487541249" target="_blank" rel="noopener noreferrer" className="p-3 rounded-sm bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" aria-label="Facebook profile">
-                    <Facebook className="w-5 h-5" />
-                  </a>
-                </div>
-              </div>
+      <div className="mt-14 grid lg:grid-cols-[1fr_1.6fr] gap-7">
+        <div className="panel p-6 lg:p-8">
+          <h3 className="text-xl mb-6">Get in touch</h3>
+          <div className="space-y-4 mb-8 text-[15px]">
+            <a href="tel:+37126673384" className="flex items-center gap-3 text-foreground hover:text-white transition-colors">
+              <Phone className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+              +371 26673384
+            </a>
+            <a href="mailto:rihards.zeila@gmail.com" className="flex items-center gap-3 text-foreground hover:text-white transition-colors">
+              <Mail className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+              rihards.zeila@gmail.com
+            </a>
+            <p className="flex items-center gap-3 text-foreground">
+              <MapPin className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+              Riga, Latvia (remote in winters)
+            </p>
+          </div>
+          <div className="pt-6 border-t border-border">
+            <h4 className="text-sm font-semibold mb-4">Follow me</h4>
+            <div className="flex gap-3">
+              <a href="https://www.linkedin.com/in/rihards-ze/" target="_blank" rel="noopener noreferrer" className={social} aria-label="LinkedIn profile">
+                <Linkedin className="w-4 h-4" />
+              </a>
+              <a href="https://www.instagram.com/rihards.ze/" target="_blank" rel="noopener noreferrer" className={social} aria-label="Instagram profile">
+                <Instagram className="w-4 h-4" />
+              </a>
+              <a href="https://www.tiktok.com/@rihards.ze" target="_blank" rel="noopener noreferrer" className={social} aria-label="TikTok profile">
+                <FaTiktok className="w-4 h-4" />
+              </a>
+              <a href="https://www.facebook.com/profile.php?id=100000487541249" target="_blank" rel="noopener noreferrer" className={social} aria-label="Facebook profile">
+                <Facebook className="w-4 h-4" />
+              </a>
             </div>
           </div>
+        </div>
 
-          {/* Contact Form */}
-          <div className="card-luxury animate-fade-in" style={{ animationDelay: '0.2s', animationFillMode: 'both' }}>
-            <h3 className="heading-elegant text-xl lg:text-2xl mb-6">{"Send a Message"}</h3>
+        <div className="panel p-6 lg:p-8">
+          <h3 className="text-xl mb-1">Book a consultation</h3>
+          <p className="text-sm text-muted-foreground mb-6">
+            Tell me about the account and where it’s stuck. I reply within two business days.
+          </p>
             <form onSubmit={handleSubmit} className="space-y-4 lg:space-y-5">
               {/* Honeypot. Positioned off-screen rather than display:none, which
                   bots check for, and kept out of the tab order and the a11y tree. */}
@@ -181,7 +175,7 @@ const ContactForm = () => {
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="name" className="body-clean block mb-2 text-base lg:text-lg font-medium">
+                  <label htmlFor="name" className={label}>
                     {"Name"}
                   </label>
                   <Input
@@ -189,14 +183,14 @@ const ContactForm = () => {
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="bg-background border-border focus:border-primary text-base lg:text-lg"
+                    className={field}
                     placeholder={"Your name"}
                     required
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="email" className="body-clean block mb-2 text-base lg:text-lg font-medium">
+                  <label htmlFor="email" className={label}>
                     {"Email"}
                   </label>
                   <Input
@@ -204,7 +198,7 @@ const ContactForm = () => {
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="bg-background border-border focus:border-primary text-base lg:text-lg"
+                    className={field}
                     placeholder={"your.email@example.com"}
                     required
                   />
@@ -212,14 +206,14 @@ const ContactForm = () => {
               </div>
 
               <div>
-                <label htmlFor="type" className="body-clean block mb-2 text-base lg:text-lg font-medium">
+                <label htmlFor="type" className={label}>
                   {"Type of Inquiry"}
                 </label>
                 <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
-                  <SelectTrigger className="bg-background border-border focus:border-primary text-base lg:text-lg" id="type">
+                  <SelectTrigger className={field} id="type">
                     <SelectValue placeholder={"What are you after?"} />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-border text-base lg:text-lg">
+                  <SelectContent>
                     <SelectItem value="project">{"Consulting project"}</SelectItem>
                     <SelectItem value="corporate-training">{"Team training / workshop"}</SelectItem>
                     <SelectItem value="speaking">{"Speaking engagement"}</SelectItem>
@@ -230,14 +224,14 @@ const ContactForm = () => {
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="source" className="body-clean block mb-2 text-base lg:text-lg font-medium">
+                  <label htmlFor="source" className={label}>
                     Where did you find me? <span className="text-muted-foreground font-normal">(optional)</span>
                   </label>
                   <Select value={formData.source} onValueChange={(value) => setFormData({ ...formData, source: value })}>
-                    <SelectTrigger className="bg-background border-border focus:border-primary text-base lg:text-lg" id="source">
+                    <SelectTrigger className={field} id="source">
                       <SelectValue placeholder="Choose one" />
                     </SelectTrigger>
-                    <SelectContent className="bg-card border-border text-base lg:text-lg">
+                    <SelectContent>
                       <SelectItem value="linkedin-post">A LinkedIn post</SelectItem>
                       <SelectItem value="linkedin-profile">My LinkedIn profile</SelectItem>
                       <SelectItem value="blog">A blog article</SelectItem>
@@ -249,14 +243,14 @@ const ContactForm = () => {
                   </Select>
                 </div>
                 <div>
-                  <label htmlFor="spend" className="body-clean block mb-2 text-base lg:text-lg font-medium">
+                  <label htmlFor="spend" className={label}>
                     Monthly ad spend <span className="text-muted-foreground font-normal">(optional)</span>
                   </label>
                   <Select value={formData.spend} onValueChange={(value) => setFormData({ ...formData, spend: value })}>
-                    <SelectTrigger className="bg-background border-border focus:border-primary text-base lg:text-lg" id="spend">
+                    <SelectTrigger className={field} id="spend">
                       <SelectValue placeholder="Choose a range" />
                     </SelectTrigger>
-                    <SelectContent className="bg-card border-border text-base lg:text-lg">
+                    <SelectContent>
                       <SelectItem value="under-10k">Under €10K</SelectItem>
                       <SelectItem value="10k-20k">€10K to €20K</SelectItem>
                       <SelectItem value="20k-50k">€20K to €50K</SelectItem>
@@ -267,29 +261,23 @@ const ContactForm = () => {
               </div>
 
               <div>
-                <label htmlFor="message" className="body-clean block mb-2 text-base lg:text-lg font-medium">
+                <label htmlFor="message" className={label}>
                   {"Message"}
                 </label>
                 <Textarea
                   id="message"
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="bg-background border-border focus:border-primary min-h-[120px] text-base lg:text-lg"
+                  className={`${field} min-h-[120px]`}
                   placeholder={"Tell me about your project or opportunity..."}
                   required
                 />
               </div>
 
-              <Button 
-                type="submit" 
-                size="lg"
-                disabled={isSubmitting}
-                className="w-full bg-foreground text-background hover:bg-foreground/90 transition-colors uppercase hover-scale"
-              >
-                {isSubmitting ? "Sending..." : "Send Message"}
-              </Button>
+              <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
+                {isSubmitting ? "Sending..." : "Send message"}
+              </button>
             </form>
-          </div>
         </div>
       </div>
     </section>

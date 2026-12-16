@@ -59,13 +59,7 @@ const WorldMap = () => {
 
   return (
     <div className="relative w-full">
-      <div 
-        className="w-full rounded-lg overflow-hidden"
-        style={{ 
-          filter: "drop-shadow(0 0 15px hsl(196 97% 49% / 0.2))",
-          background: "linear-gradient(180deg, hsl(205 100% 9%) 0%, hsl(205 100% 12%) 100%)"
-        }}
-      >
+      <div className="w-full rounded-lg overflow-hidden">
         <ComposableMap
           projection="geoMercator"
           projectionConfig={{
@@ -99,29 +93,25 @@ const WorldMap = () => {
                       style={{
                         default: {
                           fill: isVisited 
-                            ? "#03c3f8"
-                            : "#e4e1d9",
-                          stroke: isVisited
-                            ? "#002138"
-                            : "#cfcac0",
+                            ? "#ffffff"
+                            : "#2a2a36",
+                          stroke: "#0c0c12",
                           strokeWidth: isVisited ? 0.8 : 0.3,
                           outline: "none",
                         },
                         hover: {
                           fill: isVisited 
-                            ? "#f5a524"
-                            : "#e4e1d9",
-                          stroke: isVisited
-                            ? "#002138"
-                            : "#cfcac0",
+                            ? "#22d3ee"
+                            : "#2a2a36",
+                          stroke: "#0c0c12",
                           strokeWidth: isVisited ? 1.2 : 0.3,
                           outline: "none",
                           cursor: isVisited ? "pointer" : "default",
                         },
                         pressed: {
                           fill: isVisited 
-                            ? "#f5a524"
-                            : "#e4e1d9",
+                            ? "#22d3ee"
+                            : "#2a2a36",
                           outline: "none",
                         },
                       }}
@@ -137,7 +127,7 @@ const WorldMap = () => {
       {/* Tooltip */}
       {tooltipContent && (
         <div className="absolute top-4 left-1/2 -translate-x-1/2 px-4 py-2 bg-card border border-border rounded-lg shadow-sm z-10">
-          <span className="heading-elegant text-sm text-title">
+          <span className="text-sm font-semibold text-white">
             {tooltipContent}
           </span>
         </div>
@@ -146,12 +136,12 @@ const WorldMap = () => {
       {/* Legend */}
       <div className="flex justify-center gap-8 mt-6">
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-brand-cyan border border-brand-navy rounded-sm" />
-          <span className="body-clean text-sm text-muted-foreground">{t("Visited", "Apmeklēta")}</span>
+          <div className="w-4 h-4 bg-white rounded-sm" />
+          <span className="text-sm text-muted-foreground">{t("Visited", "Apmeklēta")}</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-[#e4e1d9] border border-[#cfcac0] rounded-sm" />
-          <span className="body-clean text-sm text-muted-foreground">{t("Not yet", "Vēl ne")}</span>
+          <div className="w-4 h-4 bg-brand-edge rounded-sm" />
+          <span className="text-sm text-muted-foreground">{t("Not yet", "Vēl ne")}</span>
         </div>
       </div>
     </div>

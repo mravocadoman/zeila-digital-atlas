@@ -1,5 +1,4 @@
 import { useId, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { postForm } from "@/lib/api";
@@ -33,8 +32,8 @@ const NewsletterSignup = ({ source, compact = false, intro = true }: { source: s
 
   if (status === "done") {
     return (
-      <div role="status" className="body-clean">
-        <p className="heading-elegant text-xl lg:text-2xl mb-2">You're on the list.</p>
+      <div role="status">
+        <p className="text-xl lg:text-2xl font-bold text-white mb-2">You're on the list.</p>
         <p className="text-muted-foreground">The next issue arrives on {ISSUE_DAY}. Check your inbox for a welcome email first.</p>
       </div>
     );
@@ -43,11 +42,11 @@ const NewsletterSignup = ({ source, compact = false, intro = true }: { source: s
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       {intro && <div>
-        <span className="eyebrow block mb-3">Newsletter</span>
-        <h2 className={`heading-elegant ${compact ? "text-xl lg:text-2xl" : "text-2xl lg:text-3xl"} mb-2`}>
+        <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground block mb-2">Newsletter</span>
+        <h2 className={`${compact ? "text-xl lg:text-2xl" : "text-2xl lg:text-3xl"} mb-2`}>
           One email a week on running ads with AI
         </h2>
-        <p className="body-clean text-muted-foreground max-w-xl">
+        <p className="text-[15px] leading-relaxed text-foreground max-w-xl">
           Every {ISSUE_DAY}: one thing I ran or changed in a real ad account that week, the system behind it, and what
           I would do in your place. Free, and you can unsubscribe in one click.
         </p>
@@ -69,7 +68,7 @@ const NewsletterSignup = ({ source, compact = false, intro = true }: { source: s
             placeholder="you@company.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="bg-background border-border text-base"
+            className="bg-background text-[15px]"
             required
           />
         </div>
@@ -83,18 +82,18 @@ const NewsletterSignup = ({ source, compact = false, intro = true }: { source: s
                 placeholder="First name (optional)"
                 value={firstname}
                 onChange={(e) => setFirstname(e.target.value)}
-                className="bg-background border-border text-base"
+                className="bg-background text-[15px]"
               />
             </div>
             <div className="min-w-0 sm:col-span-2">
-              <label htmlFor={`${id}-spend`} className="body-clean block mb-2 text-sm text-muted-foreground">
+              <label htmlFor={`${id}-spend`} className="block mb-2 text-sm text-muted-foreground">
                 Monthly ad spend (optional, so I can send you the right examples)
               </label>
               <Select value={spend} onValueChange={setSpend}>
-                <SelectTrigger id={`${id}-spend`} className="bg-background border-border text-base">
+                <SelectTrigger id={`${id}-spend`} className="bg-background text-[15px]">
                   <SelectValue placeholder="Choose a range" />
                 </SelectTrigger>
-                <SelectContent className="bg-card border-border">
+                <SelectContent>
                   <SelectItem value="under-10k">Under €10K</SelectItem>
                   <SelectItem value="10k-20k">€10K to €20K</SelectItem>
                   <SelectItem value="20k-50k">€20K to €50K</SelectItem>
@@ -104,17 +103,13 @@ const NewsletterSignup = ({ source, compact = false, intro = true }: { source: s
             </div>
           </>
         )}
-        <Button
-          type="submit"
-          disabled={status === "sending"}
-          className={`bg-foreground text-background hover:bg-foreground/90 uppercase ${compact ? "" : "sm:col-span-2"}`}
-        >
+        <button type="submit" disabled={status === "sending"} className={`btn-primary h-10 py-0 ${compact ? "" : "sm:col-span-2"}`}>
           {status === "sending" ? "Signing you up..." : "Get the newsletter"}
-        </Button>
+        </button>
       </div>
 
       {status === "error" && (
-        <p role="alert" className="body-clean text-sm text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           That didn't go through. Check the email address and try again, or write to me through the contact form.
         </p>
       )}

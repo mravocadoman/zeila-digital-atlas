@@ -1,14 +1,9 @@
-import { useScrollAnimation } from "@/hooks/use-scroll-animation";
-import { Card, CardContent } from "@/components/ui/card";
-import { GraduationCap, Mic, Radio, Heart, ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useState, useEffect } from "react";
-
+import { useReveal } from "@/hooks/use-reveal";
+import { SectionHeader } from "@/components/system";
 const getCategories = () => [
   {
     id: "teaching",
     title: "Academic Teaching & Lecturing",
-    icon: GraduationCap,
     items: [
       {
         title: "MBA Lecturer",
@@ -36,7 +31,6 @@ const getCategories = () => [
   {
     id: "courses",
     title: "Courses & Workshops",
-    icon: Mic,
     items: [
       {
         title: "Course Leader & Workshop Facilitator",
@@ -85,7 +79,6 @@ const getCategories = () => [
   {
     id: "appearances",
     title: "Guest Appearances",
-    icon: Radio,
     items: [
       {
         title: "Interview Feature",
@@ -169,7 +162,6 @@ const getCategories = () => [
   {
     id: "volunteering",
     title: "Volunteering",
-    icon: Heart,
     items: [
       {
         title: "Mentor",
@@ -196,182 +188,44 @@ const getCategories = () => [
   }
 ];
 
-const CategoryCarousel = ({ category }: { category: ReturnType<typeof getCategories>[number] }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 1024 : false);
+type Category = ReturnType<typeof getCategories>[number];
 
-  useEffect(() => {
-    const handleResize = () => {
-      const mobile = window.innerWidth < 1024;
-      if (mobile !== isMobile) {
-        setIsMobile(mobile);
-        setCurrentIndex(0);
-      }
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [isMobile]);
-
-  const itemsPerPage = isMobile ? 1 : 2;
-  const totalPages = Math.ceil(category.items.length / itemsPerPage);
-
-  const nextSlide = () => {
-    setCurrentIndex((prev) => (prev + 1) % totalPages);
-  };
-
-  const prevSlide = () => {
-    setCurrentIndex((prev) => (prev - 1 + totalPages) % totalPages);
-  };
-
-  const CategoryIcon = category.icon;
-
-  // Group items into pages
-  const pages = [];
-  for (let i = 0; i < category.items.length; i += itemsPerPage) {
-    pages.push(category.items.slice(i, i + itemsPerPage));
-  }
-
-  return (
-    <div>
-      {/* Category Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <div className="p-2 rounded-lg bg-primary/10">
-          <CategoryIcon className="w-5 h-5 text-primary" />
-        </div>
-        <h3 className="text-xl lg:text-2xl font-semibold text-foreground">
-          {category.title}
-        </h3>
-      </div>
-
-      {/* Category Slider */}
-      <div className="relative">
-        {/* Navigation Buttons */}
-        {totalPages > 1 && (
-          <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 flex justify-between items-center z-10 pointer-events-none px-2">
-            <Button
-              onClick={prevSlide}
-              variant="outline"
-              size="icon"
-              className="pointer-events-auto bg-background/80 backdrop-blur-sm border-primary/20 hover:border-primary/40 hover:bg-background h-8 w-8"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </Button>
-            <Button
-              onClick={nextSlide}
-              variant="outline"
-              size="icon"
-              className="pointer-events-auto bg-background/80 backdrop-blur-sm border-primary/20 hover:border-primary/40 hover:bg-background h-8 w-8"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </Button>
-          </div>
-        )}
-
-        {/* Slider */}
-        <div className="overflow-hidden">
-          <div
-            className="flex transition-transform duration-500 ease-out"
-            style={{ transform: `translateX(-${currentIndex * 100}%)` }}
-          >
-            {pages.map((page, pageIndex) => (
-              <div key={pageIndex} className="w-full flex-shrink-0 px-2 lg:px-8">
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-stretch">
-                  {page.map((item, index) => (
-                    <Card key={index} className="card-luxury border-hover h-full flex flex-col">
-                      <CardContent className="p-2 lg:p-4 flex-1 flex flex-col">
-                        {/* Period */}
-                        <div className="flex items-center justify-between mb-3">
-                          <span className="text-base lg:text-lg text-muted-foreground font-medium">
-                            {item.period}
-                          </span>
-                        </div>
-
-                        {/* Title & Organization */}
-                        <h4 className="text-xl lg:text-2xl font-semibold text-foreground mb-1">
-                          {item.title}
-                        </h4>
-                        <p className="text-lg lg:text-xl text-primary/80 font-medium mb-3">
-                          {item.organization}
-                        </p>
-
-                        {/* Description */}
-                        <p className="text-lg lg:text-xl text-muted-foreground leading-relaxed flex-grow">
-                          {item.description}
-                        </p>
-
-                        {/* Link Button */}
-                        {item.link && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="mt-4 p-0 h-auto text-primary hover:bg-transparent hover:text-foreground self-start"
-                            asChild
-                          >
-                            <a href={item.link} target="_blank" rel="noopener noreferrer">
-                              {"View"} <ExternalLink className="w-3 h-3 ml-1" />
-                            </a>
-                          </Button>
-                        )}
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Dots Indicator */}
-        {totalPages > 1 && (
-          <div className="flex justify-center gap-2 mt-4">
-            {pages.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentIndex(index)}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  index === currentIndex
-                    ? "w-8 bg-primary"
-                    : "w-2 bg-primary/30 hover:bg-primary/50"
-                }`}
-                aria-label={`Go to slide ${index + 1}`}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
+/* One category: a heading, then its items as hairline rows on the shared three-column grid. */
+const CategoryList = ({ category }: { category: Category }) => (
+  <div className="mt-14">
+    <h3 className="text-xl">
+      {category.title} <span className="text-muted-foreground font-normal">({category.items.length})</span>
+    </h3>
+    <ul className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7">
+      {category.items.map((item) => (
+        <li key={`${item.organization}-${item.title}-${item.period}`} className="border-t border-border pt-5 pb-8 flex flex-col">
+          <span className="text-[13px] text-muted-foreground tabular-nums">{item.period}</span>
+          <p className="font-bold text-white mt-1.5 leading-snug">{item.title}</p>
+          <p className="text-sm text-white/90 mb-2">{item.organization}</p>
+          <p className="text-[14.5px] leading-relaxed text-foreground flex-1">{item.description}</p>
+          {item.link && (
+            <a href={item.link} target="_blank" rel="noopener noreferrer" className="more mt-3">
+              → View
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 
 const SpeakingTeaching = () => {
-  const { ref, isVisible } = useScrollAnimation(0.1);
-
+  const reveal = useReveal<HTMLElement>();
   return (
-    <section id="speaking" className="paper py-16 lg:py-28 px-4 lg:px-6">
-      <div
-        ref={ref}
-        className={`max-w-6xl mx-auto transition-all duration-1000 ${
-          isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-        }`}
-      >
-        {/* Header */}
-        <div className="mb-10 lg:mb-14 px-2">
-          <span className="eyebrow block mb-4">{"On stage and in class"}</span>
-          <h2 className="heading-elegant text-3xl lg:text-5xl mb-4">
-            {"Speaking and teaching"}
-          </h2>
-          <p className="body-clean text-lg lg:text-xl text-muted-foreground max-w-2xl">
-            {"Sharing digital marketing expertise through lectures, workshops, and mentorship across universities, programs, and media platforms."}
-          </p>
-        </div>
-
-        {/* Category Sections */}
-        <div className="space-y-10 lg:space-y-14">
-          {getCategories().map((category) => (
-            <CategoryCarousel key={category.id} category={category} />
-          ))}
-        </div>
-      </div>
+    <section id="speaking" ref={reveal.ref} className={`container section ${reveal.className}`}>
+      <SectionHeader
+        kicker="On stage and in class"
+        title="Speaking and teaching"
+        lead="Sharing digital marketing expertise through lectures, workshops, and mentorship across universities, programs, and media platforms."
+      />
+      {getCategories().map((category) => (
+        <CategoryList key={category.id} category={category} />
+      ))}
     </section>
   );
 };

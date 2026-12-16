@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useReveal } from "@/hooks/use-reveal";
 import { T, useLang } from "@/i18n/lang";
+import { SectionHeader } from "@/components/system";
 
 const getCaseStudies = (t: T) => [
   {
@@ -89,33 +90,20 @@ const StudyCard = ({ study }: { study: Study }) => {
   const [lead, ...rest] = study.metrics;
 
   return (
-    <article className="border border-border rounded-lg p-6 flex flex-col h-full bg-card">
-      <span className="eyebrow block mb-2">{study.engagement}</span>
-      <h3 className="heading-elegant text-xl mb-5">{study.company}</h3>
-
+    <article className="panel p-6 flex flex-col h-full">
+      <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{study.engagement}</span>
+      <h3 className="text-[19px] mt-2 mb-5">{study.company}</h3>
       <div className="mb-5">
-        <div className="numeral text-primary text-4xl leading-none">
-          {lead.value}
-        </div>
-        <div className="body-clean text-xs text-muted-foreground uppercase tracking-wider mt-2">
-          {lead.label}
-        </div>
+        <div className="font-extrabold text-white text-[40px] leading-none tracking-[-0.03em] tabular-nums">{lead.value}</div>
+        <div className="text-[13px] text-muted-foreground mt-2">{lead.label}</div>
       </div>
-
-      <p className="body-clean text-foreground/85 text-base leading-relaxed mb-4">
-        {study.description}
-      </p>
-
+      <p className="text-[14.5px] leading-relaxed text-foreground mb-5">{study.description}</p>
       {rest.length > 0 && (
-        <dl className="flex flex-wrap gap-x-5 gap-y-2 mt-auto pt-4 border-t border-border">
+        <dl className="flex flex-wrap gap-x-6 gap-y-3 mt-auto pt-4 border-t border-border">
           {rest.map((m) => (
-            <div key={m.label}>
-              <dd className="body-clean text-foreground text-base font-semibold tabular-nums leading-none">
-                {m.value}
-              </dd>
-              <dt className="body-clean text-[0.7rem] text-muted-foreground uppercase tracking-wider mt-1">
-                {m.label}
-              </dt>
+            <div key={m.label} className="flex flex-col-reverse">
+              <dt className="text-xs text-muted-foreground mt-1">{m.label}</dt>
+              <dd className="text-white font-semibold tabular-nums leading-none">{m.value}</dd>
             </div>
           ))}
         </dl>
@@ -179,102 +167,50 @@ const CaseStudies = () => {
     el.scrollBy({ left: dir * (card + gap), behavior: scrollBehavior() });
   };
 
-  const goTo = (i: number) => {
-    const el = track.current;
-    const target = el?.children[i] as HTMLElement | undefined;
-    if (el && target)
-      el.scrollTo({
-        left: target.offsetLeft - el.offsetLeft,
-        behavior: "smooth",
-      });
-  };
-
   const last = Math.min(first + perView, caseStudies.length);
   const atStart = first <= 0;
   const atEnd = last >= caseStudies.length;
-  const positions = Math.max(1, caseStudies.length - perView + 1);
+
+  const arrow =
+    "h-11 w-11 grid place-items-center rounded border border-brand-outline text-white hover:border-white disabled:opacity-30 disabled:hover:border-brand-outline transition-colors";
 
   return (
-    <section
-      id="case-studies"
-      ref={reveal.ref}
-      className={`pt-14 pb-16 lg:pt-20 lg:pb-28 px-6 lg:px-16 ${reveal.className}`}
-    >
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-wrap items-end justify-between gap-6 mb-8 lg:mb-10">
-          <div>
-            <span className="eyebrow block mb-4">{t("Proof", "Klientu piemēri")}</span>
-            <h2 className="heading-elegant text-3xl lg:text-5xl mb-4 max-w-3xl">
-              {t("Case studies.", "Rezultāti, nevis solījumi.")}
-            </h2>
-            <p className="body-clean text-muted-foreground text-lg lg:text-xl max-w-2xl">
-              {t(
-                "From e-commerce to coaching, fashion to fintech.",
-                "No e-komercijas līdz koučingam, no modes līdz fintech.",
-              )}
-            </p>
+    <section id="case-studies" ref={reveal.ref} className={`container section ${reveal.className}`}>
+      <SectionHeader
+        kicker={t("Proof", "Klientu piemēri")}
+        title={t("Case studies.", "Rezultāti, nevis solījumi.")}
+        lead={t("From e-commerce to coaching, fashion to fintech.", "No e-komercijas līdz koučingam, no modes līdz fintech.")}
+      />
+
+      <div
+        ref={track}
+        tabIndex={0}
+        role="region"
+        aria-label={t("Case studies, scroll horizontally", "Rezultāti, ritini uz sāniem")}
+        className="mt-14 flex gap-7 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {caseStudies.map((s) => (
+          <div
+            key={s.company}
+            className="snap-start shrink-0 basis-[86%] sm:basis-[calc((100%_-_1.75rem)/2)] lg:basis-[calc((100%_-_3.5rem)/3)]"
+          >
+            <StudyCard study={s} />
           </div>
+        ))}
+      </div>
 
-          <div className="flex items-center gap-3">
-            <span
-              className="body-clean text-sm text-muted-foreground tabular-nums mr-1"
-              aria-live="polite"
-            >
-              {first + 1}
-              {last - first > 1 ? `–${last}` : ""} {t("of", "no")} {caseStudies.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => scrollByCards(-1)}
-              disabled={atStart}
-              aria-label={t("Previous case study", "Iepriekšējais piemērs")}
-              className="h-11 w-11 grid place-items-center rounded-md border border-border text-foreground hover:border-primary disabled:opacity-30 disabled:hover:border-border transition-colors"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollByCards(1)}
-              disabled={atEnd}
-              aria-label={t("Next case study", "Nākamais piemērs")}
-              className="h-11 w-11 grid place-items-center rounded-md border border-border text-foreground hover:border-primary disabled:opacity-30 disabled:hover:border-border transition-colors"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
-
-        <div
-          ref={track}
-          tabIndex={0}
-          role="region"
-          aria-label={t("Case studies, scroll horizontally", "Rezultāti, ritini uz sāniem")}
-          className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1 focus-visible:outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {caseStudies.map((s) => (
-            <div
-              key={s.company}
-              className="snap-start shrink-0 basis-[86%] sm:basis-[calc((100%_-_1.5rem)/2)] lg:basis-[calc((100%_-_3rem)/3)]"
-            >
-              <StudyCard study={s} />
-            </div>
-          ))}
-        </div>
-
-        <div className="flex justify-center gap-2 mt-6">
-          {Array.from({ length: positions }).map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => goTo(i)}
-              aria-label={t(`Show case study ${i + 1}`, `Rādīt ${i + 1}. piemēru`)}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                i === first
-                  ? "w-8 bg-primary"
-                  : "w-2 bg-primary/30 hover:bg-primary/60"
-              }`}
-            />
-          ))}
+      <div className="flex items-center justify-between gap-4 mt-6">
+        <span className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+          {first + 1}
+          {last - first > 1 ? `–${last}` : ""} {t("of", "no")} {caseStudies.length}
+        </span>
+        <div className="flex gap-3">
+          <button type="button" onClick={() => scrollByCards(-1)} disabled={atStart} aria-label={t("Previous case study", "Iepriekšējais piemērs")} className={arrow}>
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button type="button" onClick={() => scrollByCards(1)} disabled={atEnd} aria-label={t("Next case study", "Nākamais piemērs")} className={arrow}>
+            <ChevronRight className="h-5 w-5" />
+          </button>
         </div>
       </div>
     </section>

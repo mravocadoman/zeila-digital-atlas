@@ -1,6 +1,8 @@
-import { useScrollAnimation } from "@/hooks/use-scroll-animation";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { useReveal } from "@/hooks/use-reveal";
+import { SectionHeader } from "@/components/system";
+
 const Timeline = () => {
+  const reveal = useReveal<HTMLElement>();
   const milestones = [{
     year: "2024",
     title: "Lecturer",
@@ -50,66 +52,27 @@ const Timeline = () => {
     period: "Nov 2015 - Jun 2017",
     description: "Created a Shopify dropshipping store targeting the U.S. market. Designed and tested Facebook ad campaigns, optimized product pages, and successfully generated international sales."
   }];
-  return <section id="timeline" className="py-12 lg:py-32 px-6 lg:px-16 bg-sunken">
-      <div className="max-w-6xl mx-auto">
-        <h2 className="heading-elegant text-3xl lg:text-5xl mb-4">{"Career journey"}</h2>
-        <p className="body-clean text-muted-foreground mb-8 lg:mb-12 max-w-2xl text-lg lg:text-xl">
-          {"A decade of growth spanning marketing, education, and entrepreneurship across multiple continents."}
-        </p>
-
-        {/* Mobile Accordion */}
-        <div className="lg:hidden">
-          <Accordion type="single" collapsible defaultValue="m0">
-            {milestones.map((milestone, index) => <AccordionItem key={index} value={`m${index}`}>
-                <AccordionTrigger className="text-left py-6">
-                  <div>
-                    <div className="heading-elegant text-xs mb-2 font-bold">{milestone.period}</div>
-                    <h3 className="heading-elegant text-large text-foreground text-2xl uppercase !font-extrabold">{milestone.title}</h3>
-                    <p className="body-clean text-foreground !font-bold text-lg">{milestone.company}</p>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="pt-2 pb-4">
-                    <p className="body-clean text-lg lg:text-xl text-muted-foreground leading-relaxed">{milestone.description}</p>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>)}
-          </Accordion>
-        </div>
-
-        {/* Desktop Timeline View */}
-        <div className="hidden lg:block relative max-w-5xl mx-auto">
-          {/* Timeline line */}
-          <div className="absolute left-6 top-0 bottom-0 w-px bg-border md:left-1/2" />
-
-          <div className="space-y-8 lg:space-y-12">
-            {milestones.map((milestone, index) => {
-            const TimelineItem = () => {
-              const {
-                ref,
-                isVisible
-              } = useScrollAnimation(0.2);
-              return <div ref={ref} className={`relative flex items-start gap-8 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} ${index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
-                    {/* Dot */}
-                    <div className="absolute left-6 w-3 lg:w-4 h-3 lg:h-4 rounded-full bg-foreground border-2 lg:border-4 border-background md:left-1/2 md:-translate-x-1/2" />
-
-                    {/* Content */}
-                    <div className={`flex-1 pl-14 md:pl-0 ${index % 2 === 0 ? 'md:pr-16 md:text-right' : 'md:pl-16'}`}>
-                      <div className="heading-elegant text-[10px] lg:text-sm mb-1 lg:mb-2 font-bold">{milestone.period}</div>
-                      <h3 className="heading-elegant text-large mb-1 text-foreground lg:text-3xl uppercase text-4xl !font-extrabold">{milestone.title}</h3>
-                      <p className="body-clean text-body text-foreground mb-2 lg:text-xl !font-bold text-2xl">{milestone.company}</p>
-                      <p className="body-clean text-lg lg:text-xl text-muted-foreground">{milestone.description}</p>
-                    </div>
-
-                    {/* Spacer for alternating layout */}
-                    <div className="hidden md:block flex-1" />
-                  </div>;
-            };
-            return <TimelineItem key={index} />;
-          })}
-          </div>
-        </div>
-      </div>
-    </section>;
+  return (
+    <section id="timeline" ref={reveal.ref} className={`container section ${reveal.className}`}>
+      <SectionHeader
+        kicker="Career"
+        title="Career journey"
+        lead="A decade of growth spanning marketing, education, and entrepreneurship across multiple continents."
+      />
+      <ol className="mt-14 border-b border-border">
+        {milestones.map((m) => (
+          <li key={`${m.company}-${m.period}`} className="border-t border-border py-6 grid md:grid-cols-[13rem_minmax(0,1fr)] gap-x-7 gap-y-1">
+            <span className="text-[13px] text-muted-foreground tabular-nums md:pt-1">{m.period}</span>
+            <div>
+              <h3 className="text-[19px]">
+                {m.title} <span className="text-muted-foreground font-normal">at</span> {m.company}
+              </h3>
+              <p className="text-[15px] leading-relaxed text-foreground mt-1.5 max-w-[68ch]">{m.description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
 };
 export default Timeline;

@@ -5,6 +5,8 @@ import { getArticles } from "@/lib/blog";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import NewsletterSignup, { ISSUE_DAY } from "@/components/NewsletterSignup";
+import BlogCard from "@/components/blog/BlogCard";
+import { SectionHeader } from "@/components/system";
 
 // The newsletter landing page, in the course's seven parts: promise, who it is for, what each issue holds,
 // recent topics, who writes it, questions, and the signup again. Every fact here is already on the site.
@@ -36,81 +38,70 @@ const Newsletter = () => {
     <div className="min-h-screen">
       <Navigation />
       <main>
-        <section className="px-6 lg:px-16 pt-28 pb-14 lg:pt-36 lg:pb-20">
-          <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
-            <div>
-              <span className="eyebrow block mb-4">Newsletter</span>
-              <h1 className="heading-elegant text-4xl lg:text-6xl mb-6">Running ads with AI, one email a week</h1>
-              <p className="body-clean text-muted-foreground text-lg lg:text-xl max-w-xl leading-relaxed">
-                For founders and heads of growth who spend real money on Meta ads and want the AI part to make money
-                rather than noise. Written by me every {ISSUE_DAY}, from the accounts I run. Free, and you can
-                unsubscribe in one click.
-              </p>
-            </div>
-            <div className="rounded-lg border border-border bg-card p-6 lg:p-8">
-              <NewsletterSignup source="newsletter-page" intro={false} />
-            </div>
+        <section className="container pt-[128px] md:pt-[168px]">
+          <SectionHeader
+            page
+            kicker="Newsletter"
+            title="Running ads with AI, one email a week"
+            lead={`For founders and heads of growth who spend real money on Meta ads and want the AI part to make money rather than noise. Written by me every ${ISSUE_DAY}, from the accounts I run. Free, and you can unsubscribe in one click.`}
+          />
+          <div className="panel p-6 lg:p-8 mt-14 max-w-[640px] mx-auto">
+            <NewsletterSignup source="newsletter-page" intro={false} />
           </div>
         </section>
 
-        <section className="px-6 lg:px-16 py-14 lg:py-20 section-rule">
-          <div className="max-w-6xl mx-auto">
-            <span className="eyebrow block mb-4">What each issue holds</span>
-            <div className="grid sm:grid-cols-2 gap-6 lg:gap-8">
-              {ISSUE.map(([title, body]) => (
-                <div key={title}>
-                  <h2 className="heading-elegant text-xl lg:text-2xl mb-2">{title}</h2>
-                  <p className="body-clean text-muted-foreground leading-relaxed">{body}</p>
-                </div>
-              ))}
-            </div>
+        <section className="container section">
+          <SectionHeader kicker="Every issue" title="What each issue holds" />
+          <div className="mt-14 grid md:grid-cols-2 gap-x-10">
+            {ISSUE.map(([title, body], i) => (
+              <div key={title} className="border-t border-border pt-7 pb-10">
+                <span className="num">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="text-2xl mt-3.5 mb-2">{title}</h3>
+                <p className="text-[15px] leading-relaxed text-foreground">{body}</p>
+              </div>
+            ))}
           </div>
         </section>
 
         {recent.length > 0 && (
-          <section className="px-6 lg:px-16 py-14 lg:py-20 section-rule">
-            <div className="max-w-6xl mx-auto">
-              <span className="eyebrow block mb-4">The kind of thing I write about</span>
-              <ul className="flex flex-col gap-3">
-                {recent.map((a) => (
-                  <li key={a.slug}>
-                    <Link to={`/blog/${a.slug}`} className="body-clean text-lg lg:text-xl underline decoration-primary underline-offset-4 hover:text-primary">
-                      {a.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+          <section className="container section">
+            <SectionHeader kicker="Recent topics" title="The kind of thing I write about" />
+            <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12">
+              {recent.map((a) => (
+                <BlogCard key={a.slug} article={a} />
+              ))}
             </div>
           </section>
         )}
 
-        <section className="px-6 lg:px-16 py-14 lg:py-20 section-rule">
-          <div className="max-w-3xl mx-auto">
-            <span className="eyebrow block mb-4">Who writes it</span>
-            <p className="body-clean text-lg lg:text-xl leading-relaxed">
-              I'm Rihards Zeila. I have managed up to $5M a year in ad spend, taught digital marketing on the Riga
-              Business School MBA from 2021 to 2026, and run my own businesses on the AI systems I write about.{" "}
-              <Link to="/about" className="underline decoration-primary underline-offset-4">More about me</Link>.
-            </p>
-          </div>
+        <section className="container section">
+          <SectionHeader
+            kicker="Who writes it"
+            title="Rihards Zeila"
+            lead={
+              <>
+                I have managed up to $5M a year in ad spend, taught digital marketing on the Riga Business School MBA
+                from 2021 to 2026, and run my own businesses on the AI systems I write about.{" "}
+                <Link to="/about" className="text-link">More about me</Link>.
+              </>
+            }
+          />
         </section>
 
-        <section className="px-6 lg:px-16 py-14 lg:py-20 section-rule">
-          <div className="max-w-3xl mx-auto">
-            <span className="eyebrow block mb-6">Questions</span>
-            <dl className="flex flex-col gap-6">
-              {FAQ.map(([q, a]) => (
-                <div key={q}>
-                  <dt className="heading-elegant text-lg lg:text-xl mb-1">{q}</dt>
-                  <dd className="body-clean text-muted-foreground">{a}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+        <section className="container section">
+          <SectionHeader kicker="Questions" title="Before you sign up" />
+          <dl className="mt-14 grid md:grid-cols-2 gap-x-10">
+            {FAQ.map(([q, a]) => (
+              <div key={q} className="border-t border-border pt-5 pb-7">
+                <dt className="text-lg font-bold text-white">{q}</dt>
+                <dd className="text-[15px] text-foreground mt-1">{a}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
-        <section className="px-6 lg:px-16 pb-20 lg:pb-28">
-          <div className="max-w-3xl mx-auto rounded-lg border border-border bg-card p-6 lg:p-10">
+        <section className="container section">
+          <div className="panel p-6 lg:p-10">
             <NewsletterSignup source="newsletter-page-bottom" compact />
           </div>
         </section>

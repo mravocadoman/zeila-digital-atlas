@@ -1,4 +1,5 @@
 import { useReveal } from "@/hooks/use-reveal";
+import { SectionHeader } from "@/components/system";
 import {
   Accordion,
   AccordionContent,
@@ -40,31 +41,21 @@ const faqs = () => [
 const FAQ = () => {
   const reveal = useReveal<HTMLElement>();
   return (
-  <section
-    id="faq"
-    ref={reveal.ref}
-    className={`paper py-16 lg:py-28 px-6 lg:px-16 ${reveal.className}`}
-  >
-    <div className="max-w-3xl mx-auto">
-      <span className="eyebrow block mb-4">{"Questions"}</span>
-      <h2 className="heading-elegant text-3xl lg:text-5xl mb-10">
-        {"The things people ask before emailing."}
-      </h2>
-
-      <Accordion type="single" collapsible defaultValue="q0" className="w-full">
+    <section id="faq" ref={reveal.ref} className={`container section ${reveal.className}`}>
+      <SectionHeader kicker="Questions" title="The things people ask before emailing." />
+      <Accordion type="single" collapsible defaultValue="q0" className="mt-14 border-b border-border">
         {faqs().map((f, i) => (
-          <AccordionItem key={i} value={`q${i}`} className="border-border">
-            <AccordionTrigger className="heading-elegant text-lg lg:text-xl text-left py-5 hover:no-underline hover:underline-offset-4 transition-colors">
+          <AccordionItem key={i} value={`q${i}`} className="border-t border-b-0 border-border">
+            <AccordionTrigger className="justify-between gap-6 text-left text-lg font-bold text-white tracking-[-0.015em] py-5 hover:no-underline hover:text-brand-cyan">
               {f.q}
             </AccordionTrigger>
-            <AccordionContent className="body-clean text-foreground text-base lg:text-lg leading-relaxed pb-5">
+            <AccordionContent className="text-[15px] leading-relaxed text-foreground pb-6 max-w-[68ch]">
               {f.a}
             </AccordionContent>
           </AccordionItem>
         ))}
       </Accordion>
-    </div>
-  </section>
+    </section>
   );
 };
 

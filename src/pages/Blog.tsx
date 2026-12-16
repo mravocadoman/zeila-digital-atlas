@@ -4,6 +4,7 @@ import { getArticles } from "@/lib/blog";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import BlogCard from "@/components/blog/BlogCard";
+import { SectionHeader } from "@/components/system";
 
 /**
  * English only. Latvian articles live on marketingaskola.lv/blogs, which is where the
@@ -23,18 +24,14 @@ const Blog = () => {
     <div className="min-h-screen">
       <Navigation />
       <main>
-        <section className="px-6 lg:px-16 pt-28 pb-10 lg:pt-36 lg:pb-14">
-          <div className="max-w-6xl mx-auto">
-            <span className="eyebrow block mb-4">Articles</span>
-            <h1 className="heading-elegant text-4xl lg:text-6xl mb-6">Blog</h1>
-            <p className="body-clean text-muted-foreground text-lg lg:text-xl max-w-2xl leading-relaxed">
-              How I run ads and automation in practice: the systems, the prompts, the code and
-              the numbers.
-            </p>
-          </div>
-        </section>
-        <section className="paper px-6 lg:px-16 py-12 lg:py-20">
-          <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-6 lg:gap-8">
+        <section className="container pt-[128px] md:pt-[168px]">
+          <SectionHeader
+            page
+            kicker="Articles"
+            title="Blog"
+            lead="How I run ads and automation in practice: the systems, the prompts, the code and the numbers."
+          />
+          <div className="mt-16 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12">
             {getArticles().map((a) => (
               <BlogCard key={a.slug} article={a} />
             ))}

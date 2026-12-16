@@ -1,52 +1,46 @@
-import { useScrollAnimation } from "@/hooks/use-scroll-animation";
+import { useReveal } from "@/hooks/use-reveal";
+import { SectionHeader } from "@/components/system";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import WorldMap from "./WorldMap";
 import { useLang } from "@/i18n/lang";
-import { Target, TrendingUp, Zap, Lightbulb, BookOpen, Users, BarChart3, Settings, Sparkles, Globe, Search, Mail } from "lucide-react";
 
 const Credentials = () => {
-  const { ref, isVisible } = useScrollAnimation();
+  const reveal = useReveal<HTMLElement>();
   const { t } = useLang();
 
   const skills = [
-    { title: t("Meta Advertising", "Meta reklāmas"), description: t("Expert in full-funnel Meta ad systems that drive measurable ROAS and client acquisition.", "Meta reklāmu sistēmas visai pārdošanas piltuvei, ar izmērāmu ROAS un jauniem klientiem."), icon: Target },
-    { title: t("Digital Marketing Strategy", "Digitālā mārketinga stratēģija"), description: t("Building scalable systems that combine paid, organic, and AI-driven growth.", "Sistēmas, kas aug līdzi uzņēmumam un apvieno maksāto reklāmu, organisko saturu un MI."), icon: TrendingUp },
-    { title: t("Business Automations", "Biznesa automatizācija"), description: t("Streamlining operations and client workflows with Make, n8n, and GoHighLevel.", "Procesu un klientu saziņas automatizācija ar Make, n8n un GoHighLevel."), icon: Zap },
-    { title: t("Creative Strategy", "Kreatīvā stratēģija"), description: t("Designing data-backed ad concepts, visuals, and copy that convert.", "Datos balstītas reklāmu idejas, vizuāļi un teksti, kas pārdod."), icon: Lightbulb },
-    { title: t("Digital Course Creation", "Digitālo kursu veidošana"), description: t("Developing practical, high-ROI marketing courses for SMEs and professionals.", "Praktiski mārketinga kursi uzņēmējiem un speciālistiem, kas ātri atmaksājas."), icon: BookOpen },
-    { title: t("Leadership & Mentorship", "Vadība un mentorēšana"), description: t("Guiding teams, interns, and MBA students to think strategically and execute precisely.", "Palīdzu komandām, praktikantiem un MBA studentiem domāt stratēģiski un precīzi īstenot iecerēto."), icon: Users }
+    { title: t("Meta Advertising", "Meta reklāmas"), description: t("Expert in full-funnel Meta ad systems that drive measurable ROAS and client acquisition.", "Meta reklāmu sistēmas visai pārdošanas piltuvei, ar izmērāmu ROAS un jauniem klientiem.") },
+    { title: t("Digital Marketing Strategy", "Digitālā mārketinga stratēģija"), description: t("Building scalable systems that combine paid, organic, and AI-driven growth.", "Sistēmas, kas aug līdzi uzņēmumam un apvieno maksāto reklāmu, organisko saturu un MI.") },
+    { title: t("Business Automations", "Biznesa automatizācija"), description: t("Streamlining operations and client workflows with Make, n8n, and GoHighLevel.", "Procesu un klientu saziņas automatizācija ar Make, n8n un GoHighLevel.") },
+    { title: t("Creative Strategy", "Kreatīvā stratēģija"), description: t("Designing data-backed ad concepts, visuals, and copy that convert.", "Datos balstītas reklāmu idejas, vizuāļi un teksti, kas pārdod.") },
+    { title: t("Digital Course Creation", "Digitālo kursu veidošana"), description: t("Developing practical, high-ROI marketing courses for SMEs and professionals.", "Praktiski mārketinga kursi uzņēmējiem un speciālistiem, kas ātri atmaksājas.") },
+    { title: t("Leadership & Mentorship", "Vadība un mentorēšana"), description: t("Guiding teams, interns, and MBA students to think strategically and execute precisely.", "Palīdzu komandām, praktikantiem un MBA studentiem domāt stratēģiski un precīzi īstenot iecerēto.") }
   ];
 
   const toolCategories = [
     {
       category: t("Advertising & Analytics", "Reklāma un analītika"),
       tools: "Meta, Google Ads, LinkedIn, TikTok, GA4, CAPI, Hotjar, Looker Studio",
-      icon: BarChart3
     },
     {
       category: t("Automation & CRM", "Automatizācija un CRM"),
       tools: "Make, Zapier, GoHighLevel, Google Sheets",
-      icon: Settings
     },
     {
       category: t("AI & Creative", "MI un radošie rīki"),
       tools: "ChatGPT, Manus, Midjourney, VEO3, Photoshop, Canva",
-      icon: Sparkles
     },
     {
       category: t("Web & Design", "Web un dizains"),
       tools: "Shopify, WordPress, HTML/CSS/JS, Figma, Lovable",
-      icon: Globe
     },
     {
       category: "SEO",
       tools: "Ahrefs, Search Console",
-      icon: Search
     },
     {
       category: t("Email & Outreach", "E-pasts un tiešā uzrunāšana"),
       tools: "MailerLite, Apollo, Instantly, Woodpecker, MillionVerifier",
-      icon: Mail
     }
   ];
 
@@ -107,239 +101,150 @@ const Credentials = () => {
     }
   ];
 
+  const trigger = "justify-between gap-6 text-left text-xl font-bold text-white tracking-[-0.015em] py-6 hover:no-underline hover:text-brand-cyan";
+  const cell = "border-t border-border pt-4 pb-5";
+  const regions = [
+    { id: "europe", name: t("Europe", "Eiropa"), countries: t("Latvia, Lithuania, Estonia, Poland, Finland, Sweden, Norway, Croatia, Romania, Italy, Germany, Denmark, Spain, Portugal, Austria, Czechia, Hungary, Greece, Turkey, Georgia", "Latvija, Lietuva, Igaunija, Polija, Somija, Zviedrija, Norvēģija, Horvātija, Rumānija, Itālija, Vācija, Dānija, Spānija, Portugāle, Austrija, Čehija, Ungārija, Grieķija, Turcija, Gruzija"), description: t("Deep understanding of European business culture and digital marketing landscapes", "Labi pārzinu Eiropas biznesa kultūru un digitālā mārketinga vidi") },
+    { id: "southeast asia", name: t("Southeast Asia", "Dienvidaustrumāzija"), countries: t("Thailand, Malaysia, Indonesia, Singapore, Vietnam", "Taizeme, Malaizija, Indonēzija, Singapūra, Vjetnama"), description: t("Experience with emerging markets and diverse consumer behaviors", "Pieredze jaunajos tirgos ar ļoti atšķirīgiem pircēju paradumiem") },
+    { id: "middle east", name: t("Middle East", "Tuvie Austrumi"), countries: t("Jordan, Israel", "Jordānija, Izraēla"), description: t("Cross-cultural marketing experience in complex markets", "Mārketings dažādās kultūrās un sarežģītos tirgos") },
+    { id: "africa", name: t("Africa", "Āfrika"), countries: t("Zambia, Botswana", "Zambija, Botsvāna"), description: t("Implemented fin-tech and digital marketing solutions in developing economies", "Finanšu tehnoloģiju un digitālā mārketinga risinājumi jaunattīstības valstīs") },
+    { id: "americas", name: t("Americas", "Amerika"), countries: t("United States, Colombia, Mexico", "ASV, Kolumbija, Meksika"), description: t("Experience across diverse American markets from North to South", "Pieredze dažādos Amerikas tirgos, no ziemeļiem līdz dienvidiem") },
+  ];
+
   return (
-    <section 
-      ref={ref}
-      id="credentials" 
-      className="paper py-16 lg:py-28 px-0"
-    >
-      <div className="w-full lg:max-w-6xl lg:mx-auto lg:px-6">
-        <div className={`transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <h2 className="heading-elegant text-3xl lg:text-5xl mb-4 px-6 lg:px-0">
-            {t("Full Credentials & Background", "Izglītība, prasmes un pieredze")}
-          </h2>
-          <p className="body-clean text-lg lg:text-xl text-muted-foreground mb-8 lg:mb-12 max-w-2xl px-6 lg:px-0">
-            {t(
-              "For those who want to dive deeper into my qualifications, tools, and experience.",
-              "Visiem, kas grib uzzināt vairāk par manu kvalifikāciju, rīkiem un pieredzi.",
-            )}
-          </p>
+    <section id="credentials" ref={reveal.ref} className={`container section ${reveal.className}`}>
+      <SectionHeader
+        kicker="Background"
+        title={t("Full Credentials & Background", "Izglītība, prasmes un pieredze")}
+        lead={t(
+          "For those who want to dive deeper into my qualifications, tools, and experience.",
+          "Visiem, kas grib uzzināt vairāk par manu kvalifikāciju, rīkiem un pieredzi.",
+        )}
+      />
 
-          <div className="w-full">
-            <Accordion type="multiple" className="w-full max-w-none space-y-3">
-              {/* Core Skills */}
-              <AccordionItem value="skills" className="card-luxury !p-2 lg:!p-6">
-                <AccordionTrigger className="heading-elegant text-xl lg:text-heading px-2 lg:px-6 py-3 justify-center lg:justify-start [&>svg]:ml-2 lg:[&>svg]:ml-auto">
-                  {t("Core Skills", "Galvenās prasmes")}
-                </AccordionTrigger>
-                <AccordionContent className="px-2 lg:px-6 pb-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-4 pt-2">
-                    {skills.map(skill => {
-                      const SkillIcon = skill.icon;
-                      return (
-                        <div key={skill.title} className="border-hover p-3 lg:p-4 rounded-sm">
-                          <div className="flex items-center gap-2 mb-1">
-                            <SkillIcon className="w-5 h-5 text-primary flex-shrink-0" />
-                            <p className="body-clean text-large">
-                              <strong className="font-bold">{skill.title}</strong>
-                            </p>
-                          </div>
-                          <p className="body-clean text-lg lg:text-xl text-muted-foreground pl-7">{skill.description}</p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
+      <Accordion type="multiple" className="mt-14 border-b border-border">
+        <AccordionItem value="skills" className="border-t border-b-0 border-border">
+          <AccordionTrigger className={trigger}>{t("Core Skills", "Galvenās prasmes")}</AccordionTrigger>
+          <AccordionContent className="pb-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7">
+              {skills.map((skill) => (
+                <div key={skill.title} className={cell}>
+                  <p className="font-bold text-white">{skill.title}</p>
+                  <p className="text-[14.5px] leading-relaxed text-foreground mt-1">{skill.description}</p>
+                </div>
+              ))}
+            </div>
+          </AccordionContent>
+        </AccordionItem>
 
-              {/* Tools & Platforms */}
-              <AccordionItem value="tools" className="card-luxury !p-2 lg:!p-6">
-                <AccordionTrigger className="heading-elegant text-xl lg:text-heading px-2 lg:px-6 py-3 justify-center lg:justify-start [&>svg]:ml-2 lg:[&>svg]:ml-auto">
-                  {t("Tools & Platforms", "Rīki un platformas")}
-                </AccordionTrigger>
-                <AccordionContent className="px-2 lg:px-6 pb-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-4 pt-2">
-                    {toolCategories.map(category => {
-                      const CategoryIcon = category.icon;
-                      return (
-                        <div key={category.category} className="border-hover p-3 lg:p-4 rounded-sm">
-                          <div className="flex items-center gap-2 mb-2">
-                            <CategoryIcon className="w-5 h-5 text-primary flex-shrink-0" />
-                            <h4 style={{ textShadow: 'none' }} className="body-clean text-foreground text-large">
-                              <strong className="font-bold">{category.category}</strong>
-                            </h4>
-                          </div>
-                          <p className="body-clean text-lg lg:text-xl text-muted-foreground pl-7">{category.tools}</p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
+        <AccordionItem value="tools" className="border-t border-b-0 border-border">
+          <AccordionTrigger className={trigger}>{t("Tools & Platforms", "Rīki un platformas")}</AccordionTrigger>
+          <AccordionContent className="pb-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7">
+              {toolCategories.map((c) => (
+                <div key={c.category} className={cell}>
+                  <p className="font-bold text-white">{c.category}</p>
+                  <p className="text-[14.5px] leading-relaxed text-foreground mt-1">{c.tools}</p>
+                </div>
+              ))}
+            </div>
+          </AccordionContent>
+        </AccordionItem>
 
-              {/* Education & Certifications */}
-              <AccordionItem value="education" className="card-luxury !p-2 lg:!p-6">
-                <AccordionTrigger className="heading-elegant text-xl lg:text-heading px-2 lg:px-6 py-3 justify-center lg:justify-start [&>svg]:ml-2 lg:[&>svg]:ml-auto">
-                  {t("Education & Certifications", "Izglītība un sertifikāti")}
-                </AccordionTrigger>
-                <AccordionContent className="px-2 lg:px-6 pb-6">
-                  <div className="space-y-6 pt-2">
-                    {/* Certifications */}
-                    <div>
-                      <h4 className="heading-elegant text-large mb-4">{t("Certifications", "Sertifikāti")}</h4>
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-3">
-                        {certifications.map((cert) => (
-                          <div key={cert} className="border-hover p-3 lg:p-3 rounded-sm">
-                            <p className="body-clean text-lg lg:text-xl">{cert}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+        <AccordionItem value="education" className="border-t border-b-0 border-border">
+          <AccordionTrigger className={trigger}>{t("Education & Certifications", "Izglītība un sertifikāti")}</AccordionTrigger>
+          <AccordionContent className="pb-6 space-y-8">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7">
+              {education.map((edu) => (
+                <div key={edu.degree} className={cell}>
+                  <p className="font-bold text-white">{edu.degree}</p>
+                  <p className="text-[14.5px] text-foreground mt-1">{edu.institution}</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">
+                    {edu.location} · {edu.period}
+                    {edu.grade && <> · {edu.grade}</>}
+                  </p>
+                  {edu.details && (
+                    <ul className="space-y-1 mt-3">
+                      {edu.details.map((detail) => (
+                        <li key={detail} className="text-[14.5px] leading-relaxed text-foreground">{detail}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="grid sm:grid-cols-2 gap-x-7">
+              <div>
+                <h4 className="text-base mb-3">{t("Certifications", "Sertifikāti")}</h4>
+                <ul>
+                  {certifications.map((c) => (
+                    <li key={c} className="border-t border-border py-2.5 text-[14.5px] text-foreground">{c}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-base mb-3 mt-6 sm:mt-0">{t("Advanced Courses", "Papildu kursi")}</h4>
+                <ul>
+                  {courses.map((c) => (
+                    <li key={c} className="border-t border-border py-2.5 text-[14.5px] text-foreground">{c}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div>
+              <h4 className="text-base mb-3">{t("Honor", "Apbalvojums")}</h4>
+              <p className="border-t border-border pt-3 text-[14.5px] leading-relaxed text-foreground">
+                {t(
+                  "Kristaps Morbergs' Scholarship of Excellence: annually awarded to 15 selected University of Latvia students for outstanding academic and extracurricular achievements.",
+                  "Kristapa Morberga izcilības stipendija: katru gadu tiek piešķirta 15 izraudzītiem Latvijas Universitātes studentiem par izciliem akadēmiskajiem un ārpusstudiju sasniegumiem.",
+                )}
+              </p>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
 
-                    {/* Advanced Courses */}
-                    <div>
-                      <h4 className="heading-elegant text-large mb-4">{t("Advanced Courses", "Papildu kursi")}</h4>
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-3">
-                        {courses.map((course) => (
-                          <div key={course} className="border-hover p-3 lg:p-3 rounded-sm">
-                            <p className="body-clean text-lg lg:text-xl">{course}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+        <AccordionItem value="languages" className="border-t border-b-0 border-border">
+          <AccordionTrigger className={trigger}>{t("Languages", "Valodas")}</AccordionTrigger>
+          <AccordionContent className="pb-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7">
+              {languages.map((lang) => (
+                <div key={lang.name} className="border-t border-border py-3 flex justify-between gap-4 text-[15px]">
+                  <span className="font-semibold text-white">{lang.name}</span>
+                  <span className="text-muted-foreground">{lang.level}</span>
+                </div>
+              ))}
+            </div>
+          </AccordionContent>
+        </AccordionItem>
 
-                    {/* Education */}
-                    <div>
-                      <h4 className="heading-elegant text-large mb-4">{t("Education", "Izglītība")}</h4>
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-4">
-                        {education.map((edu) => (
-                          <div key={edu.degree} className="border-hover p-3 lg:p-4 rounded-sm">
-                            <h5 className="body-clean text-large font-bold mb-1">{edu.degree}</h5>
-                            <p className="body-clean text-lg lg:text-xl text-muted-foreground mb-2">
-                              {edu.institution}
-                            </p>
-                            <p className="body-clean text-sm text-muted-foreground mb-2">
-                              {edu.location} • {edu.period}
-                              {edu.grade && <> • {edu.grade}</>}
-                            </p>
-                            {edu.details && (
-                              <ul className="space-y-1 mt-3">
-                                {edu.details.map((detail, idx) => (
-                                  <li key={idx} className="body-clean text-muted-foreground text-lg lg:text-xl flex items-start gap-2">
-                                    <span className="text-primary mt-1">•</span>
-                                    <span>{detail}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Honor */}
-                    <div>
-                      <h4 className="heading-elegant text-large mb-4">{t("Honor", "Apbalvojums")}</h4>
-                      <div className="border-hover p-3 lg:p-4 rounded-sm">
-                        <p className="body-clean text-lg lg:text-xl text-muted-foreground leading-relaxed">
-                          {t(
-                            "Kristaps Morbergs' Scholarship of Excellence - Annually awarded to 15 selected University of Latvia students for outstanding academic and extracurricular achievements.",
-                            "Kristapa Morberga izcilības stipendija — katru gadu tiek piešķirta 15 izraudzītiem Latvijas Universitātes studentiem par izciliem akadēmiskajiem un ārpusstudiju sasniegumiem.",
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              {/* Languages */}
-              <AccordionItem value="languages" className="card-luxury !p-2 lg:!p-6">
-                <AccordionTrigger className="heading-elegant text-xl lg:text-heading px-2 lg:px-6 py-3 justify-center lg:justify-start [&>svg]:ml-2 lg:[&>svg]:ml-auto">
-                  {t("Languages", "Valodas")}
-                </AccordionTrigger>
-                <AccordionContent className="px-2 lg:px-6 pb-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-4 pt-2">
-                    {languages.map(lang => (
-                      <div key={lang.name} className="border-hover p-3 lg:p-4 rounded-sm flex justify-between items-center">
-                        <span className="body-clean font-medium text-lg lg:text-xl">{lang.name}</span>
-                        <span className="body-clean text-lg lg:text-xl text-muted-foreground">{lang.level}</span>
-                      </div>
-                    ))}
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              {/* Global Perspective */}
-              <AccordionItem value="global" className="card-luxury !p-2 lg:!p-6">
-                <AccordionTrigger className="heading-elegant text-xl lg:text-heading px-2 lg:px-6 py-3 justify-center lg:justify-start [&>svg]:ml-2 lg:[&>svg]:ml-auto">
-                  {t("Global Perspective", "Globāls skatījums")}
-                </AccordionTrigger>
-                <AccordionContent className="px-2 lg:px-6 pb-6">
-                  <div className="pt-2">
-                    <blockquote className="heading-elegant text-base lg:text-large text-center italic border-l-2 lg:border-l-4 border-foreground pl-4 lg:pl-8 mb-8">
-                      {t(
-                        "\"Every culture teaches something new about connection, communication, and creativity. These experiences directly influence how I solve marketing challenges.\"",
-                        "“Katra kultūra man iemāca ko jaunu par to, kā cilvēki sazinās un rada. Tas tieši ietekmē to, kā risinu mārketinga uzdevumus.”",
-                      )}
-                    </blockquote>
-
-                    {/* Interactive World Map */}
-                    <div className="mb-8 p-4 lg:p-8 border border-border rounded-lg bg-background/50">
-                      <WorldMap />
-                    </div>
-
-                    {/* Regions */}
-                    <div className="lg:grid lg:grid-cols-2 lg:gap-x-8 mb-8">
-                      <Accordion type="single" collapsible defaultValue="europe" className="lg:col-span-1">
-                        {[
-                          { id: "europe", name: t("Europe", "Eiropa"), countries: t("Latvia, Lithuania, Estonia, Poland, Finland, Sweden, Norway, Croatia, Romania, Italy, Germany, Denmark, Spain, Portugal, Austria, Czechia, Hungary, Greece, Turkey, Georgia", "Latvija, Lietuva, Igaunija, Polija, Somija, Zviedrija, Norvēģija, Horvātija, Rumānija, Itālija, Vācija, Dānija, Spānija, Portugāle, Austrija, Čehija, Ungārija, Grieķija, Turcija, Gruzija"), description: t("Deep understanding of European business culture and digital marketing landscapes", "Labi pārzinu Eiropas biznesa kultūru un digitālā mārketinga vidi") },
-                          { id: "southeast asia", name: t("Southeast Asia", "Dienvidaustrumāzija"), countries: t("Thailand, Malaysia, Indonesia, Singapore, Vietnam", "Taizeme, Malaizija, Indonēzija, Singapūra, Vjetnama"), description: t("Experience with emerging markets and diverse consumer behaviors", "Pieredze jaunajos tirgos ar ļoti atšķirīgiem pircēju paradumiem") },
-                          { id: "middle east", name: t("Middle East", "Tuvie Austrumi"), countries: t("Jordan, Israel", "Jordānija, Izraēla"), description: t("Cross-cultural marketing experience in complex markets", "Mārketings dažādās kultūrās un sarežģītos tirgos") }
-                        ].map((region) => (
-                          <AccordionItem key={region.id} value={region.id}>
-                            <AccordionTrigger className="heading-elegant text-lg lg:text-xl py-2">
-                              {region.name}
-                            </AccordionTrigger>
-                            <AccordionContent>
-                              <p className="body-clean text-lg lg:text-xl font-bold text-muted-foreground mb-3">{region.countries}</p>
-                              <p className="body-clean text-lg lg:text-xl text-muted-foreground">{region.description}</p>
-                            </AccordionContent>
-                          </AccordionItem>
-                        ))}
-                      </Accordion>
-                      <Accordion type="single" collapsible className="lg:col-span-1">
-                        {[
-                          { id: "africa", name: t("Africa", "Āfrika"), countries: t("Zambia, Botswana", "Zambija, Botsvāna"), description: t("Implemented fin-tech and digital marketing solutions in developing economies", "Finanšu tehnoloģiju un digitālā mārketinga risinājumi jaunattīstības valstīs") },
-                          { id: "americas", name: t("Americas", "Amerika"), countries: t("United States, Colombia, Mexico", "ASV, Kolumbija, Meksika"), description: t("Experience across diverse American markets from North to South", "Pieredze dažādos Amerikas tirgos, no ziemeļiem līdz dienvidiem") }
-                        ].map((region) => (
-                          <AccordionItem key={region.id} value={region.id}>
-                            <AccordionTrigger className="heading-elegant text-lg lg:text-xl py-2">
-                              {region.name}
-                            </AccordionTrigger>
-                            <AccordionContent>
-                              <p className="body-clean text-lg lg:text-xl font-bold text-muted-foreground mb-3">{region.countries}</p>
-                              <p className="body-clean text-lg lg:text-xl text-muted-foreground">{region.description}</p>
-                            </AccordionContent>
-                          </AccordionItem>
-                        ))}
-                      </Accordion>
-                    </div>
-
-                    {/* Stats box */}
-                    <div className="p-6 lg:p-12 border border-border rounded-sm bg-background/50 relative overflow-hidden">
-                      <div className="relative text-center">
-                        <p className="heading-elegant text-xl lg:text-heading text-title">{t("36+ Countries Visited", "Apceļotas 36+ valstis")}</p>
-                        <p className="body-clean text-sm lg:text-body text-muted-foreground mt-1 lg:mt-2">{t("4 Continents • Endless Insights", "4 kontinenti • neskaitāmas atziņas")}</p>
-                      </div>
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-          </div>
-        </div>
-      </div>
+        <AccordionItem value="global" className="border-t border-b-0 border-border">
+          <AccordionTrigger className={trigger}>{t("Global Perspective", "Globāls skatījums")}</AccordionTrigger>
+          <AccordionContent className="pb-8">
+            <blockquote className="text-[17px] leading-relaxed text-white max-w-[60ch] mb-8">
+              {t(
+                "\"Every culture teaches something new about connection, communication, and creativity. These experiences directly influence how I solve marketing challenges.\"",
+                "“Katra kultūra man iemāca ko jaunu par to, kā cilvēki sazinās un rada. Tas tieši ietekmē to, kā risinu mārketinga uzdevumus.”",
+              )}
+            </blockquote>
+            <div className="panel p-4 lg:p-8 mb-8">
+              <WorldMap />
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7">
+              {regions.map((r) => (
+                <div key={r.id} className={cell}>
+                  <p className="font-bold text-white">{r.name}</p>
+                  <p className="text-[14.5px] leading-relaxed text-foreground mt-1">{r.countries}</p>
+                  <p className="text-[13px] leading-relaxed text-muted-foreground mt-2">{r.description}</p>
+                </div>
+              ))}
+              <div className={cell}>
+                <p className="font-extrabold text-white text-[32px] leading-tight tracking-[-0.03em]">36+</p>
+                <p className="text-[13px] text-muted-foreground">{t("countries visited on 4 continents", "apceļotas valstis 4 kontinentos")}</p>
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
     </section>
   );
 };

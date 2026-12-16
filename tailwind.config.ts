@@ -5,11 +5,12 @@ export default {
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   prefix: "",
   theme: {
+    // The one container on every page: 1040px wide, 32px side padding (content 976px).
     container: {
       center: true,
-      padding: "2rem",
+      padding: "32px",
       screens: {
-        "2xl": "1400px",
+        lg: "1040px",
       },
     },
     extend: {
@@ -43,16 +44,15 @@ export default {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))",
         },
+        // /retreats only: it defines --sunken inside .rt-theme.
         sunken: "hsl(var(--sunken))",
-        title: "hsl(var(--heading) / <alpha-value>)",
-        // Fixed brand values, for the few places that must not follow the ground (see index.css).
+        // The site's fixed values (see "Colour" in CLAUDE.md). Cyan is the one accent.
         brand: {
-          navy: "#002138",
-          ink: "#0e141b",
-          paper: "#f7f6f2",
-          cyan: "#03c3f8",
-          amber: "#f5a524",
-          "amber-ink": "#8a5a00",
+          cyan: "#22d3ee",
+          kicker: "#b4b4c0",
+          line: "#23232e",
+          edge: "#2a2a36",
+          outline: "#525252",
         },
         card: {
           DEFAULT: "hsl(var(--card))",
@@ -68,6 +68,9 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+      },
+      fontFamily: {
+        sans: ["Poppins", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -91,19 +94,10 @@ export default {
             height: "0",
           },
         },
-        marquee: {
-          "0%": {
-            transform: "translateX(-50%)",
-          },
-          "100%": {
-            transform: "translateX(0)",
-          },
-        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        marquee: "marquee 30s linear infinite",
       },
     },
   },

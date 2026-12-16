@@ -1,7 +1,8 @@
 import { useReveal } from "@/hooks/use-reveal";
 import { T, useLang } from "@/i18n/lang";
+import { SectionHeader } from "@/components/system";
 /**
- * All quotes visible — no accordion. Social proof behind a click is social
+ * All quotes visible, no accordion. Social proof behind a click is social
  * proof nobody reads.
  *
  * The fourth reference (Evita Jaunozola, StartSchooler) reads as an employment
@@ -39,41 +40,20 @@ const Testimonials = () => {
   const reveal = useReveal<HTMLElement>();
   const { t } = useLang();
   return (
-  <section
-    id="testimonials"
-    ref={reveal.ref}
-    className={`paper py-16 lg:py-28 px-6 lg:px-16 ${reveal.className}`}
-  >
-    <div className="max-w-6xl mx-auto">
-      <span className="eyebrow block mb-4">{t("In their words", "Viņu vārdiem")}</span>
-      <h2 className="heading-elegant text-3xl lg:text-5xl mb-8 lg:mb-12">
-        {t("From colleagues and clients.", "Ko par mani saka kolēģi un klienti.")}
-      </h2>
-
-      <div className="stagger grid md:grid-cols-3 gap-4 lg:gap-6">
+    <section id="testimonials" ref={reveal.ref} className={`container section ${reveal.className}`}>
+      <SectionHeader kicker={t("In their words", "Viņu vārdiem")} title={t("From colleagues and clients.", "Ko par mani saka kolēģi un klienti.")} />
+      <div className="stagger mt-14 grid md:grid-cols-3 gap-7">
         {testimonials(t).map((q) => (
-          <figure
-            key={q.author}
-            className="bg-card border border-border rounded-lg p-6 lg:p-8 flex flex-col"
-          >
-            <span
-              className="heading-elegant text-brand-amber text-5xl leading-none mb-2"
-              aria-hidden="true"
-            >
-              &ldquo;
-            </span>
-            <blockquote className="body-clean text-foreground text-base lg:text-lg leading-relaxed mb-6 flex-1">
-              {q.quote}
-            </blockquote>
+          <figure key={q.author} className="panel p-6 lg:p-7 flex flex-col">
+            <blockquote className="text-[15px] leading-relaxed text-foreground mb-6 flex-1">&ldquo;{q.quote}&rdquo;</blockquote>
             <figcaption className="pt-4 border-t border-border">
-              <p className="body-clean font-semibold text-foreground">{q.author}</p>
-              <p className="body-clean text-sm text-muted-foreground">{q.company}</p>
+              <p className="font-semibold text-white">{q.author}</p>
+              <p className="text-[13px] text-muted-foreground">{q.company}</p>
             </figcaption>
           </figure>
         ))}
       </div>
-    </div>
-  </section>
+    </section>
   );
 };
 

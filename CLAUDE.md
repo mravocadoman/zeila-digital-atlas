@@ -63,8 +63,9 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
     `drawing` keys a line drawing in `components/blog/drawings.tsx`. A new article is one file plus,
     if needed, one drawing.
   - **Styled blocks** are plain HTML in the Markdown, styled under `.article-body` in index.css:
-    `.callout` (amber) / `.callout callout--cyan`, `.stat`, `.cards` > `.card`, `pre.flow`, `tr.hl` /
-    `span.hl`. The article body is white (diagrams sit unframed on it); links and stats use `#0277a8`, never bright cyan.
+    `.callout` (grey, dark rule) / `.callout callout--cyan`, `.stat`, `.cards` > `.card`, `pre.flow`, `tr.hl` /
+    `span.hl`. The article body is a white panel with #111 text (the diagrams are drawn on white and sit unframed on
+    it); links and stats are #111, never cyan text on white.
   - **Link previews:** the `blogPreviews` plugin in `vite.config.ts` writes `dist/blog/<slug>/index.html`
     with each article's own tags, the same trick as `/retreats`. Images are `public/og/blog-<slug>.jpg`
     (1200×630, rendered from an HTML card with `scripts/shoot.mjs`).
@@ -85,14 +86,15 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
     `src/content/builds/`, recomputes `stats.json` (changes per month from local git, for the charts) and with
     `--shots` re-screenshots each live site into `public/builds/<slug>/home.jpg`. It runs on the Mac only; commit its output.
   - Edit a log in the vault, never in `src/content/builds/` (the next sync overwrites it).
-  - Pages are a calm changelog on paper: dated rows, cover screenshots, a status tag (dot plus word, never colour
+  - Pages are a calm changelog: dated rows, cover screenshots, a status tag (dot plus word, never colour
     alone). A `## Next` checklist (`- [x]` / `- [ ]`) becomes `build.next` and renders as "N of M done" with a
     progress bar; an image line `![caption](/builds/<slug>/<file>.jpg)` inside a log entry becomes a captioned
     figure (the parser refuses images outside the project's own folder). The heatmap shows 12 months, 6 on phones.
   - `FORBIDDEN` in `src/lib/builds-core.ts` blocks the print-on-demand stores' names and products; the sync refuses a
     file that has one and `node src/lib/builds-core.test.ts` (in the deploy) re-checks the copies.
-  - The homepage carries one quiet band after Case studies, `components/builds/BuildingNow.tsx` (the three newest
-    updates, lazy-loaded in its own chunk). It is proof, not a section of cards: keep it to three lines.
+  - The homepage carries one section after Case studies, `components/builds/BuildingNow.tsx`: the three newest
+    updates as the same screenshot cards the build log uses (`BuildCard` in `BuildParts.tsx`), lazy-loaded in its
+    own chunk. Keep it to three.
   - The daily scheduled task `build-log-daily` (21:45) writes new entries in the vault, syncs, pushes, republishes the private "Build backlog" artifact and adds Notion idea rows.
 - `src/components/ui/` is stock shadcn — don't hand-edit, regenerate.
 
@@ -106,75 +108,60 @@ it read badly (Rihards). Latvian content belongs on marketingaskola.lv, not here
 - `useLang()` in `src/i18n/lang.tsx` still returns `{ lang, t, to }` so every call site compiles:
   `t("English", "Latviski")` returns the English argument and `to(path)` returns the path. Drop the
   Latvian argument from a file when you next edit it; don't add new Latvian strings.
-- The desktop nav collapses to the hamburger below `xl`; that breakpoint was set for the longer
-  Latvian labels and could move back to `lg` if the English menu fits.
+- The desktop nav collapses to the hamburger below `lg` (moved back from `xl` in the 2026-12-16 redesign).
 
 ## Colour
 
-Rebuilt 2026-12-16 after "way too blue, no contrast, hard to read" (Rihards). Three grounds, alternated so no
-two navy sections touch, and the tokens in `src/index.css` decide everything:
+Rebuilt twice on 2026-12-16. The navy / paper / ink version of that morning drew "random colours" and the gradients
+before it "not a fan of gradients" (Rihards). What replaced it is one black ground and one accent, set as tokens in
+`src/index.css` (`:root`) and `brand.*` in `tailwind.config.ts`:
 
-- **Navy** `:root` (#002138): hero, results and case studies, contact, page mastheads.
-- **Paper** `.paper` (#f7f6f2, ink #26323c, headings navy): long reading sections, the build log body, blog list.
-  `.paper` is a scope class that redefines every shadcn token, the same trick as `.rt-theme`; put it on a section.
-- **Ink** `bg-sunken` (#0e141b): proof strip, free course, timeline, footer.
-- Cyan is an accent only: eyebrows on navy, the primary button, status dots. **Never cyan text on paper** (1.9:1);
-  on paper the eyebrow, rules and buttons go navy. Amber (#f5a524) marks one thing per screen ("Most common",
-  quote marks, the hero line). No other blue, no glow, no magenta.
-- Tailwind: `text-title` / `border-title` = the heading colour of the current ground (white on navy, navy on paper);
-  `brand.{navy,ink,paper,cyan,amber,amber-ink}` for fixed values. The colour is called `title`, not `heading`,
-  because `.text-heading` is already a font-size utility.
-- Measured: navy on paper 15.2:1, body ink on paper 12.1, muted #55616b on paper 5.9, #dbdbdb body on navy 11.9,
-  navy on cyan 8.0. Every page clears AA (checked with headless Chrome over all text nodes).
+- Ground #060609, raised surface #0c0c12 (`bg-card`, `.panel`, `.frame`), hairlines #23232e (`border-border`) and
+  #2a2a36 (`border-brand-edge`). Headings #fff, body #d4d4d4, muted #a3a3a3, kicker #b4b4c0.
+- **Cyan #22d3ee is the one accent**, for emphasis and action both: the hero's second sentence, the 3px ring round the
+  photo, the 48x2 rule under every section heading, the 2px top rule of the highlighted offer and the closing band,
+  links and "→" links (`.more`, `.text-link`), the `.tag` ("Start here"), focus rings, the "live" status dot. There
+  is no second accent: violet was tried and dropped the same day. No navy, amber, magenta or off-white sections.
+- Primary button white with #060609 text (`.btn-primary`); secondary a 1px #525252 outline with white text
+  (`.btn-secondary`). No gradients, no glows, no coloured shadows anywhere outside `/retreats` and `/work-with-me`.
+- Photos and screenshots bring their own colour; the frame around them stays neutral.
+- The one other hue is `--destructive` #f87171, for form errors only.
+- `/blog/:slug` puts the article on a white panel inside the container, #111 text: its diagrams are drawn on white.
+- `bg-sunken` survives in tailwind only because `.rt-theme` (/retreats) defines `--sunken`.
+- Measured (WCAG): white on ground 20.2:1, body 13.7, kicker 9.9, muted 8.0 (7.7 on the raised surface), cyan 11.2
+  (10.8 on the surface), ground on cyan 11.2, ground on white 20.2, #111 on white 18.9. Every text node on /, /about,
+  /blog, an article, /builds, /builds/rentinriga, /apply and the 404 clears AA at 1440 and 390 (headless Chrome).
+  The #525252 button outline is 2.6:1; the button's white label is what identifies it.
 
 ## Type system
 
-Two utility classes in `src/index.css` drive every heading and paragraph, so changing
-them propagates site-wide:
+Poppins only (300 to 800, one Google Fonts link in `index.html`), since 2026-12-16; Archivo and Orbitron are gone.
+Base styles in `src/index.css` set every heading and paragraph, so most markup needs no type classes:
 
-- `.heading-elegant` — Archivo, bold, tracking-tight, **sentence case**. It used to
-  apply `uppercase` globally; that was removed on purpose (all-caps at paragraph
-  length is a readability problem). Don't put it back.
-- `.body-clean` — Archivo 400.
-- `.eyebrow` / `.numeral` — Orbitron. This is where the synthwave signature survives:
-  small labels and stat numerals only, never running text.
+- h1/h2 Poppins 800, letter-spacing -0.03em, **sentence case**; h3 to h6 700. Body 400, 16px, #d4d4d4.
+- `.kicker` — Poppins 300, 13px, uppercase, letter-spacing .5em, centred, #b4b4c0. The small label above a heading.
+- `.h-section` (32/44px) and `.h-page` (38/56px) — centred section and page headings.
+- `.lead` — the centred paragraph under a heading, max 640px. `.num` — the light, spaced "01 · Advisory" label.
+- `SectionHeader` in `src/components/system.tsx` is the one header pattern: kicker, heading, cyan rule, lead. Use it
+  for every section and page masthead; `FactsRow` (the number row between hairlines) and `CtaBand` (the closing
+  band) live there too.
+
+## Grid and spacing
+
+One container for every page: Tailwind's `container`, reconfigured to max 1040px with 32px side padding. Sections
+use `.section` (72px top on phones, 112px from `md`). Headers are centred; content is left-aligned on the shared
+grid, so left edges line up page to page: two columns of numbered rows with hairline tops for offers and steps,
+three columns of screenshot cards (`.frame`, 16:10) for the build log and the blog.
 
 ## Motion
 
-Added 2026-09-09 for "cool animations and SOME synthwave mood". The budget is
-deliberately small — one orchestrated moment, not effects everywhere:
+Minimal since 2026-12-16: no entrance animation in the hero, no hover lift, no marquee.
 
-- `.synthwave-horizon` — a perspective grid receding to the horizon, in the hero **only**. Since 2026-12-16 the
-  grid is faint white and the horizon line is amber with no glow; the magenta is gone.
-- `.rise` — staggered hero entrance, driven by inline `animationDelay`.
-- `.lift` — cards translate up 3px on hover instead of glowing.
-- `useCountUp` — stats tick up when scrolled into view.
+- `useReveal()` — sections rise in on scroll; `useReveal("card")` per element. `.stagger` for tight rows.
+- `useCountUp` — the hero and build-log numbers tick up when scrolled into view.
+- Cards and screenshots only change colour or scale 1.02 on hover.
 
-Everything above is disabled under `prefers-reduced-motion: reduce`.
-
-- `useReveal()` — sections rise in on scroll. `useReveal("card")` does the same
-  per element, which is what the WhoFor / Engagements cards use so each one
-  animates as *it* reaches the fold rather than all firing when the section top
-  crosses it. `.stagger` (section-level, all at once) still exists for tight rows
-  like ResultsBand.
-
-## Hero composition
-
-The horizon line is not decoration floating behind the hero — it is the ground
-Rihards stands on, and it is aligned to the **middle of the CTA buttons**:
-
-- the grid is `lg:items-end`, so both column bottoms meet on one baseline
-- the portrait column carries `lg:pb-6` (24px = half a 48px button), which puts
-  the line exactly on the buttons' mid-height
-- `.hero-line` runs off to the right (`right: -60vw`) and `.hero-grid` recedes below it
-
-Change the button padding and that alignment breaks — re-measure rather than eyeballing.
-
-## Section graphics
-
-The generated cyan schematics (`src/assets/gfx/`) were removed on 2026-12-16: on paper sections they read as
-stock AI decoration. Cards now carry a heading and a navy top rule instead. If a graphic ever comes back, keep it
-abstract: a figurative AI illustration reintroduces the credibility problem the AI headshot had.
+Everything is disabled under `prefers-reduced-motion: reduce`.
 
 **The rule that matters here** — this bit the same way three times, so it is worth
 stating plainly. **Never hide content until you have proven the render loop is
@@ -193,11 +180,22 @@ IntersectionObserver fires inside the Claude Code browser pane, which is a usefu
 free test of these failure paths. `src/hooks/use-count-up.test.mjs` checks the
 stat parser: `node src/hooks/use-count-up.test.mjs`.
 
-**Neon is gone** (2026-09-09, finished 2026-12-16). Cyan marks eyebrows on navy and nothing structural:
-`--border` and `.section-rule` are neutral now. It was deliberately stripped from card borders, hover states, the
-CTA glow, and decorative glyphs. `border-hover` and `card-luxury` no longer carry glow
-shadows. If a change starts adding `shadow-[0_0_Npx_rgba(3,195,248,...)]` back, that's
-the thing that was removed on purpose.
+**Neon is gone** (2026-09-09, finished 2026-12-16). If a change starts adding `shadow-[0_0_Npx_...]` glows,
+gradients or a second accent colour back, that is the thing that was removed on purpose.
+
+## Hero composition
+
+Centred, top to bottom: the 200px round photo (160px on phones) in a 3px cyan ring, the kicker "Rihards Zeila", the
+h1 with its second sentence in cyan, one paragraph, the white primary and outlined secondary buttons, then
+`FactsRow` with four facts between hairlines. The synthwave horizon, the hero grid and the free-standing cut-out
+portrait were removed on 2026-12-16.
+
+## Section graphics
+
+None. The cyan schematics (`src/assets/gfx/`) went on 2026-12-16 as stock AI decoration, and the redesign the same
+day added nothing in their place: sections carry a heading, a rule and content. Blog cards keep their line drawings
+(`components/blog/drawings.tsx`, grey on the dark frame). If a graphic ever comes back, keep it abstract: a figurative
+AI illustration reintroduces the credibility problem the AI headshot had.
 
 ## Backend
 
@@ -223,8 +221,8 @@ then **mirrored** so he faces into the copy, and **background-keyed to transpare
 
 | File | Renders at |
 |---|---|
-| `src/assets/rihards-headshot.webp` | Homepage hero — sits directly on the section, no frame |
-| `src/assets/rihards-about.webp` | `/about` and `/work-with-me` |
+| `src/assets/rihards-portrait.webp` | Homepage hero and `/about`: a 600px square crop of the cyan-disc photo, shown round |
+| `src/assets/rihards-about.webp` | `/work-with-me` and `/retreats` |
 | `public/rihards-headshot.jpg` | `og:image` — flattened onto navy, 1000x1000. Social scrapers render alpha as black, so this one must stay opaque. |
 
 **How the key was done, if it ever needs redoing:** the original background is a flat
@@ -233,8 +231,8 @@ only ~18 units away, and a brightness key speckles holes through the shirt. Key 
 cast instead (`b - r > 9 and b < 70`), flood-filled inward from the frame edges so interior
 dark pixels can't be reached. The `b < 70` guard is what protects the cyan disc.
 
-Partner logos are WebP, downscaled to 600px wide (they render at 56px tall). They are
-mid-grey source art, displayed with `brightness-0 invert` so they read as white on navy —
+Partner logos are WebP, downscaled to 600px wide (they render 36 to 44px tall). They are
+mid-grey source art, displayed with `brightness-0 invert` so they read as white on the dark ground —
 that lifted the strip from 2.40:1 to 12.85:1 contrast. Don't drop the invert.
 
 ## Gotchas
@@ -272,7 +270,7 @@ that lifted the strip from 2.40:1 to 12.85:1 contrast. Don't drop the invert.
   content is invisible *forever*, not just un-animated. The hook now starts visible when
   IO is unavailable and has a 1.5s failsafe timer. (IO does not fire at all inside the
   Claude Code browser pane, which is how this surfaced.)
-- `dist/assets/main-*.js` is ~806 kB, one chunk. The blog (marked + articles) is lazy-loaded into its own chunk so other pages never download it; keep it that way when adding articles.
+- `dist/assets/main-*.js` is ~590 kB, one chunk. The blog (marked + articles) is lazy-loaded into its own chunk so other pages never download it; keep it that way when adding articles.
 - **Analytics are env-gated.** `src/lib/analytics.ts` injects GA4 only when
   `VITE_GA4_ID` is set in `.env`. It's empty, so nothing is measured yet.
 - **Only the retainer is priced.** The "Run and improve" row in `Engagements.tsx`
@@ -282,8 +280,8 @@ that lifted the strip from 2.40:1 to 12.85:1 contrast. Don't drop the invert.
   per working day. A two-day Embedded tier
   (EUR 10,500) was published and withdrawn on 2026-11-21 until a first Operator client renews. Audits,
   projects, strategy and training stay priced by shape. Change figures only on Rihards' word, in both files.
-- The homepage is ~12,900 px at 375 px wide. That's *longer* than the pre-rebuild
-  page, but the composition inverted: ~44% offer where it used to be ~45% résumé.
+- The homepage is ~16,000 px at 390 px wide (10,500 at 1440) after the 2026-12-16 redesign; the offer still comes
+  before the résumé.
 - `synthwave-v1` (tag) and `archive/synthwave-v1` (branch) hold the pre-rebuild site
   at commit `99bf3b9`, including the 7.86 MB background music and the neon assets.
   `git worktree add ../zeila-synthwave-v1 synthwave-v1` to look at it.

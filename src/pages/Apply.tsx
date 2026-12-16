@@ -6,7 +6,7 @@ import { QUESTIONS, routeFor, type SpendBand } from "@/lib/apply-core";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import NewsletterSignup from "@/components/NewsletterSignup";
-import { Button } from "@/components/ui/button";
+import { SectionHeader } from "@/components/system";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -46,20 +46,19 @@ const Apply = () => {
   return (
     <div className="min-h-screen">
       <Navigation />
-      <main className="px-6 lg:px-16 pt-28 pb-20 lg:pt-36 lg:pb-28">
-        <div className="max-w-2xl mx-auto flex flex-col gap-8">
-          <header>
-            <span className="eyebrow block mb-4">Work with me</span>
-            <h1 className="heading-elegant text-4xl lg:text-5xl mb-4">Apply</h1>
-            <p className="body-clean text-muted-foreground text-lg leading-relaxed">
-              Ten short questions. I read every application myself and reply within one working day.
-            </p>
-          </header>
+      <main className="container pt-[128px] md:pt-[168px]">
+        <SectionHeader
+          page
+          kicker="Work with me"
+          title="Apply"
+          lead="Ten short questions. I read every application myself and reply within one working day."
+        />
+        <div className="max-w-[640px] mx-auto mt-14 flex flex-col gap-8">
 
           {status === "done" ? (
-            <div role="status" className="rounded-lg border border-border bg-card p-6 lg:p-8">
-              <p className="heading-elegant text-2xl mb-2">Thanks, it's in.</p>
-              <p className="body-clean text-muted-foreground">
+            <div role="status" className="panel p-6 lg:p-8">
+              <p className="text-2xl font-bold text-white mb-2">Thanks, it's in.</p>
+              <p className="text-foreground">
                 I read every application myself and reply within one working day, with a few times for a call.
               </p>
             </div>
@@ -72,22 +71,22 @@ const Apply = () => {
 
               {QUESTIONS.filter((q) => q.id === "spend" || route === "audit" || route === "call").map((q) => (
                 <div key={q.id}>
-                  <label htmlFor={`apply-${q.id}`} className="body-clean block mb-2 text-base lg:text-lg font-medium">
+                  <label htmlFor={`apply-${q.id}`} className="block mb-2 text-[15px] font-medium text-white">
                     {q.label} {q.optional && <span className="text-muted-foreground font-normal">(optional)</span>}
                   </label>
                   {q.kind === "select" ? (
                     <Select value={answers[q.id] ?? ""} onValueChange={(v) => set(q.id, v)}>
-                      <SelectTrigger id={`apply-${q.id}`} className="bg-background border-border text-base" autoFocus={q.id === "spend"}>
+                      <SelectTrigger id={`apply-${q.id}`} className="bg-background text-[15px]" autoFocus={q.id === "spend"}>
                         <SelectValue placeholder="Choose one" />
                       </SelectTrigger>
-                      <SelectContent className="bg-card border-border">
+                      <SelectContent>
                         {q.options?.map((o) => (
                           <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   ) : q.kind === "long" ? (
-                    <Textarea id={`apply-${q.id}`} value={answers[q.id] ?? ""} onChange={(e) => set(q.id, e.target.value)} className="bg-background border-border text-base min-h-[110px]" />
+                    <Textarea id={`apply-${q.id}`} value={answers[q.id] ?? ""} onChange={(e) => set(q.id, e.target.value)} className="bg-background text-[15px] min-h-[110px]" />
                   ) : (
                     <Input
                       id={`apply-${q.id}`}
@@ -95,14 +94,14 @@ const Apply = () => {
                       autoComplete={q.id === "email" ? "email" : q.id === "name" ? "name" : q.id === "company" ? "organization" : q.id === "website" ? "url" : "off"}
                       value={answers[q.id] ?? ""}
                       onChange={(e) => set(q.id, e.target.value)}
-                      className="bg-background border-border text-base"
+                      className="bg-background text-[15px]"
                     />
                   )}
                 </div>
               ))}
 
               {route === "audit" && (
-                <p className="body-clean text-muted-foreground border-l-2 border-primary pl-4">
+                <p className="text-foreground border-l-2 border-brand-cyan pl-4">
                   At €10K to €20K a month, a first helper built in a week is usually the right first step. Apply and we
                   will look at whether that or a full team build fits.
                 </p>
@@ -111,22 +110,22 @@ const Apply = () => {
               {(route === "audit" || route === "call") && (
                 <>
                   {status === "error" && (
-                    <p role="alert" className="body-clean text-sm text-destructive">
+                    <p role="alert" className="text-sm text-destructive">
                       {missing.length ? "Please answer every question; only the website is optional." : "That didn't go through. Try again, or use the contact form."}
                     </p>
                   )}
-                  <Button type="submit" size="lg" disabled={status === "sending"} className="bg-foreground text-background hover:bg-foreground/90 uppercase">
+                  <button type="submit" disabled={status === "sending"} className="btn-primary">
                     {status === "sending" ? "Sending..." : "Send application"}
-                  </Button>
+                  </button>
                 </>
               )}
             </form>
           )}
             {route === "resources" && (
-                <div className="rounded-lg border border-border bg-card p-6 lg:p-8 flex flex-col gap-6">
+                <div className="panel p-6 lg:p-8 flex flex-col gap-6">
                   <div>
-                    <h2 className="heading-elegant text-2xl mb-2">At this budget, start with the free guides</h2>
-                    <p className="body-clean text-muted-foreground">
+                    <h2 className="text-2xl mb-2">At this budget, start with the free guides</h2>
+                    <p className="text-foreground leading-relaxed">
                       A full AI marketing team is built for teams spending €20K or more a month on ads, so it would cost
                       you more than it saves. These guides show how to build your first helper yourself, and if you want
                       one built for you, a single helper in a week is the smaller step.
@@ -135,11 +134,11 @@ const Apply = () => {
                   <ul className="flex flex-col gap-2">
                     {guides.map((a) => (
                       <li key={a.slug}>
-                        <Link to={`/blog/${a.slug}`} className="body-clean underline decoration-primary underline-offset-4">{a.title}</Link>
+                        <Link to={`/blog/${a.slug}`} className="text-link">{a.title}</Link>
                       </li>
                     ))}
                   </ul>
-                  <Link to="/#contact" className="body-clean underline decoration-primary underline-offset-4 self-start">Ask about a first helper</Link>
+                  <Link to="/#contact" className="more self-start">→ Ask about a first helper</Link>
                   <NewsletterSignup source="apply-under-10k" compact />
                 </div>
               )}

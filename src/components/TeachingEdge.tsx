@@ -1,11 +1,11 @@
 import { useReveal } from "@/hooks/use-reveal";
 import { Link } from "react-router-dom";
-import { useLang } from "@/i18n/lang";
+import { SectionHeader } from "@/components/system";
 
 /**
  * The teaching CV, compressed from a 2,357px résumé into credibility for the
  * consulting offer. The exhaustive list (25+ lectures, podcasts, panels) lives
- * on /about — this is the top five, chosen for what a buyer would recognise.
+ * on /about; this is the top five, chosen for what a buyer would recognise.
  */
 const highlights = () => [
   {
@@ -37,56 +37,36 @@ const highlights = () => [
 
 const TeachingEdge = () => {
   const reveal = useReveal<HTMLElement>();
-  const { to } = useLang();
   return (
-  <section
-    id="teaching"
-    ref={reveal.ref}
-    className={`py-16 lg:py-28 px-6 lg:px-16 ${reveal.className}`}
-  >
-    <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-16 items-start">
-      <div>
-        <span className="eyebrow block mb-4">{"Why me"}</span>
-        <h2 className="heading-elegant text-3xl lg:text-5xl mb-6">
-          {"I've taught this at MBA level. That's the difference."}
-        </h2>
-        <p className="body-clean text-muted-foreground text-lg lg:text-xl leading-relaxed mb-4">
-          {"Most consultants can run your ads. Far fewer can explain the reasoning clearly enough that your team can take over. That's the only version of this that leaves you better off in a year."}
-        </p>
-        <p className="body-clean text-muted-foreground text-lg lg:text-xl leading-relaxed">
-          {"I built the curriculum for that handover from 2021 to 2026, in front of MBA students who ask hard questions and EU program participants who have to use it on Monday."}
-        </p>
-      </div>
-
-      <div>
-        <ul className="divide-y divide-border border-y border-border">
+    <section id="teaching" ref={reveal.ref} className={`container section ${reveal.className}`}>
+      <SectionHeader
+        kicker="Why me"
+        title="I've taught this at MBA level. That's the difference."
+        lead="Most consultants can run your ads. Far fewer can explain the reasoning clearly enough that your team can take over. That's the only version of this that leaves you better off in a year."
+      />
+      <div className="mt-14 grid lg:grid-cols-[1fr_1.4fr] gap-x-10 gap-y-8 items-start">
+        <div>
+          <p className="text-[15px] leading-relaxed text-foreground">
+            I built the curriculum for that handover from 2021 to 2026, in front of MBA students who ask hard questions
+            and EU program participants who have to use it on Monday.
+          </p>
+          <Link to="/about" className="more mt-5">
+            → Full teaching history, career, and credentials
+          </Link>
+        </div>
+        <ul className="border-b border-border">
           {highlights().map((h) => (
-            <li
-              key={h.org}
-              className="py-4 grid sm:grid-cols-[1fr_auto] gap-1 sm:gap-6 items-baseline"
-            >
+            <li key={h.org} className="border-t border-border py-4 grid sm:grid-cols-[1fr_auto] gap-x-6 gap-y-0.5 items-baseline">
               <div>
-                <p className="body-clean font-semibold text-foreground text-lg">
-                  {h.org}
-                </p>
-                <p className="body-clean text-muted-foreground text-base">{h.role}</p>
+                <p className="font-semibold text-white">{h.org}</p>
+                <p className="text-sm text-muted-foreground">{h.role}</p>
               </div>
-              <span className="body-clean text-sm text-muted-foreground whitespace-nowrap">
-                {h.period}
-              </span>
+              <span className="text-[13px] text-muted-foreground whitespace-nowrap tabular-nums">{h.period}</span>
             </li>
           ))}
         </ul>
-
-        <Link
-          to={to("/about")}
-          className="body-clean inline-block mt-6 text-primary hover:text-foreground transition-colors font-semibold"
-        >
-          {"Full teaching history, career, and credentials →"}
-        </Link>
       </div>
-    </div>
-  </section>
+    </section>
   );
 };
 

@@ -7,12 +7,13 @@ import { lastUpdate } from "@/lib/builds-core";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import NewsletterSignup from "@/components/NewsletterSignup";
+import { SectionHeader } from "@/components/system";
 import { ActivityBars, LogFigure, NextList, ProgressBar, StatusTag } from "@/components/builds/BuildParts";
 import NotFound from "./NotFound";
 
 /*
- * One project's page: a short navy masthead, then the whole log on the paper ground as an
- * editorial changelog (date in the margin, entry beside it), with the facts in a side column.
+ * One project's page: the centred masthead, then the whole log as a changelog (date in the
+ * margin, entry beside it), with the facts in a side column.
  */
 const BuildProject = () => {
   const { slug = "" } = useParams();
@@ -39,19 +40,17 @@ const BuildProject = () => {
     <div className="min-h-screen">
       <Navigation />
       <main>
-        <header className="px-6 lg:px-16 pt-28 pb-12 lg:pt-36 lg:pb-16">
-          <div className="max-w-5xl mx-auto">
-            <Link to="/builds" className="body-clean text-sm text-muted-foreground hover:text-title">
-              ← Build log
-            </Link>
-            <p className="eyebrow mt-6 mb-4">{build.kind}</p>
-            <h1 className="heading-elegant text-4xl lg:text-6xl mb-4">{build.title}</h1>
-            <p className="body-clean text-muted-foreground text-lg lg:text-xl max-w-2xl leading-relaxed">{build.tagline}</p>
+        <header className="container pt-[128px] md:pt-[168px]">
+          <Link to="/builds" className="more">
+            ← Build log
+          </Link>
+          <div className="mt-8">
+            <SectionHeader page kicker={build.kind} title={build.title} lead={build.tagline} />
           </div>
         </header>
 
-        <div className="paper px-6 lg:px-16 py-12 lg:py-16">
-          <div className="max-w-5xl mx-auto grid lg:grid-cols-[minmax(0,1fr)_15rem] gap-12 lg:gap-16">
+        <div className="container mt-16">
+          <div className="grid lg:grid-cols-[minmax(0,1fr)_14rem] gap-12 lg:gap-16">
             <article className="min-w-0 max-w-[42rem]">
               {stats.shot && (
                 <figure className="mb-10">
@@ -59,27 +58,27 @@ const BuildProject = () => {
                     <img
                       src={`/builds/${build.slug}/home.jpg`}
                       alt={`The ${build.title} home page`}
-                      className="w-full h-auto rounded-lg border border-border bg-[#e4e1d9]"
+                      className="w-full h-auto rounded-[10px] border border-border bg-card"
                       width="1600"
                       height="1000"
                     />
                   </a>
-                  {site && <figcaption className="body-clean text-sm text-muted-foreground mt-2">The home page at {site}, as it looks today.</figcaption>}
+                  {site && <figcaption className="text-[13px] text-muted-foreground mt-2">The home page at {site}, as it looks today.</figcaption>}
                 </figure>
               )}
 
               <div
-                className="body-clean text-lg lg:text-xl leading-relaxed text-foreground [&_p+p]:mt-4 [&_a]:text-link"
+                className="text-[17px] leading-relaxed text-foreground [&_p+p]:mt-4 [&_a]:text-link"
                 dangerouslySetInnerHTML={{ __html: about }}
               />
 
               {build.features.length > 0 && (
                 <section className="mt-12">
-                  <h2 className="heading-elegant text-2xl lg:text-3xl mb-5">What it does today</h2>
+                  <h2 className="text-2xl lg:text-[28px] mb-5">What it does today</h2>
                   <ul className="space-y-2.5">
                     {build.features.map((f) => (
-                      <li key={f} className="flex gap-3 body-clean text-base lg:text-lg leading-relaxed">
-                        <span className="mt-[0.65em] h-1.5 w-1.5 rounded-full bg-title/50 flex-shrink-0" aria-hidden="true" />
+                      <li key={f} className="flex gap-3 text-[15px] leading-relaxed">
+                        <span className="text-muted-foreground" aria-hidden="true">–</span>
                         <span>{f}</span>
                       </li>
                     ))}
@@ -88,26 +87,26 @@ const BuildProject = () => {
               )}
 
               {build.next.length > 0 && (
-                <section className="mt-12 rounded-lg bg-card border border-border p-6 lg:p-8">
-                  <h2 className="heading-elegant text-2xl lg:text-3xl mb-4">What's next</h2>
+                <section className="mt-12 panel p-6 lg:p-8">
+                  <h2 className="text-2xl lg:text-[28px] mb-4">What's next</h2>
                   <ProgressBar items={build.next} />
                   <NextList items={build.next} />
                 </section>
               )}
 
               <section className="mt-14" aria-labelledby="log">
-                <h2 id="log" className="heading-elegant text-2xl lg:text-3xl mb-2">Log</h2>
-                <p className="body-clean text-muted-foreground mb-6">Newest first. Each entry is a day or a week of work.</p>
+                <h2 id="log" className="text-2xl lg:text-[28px] mb-2">Log</h2>
+                <p className="text-[15px] text-muted-foreground mb-6">Newest first. Each entry is a day or a week of work.</p>
                 <ol>
                   {log.map((e) => (
                     <li key={`${e.date}-${e.title}`} className="grid sm:grid-cols-[7.5rem_minmax(0,1fr)] gap-x-6 gap-y-1 py-7 border-t border-border">
-                      <time dateTime={e.date} className="body-clean text-sm font-semibold text-title tabular-nums sm:pt-1.5">
+                      <time dateTime={e.date} className="text-[13px] text-muted-foreground tabular-nums sm:pt-1">
                         {formatDate(e.date)}
                       </time>
                       <div className="min-w-0">
-                        <h3 className="heading-elegant text-xl lg:text-2xl leading-snug">{e.title}</h3>
+                        <h3 className="text-[19px] lg:text-xl leading-snug">{e.title}</h3>
                         <div
-                          className="body-clean text-base lg:text-lg leading-relaxed text-foreground mt-2 [&_p+p]:mt-3 [&_a]:text-link"
+                          className="text-[15px] leading-relaxed text-foreground mt-2 [&_p+p]:mt-3 [&_a]:text-link"
                           dangerouslySetInnerHTML={{ __html: e.html }}
                         />
                         {e.image && <LogFigure image={e.image} />}
@@ -128,15 +127,15 @@ const BuildProject = () => {
               <div className="lg:sticky lg:top-24 space-y-8">
                 <dl className="grid grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-4">
                   <div>
-                    <dt className="body-clean text-sm text-muted-foreground">Status</dt>
+                    <dt className="text-[13px] text-muted-foreground">Status</dt>
                     <dd className="mt-0.5">
                       <StatusTag status={build.status} />
                     </dd>
                   </div>
                   {facts.map(([k, v]) => (
                     <div key={k}>
-                      <dt className="body-clean text-sm text-muted-foreground">{k}</dt>
-                      <dd className="body-clean font-semibold text-title mt-0.5">{v}</dd>
+                      <dt className="text-[13px] text-muted-foreground">{k}</dt>
+                      <dd className="font-semibold text-white mt-0.5">{v}</dd>
                     </div>
                   ))}
                 </dl>
@@ -145,7 +144,7 @@ const BuildProject = () => {
                     href={build.url}
                     target="_blank"
                     rel="noopener"
-                    className="inline-block body-clean font-semibold bg-primary text-primary-foreground rounded-md px-4 py-2.5 hover:bg-primary/90 transition-colors"
+                    className="btn-secondary"
                   >
                     Visit {site} ↗
                   </a>
@@ -160,8 +159,8 @@ const BuildProject = () => {
           </div>
         </div>
 
-        <section className="px-6 lg:px-16 py-14 lg:py-20">
-          <div className="max-w-[760px] mx-auto">
+        <section className="container section">
+          <div className="panel p-6 lg:p-8">
             <NewsletterSignup source="builds" compact />
           </div>
         </section>

@@ -1,127 +1,74 @@
 import { Linkedin, Instagram, Mail, Phone, Facebook } from "lucide-react";
 import { Link } from "react-router-dom";
 import { FaTiktok } from "react-icons/fa";
-import { useLang } from "@/i18n/lang";
 
-const Footer = () => {
-  const { to } = useLang();
-  return (
-    <footer className="bg-sunken py-12 lg:py-16 px-6">
-      <div className="max-w-6xl mx-auto">
-        <div className="grid md:grid-cols-3 gap-6 lg:gap-8 mb-6 lg:mb-8">
-          {/* Brand */}
-          <div>
-            <h3 className="heading-elegant text-large mb-4">Rihards Zeila</h3>
-            <p className="body-clean text-body text-muted-foreground leading-relaxed">
-              {"I build the AI helpers that run your marketing, then hand them to your team."}
-            </p>
-          </div>
+const links: [string, string][] = [
+  ["What you get", "/#engagements"],
+  ["Case studies", "/#case-studies"],
+  ["FAQ", "/#faq"],
+  ["Training and workshops", "/work-with-me"],
+  ["Blog", "/blog"],
+  ["Build log", "/builds"],
+  ["About and full CV", "/about"],
+  ["Contact", "/#contact"],
+];
 
-          {/* Quick Links */}
-          <div>
-            <h4 className="body-clean font-semibold mb-4 text-large">{"Quick Links"}</h4>
-            <nav className="space-y-2">
-              <Link to={to("/#engagements")} className="body-clean text-body text-muted-foreground hover:text-foreground transition-colors block">
-                {"What you get"}
-              </Link>
-              <Link to={to("/#case-studies")} className="body-clean text-body text-muted-foreground hover:text-foreground transition-colors block">
-                {"Case studies"}
-              </Link>
-              <Link to={to("/#faq")} className="body-clean text-body text-muted-foreground hover:text-foreground transition-colors block">
-                {"FAQ"}
-              </Link>
-              <Link to={to("/work-with-me")} className="body-clean text-body text-muted-foreground hover:text-foreground transition-colors block">
-                {"Training & workshops"}
-              </Link>
-                              <Link to="/blog" className="body-clean text-body text-muted-foreground hover:text-foreground transition-colors block">
-                  Blog
-                </Link>
-              <Link to="/builds" className="body-clean text-body text-muted-foreground hover:text-foreground transition-colors block">
-                Build log
-              </Link>
-              <Link to={to("/about")} className="body-clean text-body text-muted-foreground hover:text-foreground transition-colors block">
-                {"About & full CV"}
-              </Link>
-              <Link to={to("/#contact")} className="body-clean text-body text-muted-foreground hover:text-foreground transition-colors block">
-                {"Contact"}
-              </Link>
-            </nav>
-          </div>
+const socials = [
+  { href: "https://www.linkedin.com/in/rihards-ze/", label: "LinkedIn profile", Icon: Linkedin },
+  { href: "https://www.instagram.com/rihards.ze/", label: "Instagram profile", Icon: Instagram },
+  { href: "https://www.tiktok.com/@rihards.ze", label: "TikTok profile", Icon: FaTiktok },
+  { href: "https://www.facebook.com/profile.php?id=100000487541249", label: "Facebook profile", Icon: Facebook },
+];
 
-          {/* Contact & Social */}
-          <div>
-            <h4 className="body-clean font-semibold mb-4 text-large">{"Connect"}</h4>
-            <div className="space-y-3 mb-6">
-              <a href="mailto:rihards.zeila@gmail.com" className="flex items-center gap-2 text-body text-muted-foreground hover:text-foreground transition-colors">
-                <Mail className="w-5 h-5" />
-                <span className="body-clean">rihards.zeila@gmail.com</span>
-              </a>
-              <a href="tel:+37126673384" className="flex items-center gap-2 text-body text-muted-foreground hover:text-foreground transition-colors">
-                <Phone className="w-5 h-5" />
-                <span className="body-clean">+371 26673384</span>
-              </a>
-            </div>
+const Footer = () => (
+  <footer className="container mt-[72px] md:mt-28">
+    <div className="border-t border-border py-12 md:py-14 grid md:grid-cols-[1.2fr_1fr_1fr] gap-10">
+      <div>
+        <p className="font-extrabold text-white text-lg tracking-[-0.02em]">Rihards Zeila</p>
+        <p className="text-sm leading-relaxed text-muted-foreground mt-3 max-w-xs">
+          I build the AI helpers that run your marketing, then hand them to your team.
+        </p>
+      </div>
 
-            <div className="flex gap-4">
-              <a 
-                href="https://www.linkedin.com/in/rihards-ze/" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-muted-foreground hover:text-foreground transition-colors hover-scale"
-                aria-label="LinkedIn profile"
-              >
-                <Linkedin className="w-5 h-5" />
-              </a>
-              <a 
-                href="https://www.instagram.com/rihards.ze/" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-muted-foreground hover:text-foreground transition-colors hover-scale"
-                aria-label="Instagram profile"
-              >
-                <Instagram className="w-5 h-5" />
-              </a>
-              <a 
-                href="https://www.tiktok.com/@rihards.ze" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-muted-foreground hover:text-foreground transition-colors hover-scale"
-                aria-label="TikTok profile"
-              >
-                <FaTiktok className="w-5 h-5" />
-              </a>
-              <a 
-                href="https://www.facebook.com/profile.php?id=100000487541249" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-muted-foreground hover:text-foreground transition-colors hover-scale"
-                aria-label="Facebook profile"
-              >
-                <Facebook className="w-5 h-5" />
-              </a>
-            </div>
-          </div>
+      <nav aria-label="Footer" className="grid grid-cols-2 md:grid-cols-1 gap-y-2 gap-x-6">
+        {links.map(([label, to]) => (
+          <Link key={to} to={to} className="text-sm text-muted-foreground hover:text-white transition-colors">
+            {label}
+          </Link>
+        ))}
+      </nav>
+
+      <div>
+        <div className="space-y-2.5 mb-6 text-sm">
+          <a href="mailto:rihards.zeila@gmail.com" className="flex items-center gap-2.5 text-muted-foreground hover:text-white transition-colors">
+            <Mail className="w-4 h-4" aria-hidden="true" />
+            rihards.zeila@gmail.com
+          </a>
+          <a href="tel:+37126673384" className="flex items-center gap-2.5 text-muted-foreground hover:text-white transition-colors">
+            <Phone className="w-4 h-4" aria-hidden="true" />
+            +371 26673384
+          </a>
         </div>
-
-        <div className="pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="body-clean text-body text-muted-foreground">
-            © 2026 Rihards Zeila. {"All rights reserved."}
-          </p>
-          <p className="body-clean text-body text-muted-foreground">
-            {"Designed by"}{" "}
-            <a 
-              href="https://marketingaskola.lv" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="hover:text-foreground transition-colors underline"
-            >
-              marketingaskola.lv
+        <div className="flex gap-4">
+          {socials.map(({ href, label, Icon }) => (
+            <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="text-muted-foreground hover:text-white transition-colors">
+              <Icon className="w-5 h-5" />
             </a>
-          </p>
+          ))}
         </div>
       </div>
-    </footer>
-  );
-};
+    </div>
+
+    <div className="border-t border-border py-6 flex flex-col sm:flex-row justify-between gap-2 text-[13px] text-muted-foreground">
+      <p>© 2026 Rihards Zeila. All rights reserved.</p>
+      <p>
+        Designed by{" "}
+        <a href="https://marketingaskola.lv" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
+          marketingaskola.lv
+        </a>
+      </p>
+    </div>
+  </footer>
+);
 
 export default Footer;

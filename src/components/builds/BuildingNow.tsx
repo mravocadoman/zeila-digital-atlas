@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
 import { getBuilds } from "@/lib/builds";
+import { SectionHeader } from "@/components/system";
+import { BuildCard, excerpt } from "@/components/builds/BuildParts";
 
 const shortDate = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 /**
- * Homepage proof band: the three newest build-log updates. Lazy-loaded from Index, so the
- * build logs never weigh on the homepage's main chunk. No reveal animation: it renders visible.
+ * Homepage proof band: the three newest build-log updates, one per project, as image cards.
+ * Lazy-loaded from Index, so the build logs never weigh on the main chunk. No reveal: it renders visible.
  */
 const BuildingNow = () => {
   const builds = getBuilds();
@@ -17,34 +19,28 @@ const BuildingNow = () => {
   if (!latest.length) return null;
 
   return (
-    <section id="building" className="paper px-6 lg:px-16 py-16 lg:py-24">
-      <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.4fr] gap-10 lg:gap-16 items-start">
-        <div>
-          <span className="eyebrow block mb-4">Building in public</span>
-          <h2 className="heading-elegant text-3xl lg:text-4xl mb-4">I use the same helpers on my own projects</h2>
-          <p className="body-clean text-muted-foreground text-lg leading-relaxed mb-6">
-            {builds.length} projects, every change logged in plain words, so you can see the work before you hire me.
-          </p>
-          <Link to="/builds" className="body-clean font-semibold text-link">
-            See the build log →
-          </Link>
-        </div>
-        <ol className="border-b border-border">
-          {latest.map((e) => (
-            <li key={`${e.slug}-${e.date}`} className="border-t border-border">
-              <Link to={`/builds/${e.slug}`} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 py-5 group">
-                <time dateTime={e.date} className="body-clean text-sm font-semibold text-title tabular-nums pt-1">
-                  {shortDate(e.date)}
-                </time>
-                <span>
-                  <span className="block heading-elegant text-title text-lg lg:text-xl group-hover:underline underline-offset-4 decoration-1">{e.title}</span>
-                  <span className="block body-clean text-sm text-muted-foreground mt-0.5">{e.project}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+    <section id="building" className="container section">
+      <SectionHeader
+        kicker="Building in public"
+        title="I use the same helpers on my own projects"
+        lead={`${builds.length} projects, every change logged in plain words, so you can see the work before you hire me.`}
+      />
+      <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12">
+        {latest.map((e) => (
+          <BuildCard
+            key={`${e.slug}-${e.date}`}
+            slug={e.slug}
+            name={e.project}
+            title={e.title}
+            text={excerpt(e.body)}
+            more="Read the update"
+            meta={`${e.project} · ${shortDate(e.date)}`}
+          />
+        ))}
       </div>
+      <Link to="/builds" className="more mt-10">
+        → See the whole build log
+      </Link>
     </section>
   );
 };

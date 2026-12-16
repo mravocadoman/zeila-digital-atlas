@@ -1,4 +1,5 @@
 import { useReveal } from "@/hooks/use-reveal";
+import { SectionHeader } from "@/components/system";
 const steps = () => [
   {
     n: "01",
@@ -25,33 +26,17 @@ const steps = () => [
 const Process = () => {
   const reveal = useReveal<HTMLElement>();
   return (
-    <section
-      id="process"
-      ref={reveal.ref}
-      className={`paper py-16 lg:py-28 px-6 lg:px-16 section-rule ${reveal.className}`}
-    >
-      <div className="max-w-6xl mx-auto">
-        <span className="eyebrow block mb-4">{"How an engagement works"}</span>
-        <h2 className="heading-elegant text-3xl lg:text-5xl mb-8 lg:mb-12 max-w-3xl">
-          {"Four steps, first helper in week one."}
-        </h2>
-
-        <ol className="stagger grid md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-8">
-          {steps().map((s) => (
-            <li key={s.n} className="border-t-2 border-title pt-5">
-              <span className="numeral text-lg block mb-3">
-                {s.n}
-              </span>
-              <h3 className="heading-elegant text-xl lg:text-2xl mb-3">
-                {s.title}
-              </h3>
-              <p className="body-clean text-foreground text-base lg:text-lg leading-relaxed">
-                {s.body}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </div>
+    <section id="process" ref={reveal.ref} className={`container section ${reveal.className}`}>
+      <SectionHeader kicker="How an engagement works" title="Four steps, first helper in week one." />
+      <ol className="stagger mt-14 grid md:grid-cols-2 gap-x-10">
+        {steps().map((s) => (
+          <li key={s.n} className="border-t border-border pt-7 pb-10">
+            <span className="num">{s.n}</span>
+            <h3 className="text-2xl mt-3.5 mb-2">{s.title}</h3>
+            <p className="text-[15px] leading-relaxed text-foreground">{s.body}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 };

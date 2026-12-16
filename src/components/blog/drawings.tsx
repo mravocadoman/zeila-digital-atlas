@@ -1,6 +1,6 @@
 /*
- * One abstract line drawing per article, in the house style of src/assets/gfx:
- * engineering blueprint, cyan on navy, no text, no people. Decorative only, so
+ * One abstract line drawing per article: a light grey line on the dark card frame,
+ * no text, no people. Decorative only, so
  * aria-hidden; the card's title carries the meaning. Keyed by the article's
  * `drawing` front matter.
  */
@@ -9,9 +9,9 @@ import type { ReactNode } from "react";
 const Frame = ({ children }: { children: ReactNode }) => (
   <svg
     viewBox="0 0 240 120"
-    className="w-full h-auto max-w-[260px]"
+    className="w-full h-auto max-w-[240px]"
     fill="none"
-    stroke="#03c3f8"
+    stroke="#d4d4d4"
     strokeWidth={1.25}
     strokeLinecap="round"
     strokeLinejoin="round"
