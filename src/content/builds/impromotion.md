@@ -16,47 +16,84 @@ tagline: The site and back office for my improv events company: hosts, actors an
 
 # Impromotion
 
-My own company of improv actors, which hosts events, runs improv shows, plays hidden roles at parties and trains teams. The site brings in event enquiries and recruits new performers. Behind it sits a private back office where I run enquiries, bookings, money and contracts.
+My own company of improv actors, which hosts events, runs improv shows, plays hidden roles at parties, trains teams and now organises whole events. The site brings in event enquiries and recruits new performers. Behind it sits a private back office where I run enquiries, bookings, offers, money and contracts.
 
 ## Features
-- A Latvian site with service pages for team building, corporate training, hosts, shows and full event organising, plus an English page for international teams.
-- A short event enquiry form with prices shown on the page.
-- A blog with practical posts on party ideas and event costs.
-- Public actor profiles in two tiers, checked pros and new talents.
-- A sign-up portal where performers create and publish their own profile.
-- A back office with an enquiry board, an offer builder with PDF export and a price calculator.
-- Finance and contract tools for invoices, performer payments and e-signed agreements.
+- A Latvian site with service pages for full event organising, team building, corporate training, event hosts and improv shows, plus an English page for international teams in Riga.
+- Starting prices shown on the service pages, and a short enquiry form that needs only a name and a phone number or email.
+- A scene generator on the homepage that spins up a random improv scene, so visitors get a feel for the show.
+- Public performer profiles in two tiers, checked pros and new talents, plus improv collectives with their own profiles, all filterable by skill.
+- A sign-up page where hosts and improvisers create a profile in a minute, then add a photo, fee and bio in their own portal and see their gigs.
+- A blog with practical posts on party ideas, games for work, team building, event costs and organising.
+- A back office with an enquiry board, performers assigned to each event, confirmation emails and a drafted reply for every new enquiry.
+- An offer builder with PDF export and a price calculator that works out the client price, performer pay and the company's share.
+- A finance page for what is invoiced, paid and still to bill, with client invoices updated automatically from my invoicing tool.
+- A contract generator for performer and client agreements, signed online through a personal link.
+
+## Next
+- [x] Replace the old WordPress page with a fast new site
+- [x] Track enquiries from ads before spending on them
+- [x] Start search ads for Christmas party enquiries
+- [x] Start a second search campaign for full event organising
+- [ ] Compare what an enquiry costs in the two search campaigns
+- [ ] Switch the search ads to aim for enquiries once ten are tracked
+- [ ] Swap the Christmas ad text after 20 December
+- [ ] Run the Facebook and Instagram ads for enquiries and performer recruiting, built so far as drafts
 
 ## Log
-### 2026-12-09 · Contracts and invoices stay in sync
-A full client agreement was added, and client invoices now sync automatically from the accounting tool every ten minutes.
+### 2026-12-09 · Client agreement and invoices in sync
+A full client agreement now covers scope, extras, an advance payment, a claims window and a rule against hiring performers directly. Client invoices update from my invoicing tool every ten minutes, with sent and paid dates, so the finance page is always current.
 
 ### 2026-12-07 · Finance page and contract generator
-The back office gained a page for what is invoiced, paid and still to bill, plus a generator for performer and client contracts that can be signed online.
+The back office gained a page for client invoices, performer invoices, signed contracts and what is still to bill or pay. A contract generator turns pasted details into a performer or client agreement, and each person signs online through their own link, with their signing status shown.
 
-### 2026-11-25 · More services and a calculator
-New corporate training and team-building pages, an About page with the team, an English landing page and an admin price calculator with commission tiers. Latvian text on the blog and service pages was polished.
+### 2026-11-25 · Offer builder and price calculator
+Offers can now be built line by line inside each enquiry and exported as a PDF. A price calculator works out the client price, performer pay and the company's share at different commission levels, including referral fees. Two days after an event, the enquiry board reminds me to ask the client for a review and opens a ready email with one click.
+
+### 2026-11-25 · More services, an About page and an English page
+A corporate training page went up, team building became a full service page, and a services page now lists everything in one place. An About page introduces the team and how we work, and an English landing page speaks to international teams in Riga. A second search campaign started for full event organising, and the Latvian text on the blog and service pages was polished.
+
+![The English page for international teams](/builds/impromotion/english-page.jpg)
 
 ### 2026-11-19 · Full event organising
-A new service covers the whole event from idea to finish, with its own landing page and enquiry form, and one shared menu now runs across every page.
+A new service covers the whole event from idea to finish: venue, catering, music, technology and the plan for the day. It has its own landing page and enquiry form, two new blog posts, and hosts, hidden roles and shows appear as add-ons. One shared menu now runs across every page.
 
-### 2026-11-09 · Google Ads live
-Conversion tracking went in and a first search campaign started, aimed at form enquiries. Early checks showed leads at a workable cost.
+![The event organising landing page](/builds/impromotion/event-organising.jpg)
+
+### 2026-11-16 · Hosts and improv actors up front
+The homepage, title and search description now lead with both offers: event hosts and improv actors. The sign-up page invites hosts as well as improvisers, and someone who tries to log in without a profile is sent to sign up instead of hitting a dead end.
+
+![The homepage on a phone](/builds/impromotion/mobile-home.jpg)
+
+### 2026-11-12 · Team building page and a price guide
+A team building service page went up with its own share image, and a blog post explains what an event host costs, using public prices. Our own starting prices for a host, a hidden role and a full show now sit on the pages, and the cookie bar explains more clearly why it asks.
+
+### 2026-11-09 · Google search ads live
+The site started counting form enquiries and contact clicks from ads, and a first search campaign for Christmas party bookings went live, aimed at form enquiries only.
+
+### 2026-11-07 · Enquiry and sign-up in a minute
+The event enquiry form now needs only a name plus a phone number or email, with the rest folded away. On phones a button bar keeps "get in touch" in reach, and WhatsApp, call and email clicks are counted. The performer sign-up got the same treatment: name and email first, everything else later.
+
+![The performer sign-up page](/builds/impromotion/performer-sign-up.jpg)
 
 ### 2026-11-03 · Enquiry board
-The back office got a drag-and-drop board for enquiries, with actors assigned to each event and confirmation emails sent when a booking is approved.
+The back office got a drag-and-drop board for enquiries with an overdue flag. Performers are assigned to each event; approving a booking confirms it and emails them, and moving the date moves their bookings with it. Public names now show only the first letter of the surname.
 
-### 2026-10-26 · Enquiry system with reply drafts
-Each client enquiry now has a status, a revenue estimate and a draft reply written for me to edit.
+### 2026-10-26 · Enquiries with reply drafts, tidier profiles
+Each client enquiry now has a status, a revenue estimate and a reply drafted by AI that lands in my email drafts to edit. New talents stay off the site until they add a photo and a short bio, get one reminder email, and their photo is cut out and their text checked for typos automatically.
 
-### 2026-10-13 · Self-service actor sign-up
-Performers can now sign up themselves and are shown in two public tiers. Incomplete profiles stay hidden and get a reminder.
+### 2026-10-13 · Self-service sign-up
+Anyone who signs up gets a profile and can log in straight away. Publishing it shows them as a new talent, and my approval makes them a checked pro. The public contact address moved to the company's own domain.
 
-### 2026-10-10 · Actor portal and recruiting
-A back end went live where actors log in with a personal invite link, join their collective and manage their profile. A join page and an admin review panel handled applications.
+### 2026-10-10 · Performer portal and recruiting
+Performers now log in with a personal invite link or a six-digit code, manage their profile and see their own gigs. A join page and a review panel handle applications, collectives get one admin each, and the enquiry form suggests performers who fit the budget and are free on the date.
 
-### 2026-10-09 · Blog and lead alerts
-Six Latvian blog posts, a lead form that alerts me instantly and automatic publishing of changes went in.
+### 2026-10-09 · Blog and instant lead alerts
+Six Latvian blog posts went up, chosen from what people search for. The enquiry form started saving every lead and alerting me straight away, and changes now go live on their own once I save them.
+
+![The blog today](/builds/impromotion/blog.jpg)
 
 ### 2026-10-08 · New site replaces WordPress
-The old WordPress page was rebuilt as a fast single page, with customer quotes typed up as text.
+The old WordPress page was rebuilt as a fast single page with a playful scene generator, and customer quotes that used to be image-only flyers were typed up as text.
+
+![The scene generator on the homepage](/builds/impromotion/scene-machine.jpg)

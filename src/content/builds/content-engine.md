@@ -16,41 +16,63 @@ tagline: Drafts, designs and schedules my LinkedIn posts and free guides, and I 
 
 # The content engine
 
-A system that keeps my LinkedIn going. Claude drafts the posts and draws the carousels and guides in code, I read a batch and say go, and an automation publishes one a day. Everything sits in one calendar, and nothing goes out unless I tick approve. It started as a way to hand out free how-to guides to LinkedIn readers, and grew into the whole posting pipeline in English and Latvian.
+A system that keeps my LinkedIn going. Claude drafts the posts and draws the carousels and short videos in code, I read a batch and approve each post with one tick, and an automation publishes one on the day. Everything sits in one calendar, and nothing goes out unless I tick approve. It started as a way to hand out free how-to guides to LinkedIn readers, and grew into the whole posting pipeline for my own posts in English and my agency's posts in Latvian.
 
 ## Features
-- Posts, first comments and matching carousels or short videos, drawn in my brand colours.
-- A review page (Post Desk) where I read each post, see how it will look on each network, edit the text and approve it.
-- One calendar for my own posts and the agency's Latvian posts.
-- Reorder or reschedule a post with one click.
-- An automatic check that flags writing that sounds like AI before anything goes out.
-- A weekly Sunday run that prepares the next batch.
-- Free guides hosted on my own site, linked from the posts.
+- A weekly Sunday run that drafts the next batch of posts when the calendar runs low, from my own notes and past posts.
+- Every post starts from ten opening lines; the best three are kept and I can see the others.
+- Each draft is checked against the note it came from, so it never claims a belief, story or number I did not give.
+- Posts, first comments and matching carousels or short videos, drawn in my brand colours with contrast checked.
+- A review page (Post Desk) where I read each post, see how it will look on each network, edit the text, approve it, remove it or move it to another day.
+- One calendar for my own posts and the agency's Latvian posts, with each post's goal, format, opening type and ask recorded.
+- An automatic writing check that holds posts that sound like AI, read in choppy rhythm, use hype words or ask for two things at once.
+- On LinkedIn, videos go out as looping GIFs.
+- A newsletter issue drafted next to the week's posts once the list has readers.
+- Free guides on my own site's blog, linked from the posts.
+
+## Next
+- [x] Ten opening lines per post, with the best three kept and shown in Post Desk
+- [x] Calendar fields for each post's goal, format, opening type, ask and proof
+- [x] The writing check also catches hype words and posts with more than one ask
+- [x] The weekly batch drafts a newsletter issue next to the posts
+- [ ] Save posts I like and answer a weekly reflection question from my Telegram notes bot
+- [ ] Latvian agency posts publish on their own instead of by hand
 
 ## Log
+### 2026-11-30 · Every line traced back to me
+The Sunday run now holds each draft against the note it came from, sentence by sentence, and cuts any reflection or closing line I never said. Three of the new posts got carousels in the light template the same day.
+
+### 2026-11-28 · Packaging from a course
+After a course on turning a personal brand into clients, the weekly run writes ten opening lines per post, keeps the best three, outlines the post before writing it and gives each post a single ask. The calendar records each post's goal, format, opening type, ask and proof, Post Desk shows the other openings, and the writing check now also catches hype words. The run also drafts a newsletter issue, which Post Desk will not let me approve by mistake as a LinkedIn post.
+
+### 2026-11-26 · No recycled facts
+New rules for the weekly run: no fact repeats within 60 days, and no belief, opinion or story goes into a post unless I gave it.
+
 ### 2026-11-25 · A stricter writing check
-The automatic check now holds back posts that sound like AI or read in choppy rhythm. Post Desk also flags such posts, lets me remove one, and lets me reorder the queue.
+The six posts written fully by AI got a median of 200 impressions against 1,068 for my own, so the automatic check now holds posts that sound like AI or read in choppy rhythm, and it still runs its hard checks when the scoring service is down. Post Desk flags such posts before I approve, lets me remove one, and lets me move posts earlier or later. The first comment is no longer posted automatically; I add it by hand.
 
 ### 2026-11-12 · One look for every design
-Every carousel and video now uses the same light, Mac-window style in my brand colours, with contrast checked so slides stay readable.
+Every carousel and video now uses the same light, Mac-window style in my brand colours only. A check fails any page with text below readable contrast or a colour outside the brand.
+![A carousel in the light Mac-window style, slide by slide](/builds/content-engine/carousel-light-template.jpg)
 
 ### 2026-11-09 · Videos as GIFs, weekly news post
-LinkedIn videos now go out as looping GIFs, and a weekly post about Meta and AI news joined the mix.
+LinkedIn videos now go out as looping GIFs, which LinkedIn treats as image posts. The weekly mix became three posts a week, with at least one about Meta and AI news and at most one in three about my own automations.
 
 ### 2026-11-08 · No comment ask
-Posts stopped asking readers to comment a keyword. They now say the guide is free in my Featured section and end on a real question. Post Desk can also reorder and reschedule posts.
+Research showed that "comment a keyword" posts had been getting about half their author's usual reach since late July. Posts now say the guide is free in my Featured section and end on a real question. Post Desk can also drag posts into a new order, push one back, or move it to the next free day.
 
 ### 2026-11-04 · Latvian posts speak as "we"
-Latvian creatives for the agency's pages now speak as the team, with the agency logo on the author chip. I also added a rule that every post needs some flavour, in Latvian too.
+Latvian creatives for the agency's pages now speak as the team, with the agency logo on the author chip, and my English posts carry my new profile photo. I added a rule that every post needs some flavour, a contrarian or funny hook that is still true, in Latvian too. The slides about the system were also corrected to say what really happens: Claude drafts, I approve.
+![A navy video still from early November, before the comment ask was dropped](/builds/content-engine/audit-creative-navy.jpg)
 
 ### 2026-11-03 · Post Desk gets editing and one calendar
-I can now edit post text right inside the review page instead of switching to Notion. The agency's Latvian posts joined the same calendar, with a Plan view to move dates around.
+I can now edit post text right inside the review page instead of switching to Notion, and a change made elsewhere in the meantime is never overwritten. The agency's Latvian posts joined the same calendar, with a Plan view to move dates around.
 
 ### 2026-11-03 · Latvian carousels and videos
-Added Latvian versions of the carousels and short videos, with their own look and hosting.
+Added Latvian versions of the carousels and short videos for the agency's pages. The videos were also redrawn square in the same dark look as the carousels, so LinkedIn stops cutting them.
 
 ### 2026-11-02 · Plain words on the slides
-The guide decks were rewritten in plain language, with no links on slides.
+The guide decks were rewritten in plain language that leads with the outcome, with no links on slides.
 
 ### 2026-10-20 · Guides move to my own site
 The six guide decks now point to guides hosted on rihardszeila.com, and video posts joined the first batch of formats.

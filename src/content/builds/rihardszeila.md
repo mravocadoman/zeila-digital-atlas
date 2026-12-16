@@ -16,50 +16,81 @@ tagline: My own consulting site, built around one offer: an AI marketing team, i
 
 # Rihards Zeila personal site
 
-The home of my consulting, teaching and speaking work. It started as a one-page CV and became a site that sells one thing: AI helpers built for a company's marketing team and then handed over, with training and an ongoing option after that. Visitors can read how it works, browse the guides, and get in touch.
+The home of my consulting, teaching and speaking work. It started as a one-page CV with a neon look and became a site that sells one thing: AI helpers built for a company's marketing team and then handed over, with training and an ongoing option after that. Visitors can read how it works, browse the free guides, follow what I am building, and apply or get in touch.
 
 ## Features
-- A homepage built around one offer, with proof, process and a clear way to book a strategy session.
-- An About page with the full CV: teaching, speaking, credentials and a timeline.
-- A blog of plain-language guides, each written so a non-developer can follow it and copy the prompts.
-- A newsletter sign-up under every article.
-- An application form that sends bigger advertisers to a call and smaller ones to guides and the newsletter.
+- A homepage built around one offer: who it is for, five ways to work together, case studies, a four-step process and a way to apply or book a strategy session.
+- Five ways to work together, from a single strategy session and one first helper up to a full AI marketing team, a monthly run-and-improve option with two published price levels, and team training.
+- Five case studies in a slider that shows three, two or one at a time depending on the screen, each with its headline number.
+- An FAQ that answers the questions people ask before they email: prices, what the AI is allowed to change, tools, languages and timing.
+- A blog of plain-language guides, each written so a non-developer can follow it, with a Copy button on every prompt and a correct preview when shared in a chat.
+- A newsletter page, and a sign-up box under every article.
+- An application form that sends bigger advertisers towards a call and smaller ones to the free guides first.
 - A contact form that asks where you found me and your monthly ad spend.
-- A training page for universities and EU programmes.
+- A public build log that shows every project I am working on, what it can do and what changed, with the three newest updates on the homepage.
+- An About page with the full CV: teaching, speaking, guest appearances, volunteering, credentials and a career timeline.
+- A training page for universities and EU programmes, with its own editorial look.
+
+## Next
+- [x] A blog as the home for the free guides
+- [x] A newsletter page and a sign-up box under every article
+- [x] An application form that sorts people by monthly ad spend
+- [x] A contact form that asks where you found me and your ad spend
+- [x] Forms and sign-ups running on my own hosting
+- [ ] Visitor statistics switched on
+- [ ] Newsletter emails sent from the site's own address
+- [ ] Published prices for the first helper and the full team build
 
 ## Log
-### 2026-11-28 · Homepage rebuilt around the AI marketing team
-The old account audit offer is gone. The homepage, FAQ, process and article boxes now all sell the same thing: helpers built for your team, then handed over. The forms and newsletter moved onto my own hosting too, so nothing on the site depends on a third-party builder any more.
+### 2026-12-16 · A public build log
+A new Build log page lists every project I am working on, in plain words: what it is, what it can do today and what changed, with a progress list where there is a real plan. The homepage now has a quiet band after the case studies with the three newest updates, so a visitor can see the work before hiring me.
+![The build log page listing projects with their status and latest update](/builds/rihardszeila/build-log-page.jpg)
 
-### 2026-11-28 · Newsletter and application funnel
-Added a newsletter page, a sign-up block under every article and a short application form. The form sorts people by how much they spend on ads each month, so the right people get a call and everyone else gets guides.
+### 2026-11-28 · Homepage rebuilt around the AI marketing team
+The old account audit offer is gone. The homepage, FAQ, process and the box under each article now sell the same thing: helpers built for your team, then handed over, with the first helper live in week one. The monthly retainer prices came down the same day.
+![The homepage hero: I build the AI helpers that run your marketing, then hand them to your team](/builds/rihardszeila/homepage-hero-ai-team.jpg)
+
+### 2026-11-28 · Newsletter, application form and forms on my own hosting
+Added a newsletter page, a sign-up box under every article and a ten-question application form. The form sorts people by how much they spend on ads each month, so the right people get a call and everyone else gets the free guides. The contact form now asks where you found me and your ad spend, and every form runs on my own hosting, so nothing on the site depends on the website builder any more.
 
 ### 2026-11-21 · English only, with prices on show
-I removed the Latvian version of the site because it read worse than the English. Latvian content now lives on the agency site. The same day the monthly advisory retainer got two published tiers, so a visitor can see what working together costs.
+I removed the Latvian version because it read worse than the English; old Latvian links now land on the English page, and Latvian content lives on the agency site. The monthly retainer got two published price levels, so a visitor can see what ongoing work costs. A new guide on running two businesses on AI helpers went up the same day.
+![The English homepage on a phone](/builds/rihardszeila/homepage-mobile.jpg)
 
 ### 2026-11-03 · Guides get diagrams
-The blog moved to a clean white article page with four plain-language diagrams, and two more guides went up. The aim was that someone who has never touched code can still follow along.
+The article page became plain white so pictures sit cleanly on it, and two new guides went up: a weekly ads review and a pre-sale account check, each with two hand-cut style diagrams. The aim is that someone who has never touched code can still follow along.
+![A guide with a diagram explaining when to wait, stop or fix the page](/builds/rihardszeila/guide-with-diagram.jpg)
 
 ### 2026-10-26 · Moved to hosting I control
-The site left the website builder it was born in and now sits on ordinary web hosting that I own. It costs less, and every change goes live as soon as I save it. Nothing visitors see changed.
+The site left the website builder it was born in and now sits on ordinary web hosting that I own. It costs less, and a change goes live shortly after I save it. The same day all six guides were rewritten in plain language for non-developers.
 
 ### 2026-10-24 · The blog launches
-A proper blog arrived as the home for the free guides I share on LinkedIn, starting with six articles. Each one shows a correct preview when shared in a chat or on social media, and the older guide links still land in the right place.
+A proper blog became the home for the free guides I share on LinkedIn, starting with six articles. Each one shows its own preview card when shared, and the older guide links from 14 October, when the guides first went up as simple standalone pages, still land on the right article.
+![The blog index with article cards](/builds/rihardszeila/blog-index.jpg)
 
 ### 2026-10-03 · A Latvian version (later retired)
-For a few weeks the whole site existed in Latvian too, with a flag switch. It was removed in November.
+For a few weeks the whole site also existed in Latvian, with a flag switch and copy rewritten to read as Latvian rather than a translation. It was removed on 21 November.
 
 ### 2026-09-10 · Case studies as a slider
-The case studies became compact cards with one headline number each, in a slider that shows three, two or one at a time depending on the screen.
+The case studies became compact cards with one headline number each, in a slider that shows three, two or one at a time depending on the screen. All five case studies are now visible.
+![Case study cards with their headline numbers](/builds/rihardszeila/case-studies-slider.jpg)
 
 ### 2026-09-09 · Rebuilt around consulting
-I took development back from the builder tool and rebuilt the page around one idea: consulting is the product, teaching is the proof. The pages that asked for five different things shrank to one clear ask.
+I took the site out of the builder tool and rebuilt the homepage around one idea: consulting is the product, teaching is the proof. A page that asked for five different things now has one clear ask, and the full CV moved to its own About page. The neon look was calmed down to a single glowing horizon in the hero.
 
-### 2025-12-16 · World map and mobile polish
-An interactive world map shows the countries I have worked and taught in, filled in cyan. A run of fixes made the cards, menus and forms comfortable on phones.
+### 2026-07-06 · A training page for universities and programmes
+A separate page for training buyers went up, with its own editorial look: big serif headlines, a curriculum, past programmes and a request form. It is linked from the footer rather than the main menu, because it speaks to a different buyer.
+![The training page as it looked in July 2026](/builds/rihardszeila/training-page-2026-07.jpg)
+
+### 2025-12-26 · Speaking, teaching and a world map
+A Speaking and Teaching section now lists university lectures, courses, workshops and guest appearances, with a strip of partner university logos. An interactive world map shows the countries I have worked in and travelled to, grouped by region, and a run of fixes made cards, menus and forms comfortable on phones.
+
+### 2025-11-08 · A free training section
+A Free Training section now points visitors to my free Meta ads lessons on YouTube, and the page was reordered so the ask to get in touch comes sooner.
 
 ### 2025-10-26 · First full version
-Within two weeks of starting, the site had the hero, timeline, case studies, a testimonial, a contact form and a neon look that was later calmed down.
+Within two weeks of starting, the site had the hero, a career timeline, case studies, testimonials, a contact form, certifications as badges and background music. It wore a full 1980s neon look that was later calmed down.
+![The original neon hero with palm trees and a glowing sunset](/builds/rihardszeila/neon-hero-2025.jpg)
 
 ### 2025-10-12 · Project started
-First version created as a simple page about me and my work.
+First version created as a simple page about me and my work, with a hero, a timeline of my career and the first testimonials.
