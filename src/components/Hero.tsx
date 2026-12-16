@@ -23,16 +23,15 @@ const Hero = () => (
           loading="eager"
         />
       </div>
-      <span className="kicker">Marketing consultant · Riga</span>
+      <span className="kicker">Marketing consultant</span>
       <h1 className="mx-auto mt-[18px] max-w-[820px] text-[38px] leading-[1.07] sm:text-5xl md:text-[52px] md:leading-[1.05] tracking-[-0.035em]">
         Hi, I'm Rihards. I set up AI to do your repetitive marketing work,{" "}
         <span className="text-brand-cyan">and train your team to run it.</span>
       </h1>
       <p className="mx-auto mt-5 max-w-[600px] text-[17px] leading-[1.65] text-foreground">
         I've bought ads for 12 years, up to $5M a year, and taught digital marketing on the Riga Business School
-        MBA for five. The AI I set up for clients is the same kind that runs my own two businesses: every morning it
-        checks the ads against real orders and says what is losing money, posts go out on their own and leads get
-        routed. Someone on your team approves anything that matters.
+        MBA. The AI I set up for clients already runs my own two businesses, checking the ads against real orders
+        every morning.
       </p>
       <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
         <Link to="/apply?from=hero" className="btn-primary">
