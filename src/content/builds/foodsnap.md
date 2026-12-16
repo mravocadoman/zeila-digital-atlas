@@ -8,8 +8,6 @@ public: true
 status: live
 kind: App
 url: https://foodsnap.fit
-repo:
-repos: Side projects/Foodsnap
 started: 2026-04-06
 tagline: Take a photo of your meal and get its calories and macros.
 ---

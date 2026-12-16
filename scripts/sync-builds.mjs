@@ -62,11 +62,14 @@ for (const file of fs.readdirSync(VAULT).filter((f) => f.endsWith(".md") && !f.s
   const visible = raw.replace(/^(repos|repo):.*$/gm, "");
   const hit = visible.match(FORBIDDEN);
   if (hit) throw new Error(`${file}: "${hit[0]}" must not reach the public site`);
-  fs.writeFileSync(path.join(OUT, `${slug}.md`), raw);
+  // The copy ships in the JS bundle, so the local folder names (repo, repos) stay behind.
+  fs.writeFileSync(path.join(OUT, `${slug}.md`), raw.replace(/^(repos|repo):.*\n/gm, ""));
   kept.add(`${slug}.md`);
   stats[slug] = { months: months((m.repos || "").split(",").map((s) => s.trim()).filter(Boolean)) };
 
-  if (shots && b.url && b.status === "live" && slug !== "rihardszeila") { // its cover is a hand-made 2025 vs today image
+  // Hand-made covers: this site's 2025 vs today image, and the main portrait store's abstract card
+  // (its live site shows the real store name, which stays private).
+  if (shots && b.url && b.status === "live" && !["rihardszeila", "sci-fi-portraits"].includes(slug)) {
     const dir = path.join(SITE, "public/builds", slug);
     fs.mkdirSync(dir, { recursive: true });
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "builds-"));

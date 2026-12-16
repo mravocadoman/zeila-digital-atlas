@@ -8,8 +8,6 @@ public: true
 status: live
 kind: Website
 url: https://impromotion.lv
-repo:
-repos: ~/Impromotion
 started: 2026-10-08
 tagline: The site and back office for my improv events company: hosts, actors and team events across Latvia.
 ---

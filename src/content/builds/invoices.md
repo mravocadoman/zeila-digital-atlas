@@ -8,8 +8,6 @@ public: true
 status: live
 kind: Tool
 url:
-repo:
-repos: Invoices
 started: 2026-05-07
 tagline: A private tool that writes, sends and tracks the agency's invoices and expenses.
 ---

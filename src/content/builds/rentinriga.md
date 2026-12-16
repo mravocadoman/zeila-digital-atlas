@@ -8,8 +8,6 @@ public: true
 status: live
 kind: Website
 url: https://rentinrigalatvia.lv
-repo:
-repos: Side projects/Rent in Riga
 started: 2026-11-03
 tagline: An English-speaking flat-finding service for people relocating to Riga.
 ---

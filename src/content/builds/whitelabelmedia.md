@@ -8,8 +8,6 @@ public: true
 status: live
 kind: Website
 url: https://whitelabelmedia.eu
-repo:
-repos: Side projects/White Label Media
 started: 2026-11-03
 tagline: A site that sells white-label paid social ads to agencies in expensive markets, delivered from Riga.
 ---
