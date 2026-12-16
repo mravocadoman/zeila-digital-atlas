@@ -4,6 +4,19 @@ import { Rail, SectionHeader } from "@/components/system";
 
 const getCaseStudies = (t: T) => [
   {
+    // Live from Shopify on 2026-12-16; refresh the figures from ShopifyQL, never from memory.
+    company: "My sci-fi crew portrait store",
+    engagement: "Own business",
+    description:
+      "A print-on-demand store I started in July 2026 and run with my own automations: the ads, the morning checks against real orders, the customer emails.",
+    approach: "Meta ads to the US, Canada, Australia and the UK.",
+    metrics: [
+      { label: "Sales since July", value: "$161K" },
+      { label: "Orders", value: "2,857" },
+      { label: "Average Order", value: "$51" },
+    ],
+  },
+  {
     company: "The Brew Company",
     engagement: t("Fractional growth lead", "Izaugsmes vadītājs uz nepilnu slodzi"),
     description: t(

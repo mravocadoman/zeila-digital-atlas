@@ -22,10 +22,10 @@ const highlights = () => [
     period: "2024–2026",
   },
   {
-    icon: Globe,
-    org: "International Trade Centre",
-    role: "Workshop facilitator in Kenya, Palestine, Gambia and Jordan",
-    period: "2019",
+    icon: GraduationCap,
+    org: "University of Lusaka",
+    role: "Guest Lecturer (Erasmus+)",
+    period: "2024",
   },
   {
     icon: GraduationCap,
@@ -34,10 +34,10 @@ const highlights = () => [
     period: "2023–2024",
   },
   {
-    icon: GraduationCap,
-    org: "University of Lusaka",
-    role: "Guest Lecturer (Erasmus+)",
-    period: "2024",
+    icon: Globe,
+    org: "International Trade Centre",
+    role: "Workshop facilitator in Kenya, Palestine, Gambia and Jordan",
+    period: "2019",
   },
 ];
 
