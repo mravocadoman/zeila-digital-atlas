@@ -23,14 +23,15 @@ const Hero = () => (
           loading="eager"
         />
       </div>
-      <span className="kicker">Rihards Zeila</span>
+      <span className="kicker">Rihards Zeila · Marketing consultant</span>
       <h1 className="mx-auto mt-[18px] max-w-[820px] text-[38px] leading-[1.07] sm:text-5xl md:text-[64px] md:leading-[1.05] tracking-[-0.035em]">
-        Marketing consultant. I set up AI that does the repetitive marketing work,{" "}
-        <span className="text-brand-cyan">and teach your team to run it.</span>
+        I set up AI to do your repetitive marketing work,{" "}
+        <span className="text-brand-cyan">and train your team to run it.</span>
       </h1>
       <p className="mx-auto mt-5 max-w-[600px] text-[17px] leading-[1.65] text-foreground">
-        Every morning an AI checks your ads against real orders and tells you what is losing money. Posts go out on
-        their own, leads get routed, quiet clients get a follow-up draft, and a person approves what matters.
+        Every morning it checks your ads against real orders and tells you what is losing money. Posts go out on
+        their own, leads get routed, quiet clients get a follow-up draft. Someone on your team approves anything
+        that matters.
       </p>
       <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
         <Link to="/apply?from=hero" className="btn-primary">
@@ -40,7 +41,7 @@ const Hero = () => (
           onClick={() => document.getElementById("engagements")?.scrollIntoView({ behavior: "smooth" })}
           className="btn-secondary"
         >
-          See what the helpers do
+          See the ways to work together
         </button>
       </div>
     </div>
