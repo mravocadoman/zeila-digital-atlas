@@ -28,7 +28,7 @@ const getEngagements = () => [
     title: "First automation",
     forWho: "Teams that want to see it work before committing",
     body: "One job automated on your account in a week, usually the morning ad check: real orders against what the ad platform reports, losing campaigns flagged, five lines on why.",
-    price: "Fixed fee · 1 week",
+    price: "€490 · 1 week",
     deliverables: [
       "The automation live on your account",
       "Its rules written down in plain words",

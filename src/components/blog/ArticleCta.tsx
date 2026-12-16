@@ -15,7 +15,7 @@ const COPY = {
   audit: {
     eyebrow: "Start small",
     heading: "Want to see it work on your account first?",
-    body: "One job automated on your account in a week, usually the morning ad check: real orders against what the ad platform reports, losing campaigns flagged, five lines on why. Fixed fee.",
+    body: "One job automated on your account in a week, usually the morning ad check: real orders against what the ad platform reports, losing campaigns flagged, five lines on why. €490, fixed.",
     button: "Ask about a first automation",
     to: "/#contact",
   },

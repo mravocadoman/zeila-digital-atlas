@@ -290,7 +290,8 @@ that lifted the strip from 2.40:1 to 12.85:1 contrast. Don't drop the invert.
 - `dist/assets/main-*.js` is ~590 kB, one chunk. The blog (marked + articles) is lazy-loaded into its own chunk so other pages never download it; keep it that way when adding articles.
 - **Analytics are env-gated.** `src/lib/analytics.ts` injects GA4 only when
   `VITE_GA4_ID` is set in `.env`. It's empty, so nothing is measured yet.
-- **Only the retainer is priced.** The "Run and improve" row in `Engagements.tsx`
+- **The first automation is EUR 490** (Rihards, 2026-12-16), in `Engagements.tsx`, the FAQ and `ArticleCta.tsx`.
+- **The retainer is priced too.** The "Run and improve" row in `Engagements.tsx`
   publishes two tiers, Advisor EUR 1,200 and Operator EUR 2,400 a month (3-month minimum), for companies
   spending EUR 20K+ a month on ads; the FAQ pricing answer states the same. Lowered from EUR 2,400 / 5,000 on
   2026-11-28 (Rihards: "adjust these prices down to European prices, I'm not nearly well known"), about EUR 550

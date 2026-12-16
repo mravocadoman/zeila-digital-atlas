@@ -15,7 +15,7 @@ import {
 const faqs = () => [
   {
     q: "How does pricing work?",
-    a: "The first automation is a fixed fee, agreed after a short call. The AI marketing team build is quoted as one fixed project price once your week is mapped, so the number doesn't move mid-build. Run and improve has two published levels: €1,200 or €2,400 a month, for half a day or one day a week, with a three-month minimum. Training is priced per program. You get every price in writing before any work starts. I don't bill by the hour.",
+    a: "The first automation is €490, fixed. The AI marketing team build is quoted as one fixed project price once your week is mapped, so the number doesn't move mid-build. Run and improve has two published levels: €1,200 or €2,400 a month, for half a day or one day a week, with a three-month minimum. Training is priced per program. You get every price in writing before any work starts. I don't bill by the hour.",
   },
   {
     q: "Will an AI be making changes in our ad account?",
