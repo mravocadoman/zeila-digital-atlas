@@ -87,7 +87,7 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   - Edit a log in the vault, never in `src/content/builds/` (the next sync overwrites it).
   - `FORBIDDEN` in `src/lib/builds-core.ts` blocks the print-on-demand stores' names and products; the sync refuses a
     file that has one and `node src/lib/builds-core.test.ts` (in the deploy) re-checks the copies.
-  - The weekly scheduled task `build-log-weekly` writes new entries, syncs, pushes and adds Notion idea rows.
+  - The daily scheduled task `build-log-daily` (21:45) writes new entries in the vault, syncs, pushes, republishes the private "Build backlog" artifact and adds Notion idea rows.
 - `src/components/ui/` is stock shadcn — don't hand-edit, regenerate.
 
 ## Languages
