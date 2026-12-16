@@ -219,7 +219,7 @@ const Credentials = () => {
       <section id="travel" ref={travel.ref} className={`container section ${travel.className}`}>
         <SectionHeader
           kicker="Global perspective"
-          title={`${countryCount}+ countries on ${continentCount} continents`}
+          title={`${countryCount} countries on ${continentCount} continents`}
           lead="Every culture teaches something new about connection, communication, and creativity. These experiences directly influence how I solve marketing challenges."
         />
         <div className="panel p-4 lg:p-8 mt-14">

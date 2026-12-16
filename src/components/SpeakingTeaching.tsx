@@ -124,7 +124,7 @@ const getCategories = () => [
         title: "Podcast Guest",
         organization: "BSMS Podcast",
         period: "Oct 2024",
-        description: "Episode on digital nomadism, having traveled to 40+ countries as founder of Mārketinga Skola.",
+        description: "Episode on digital nomadism, having traveled to 39 countries as founder of Mārketinga Skola.",
         link: "https://www.facebook.com/BSMSLatvia/posts/pfbid0jMPHXF5NihWx2QE8quEzC3FcC7iXmV6xFkxGzU8xFc4f5CZ7NUS69Y9ztUQUAdZPl"
       },
       {

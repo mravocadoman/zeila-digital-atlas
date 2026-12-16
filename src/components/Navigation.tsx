@@ -1,3 +1,4 @@
+import signature from "@/assets/logo-signature.svg";
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -50,8 +51,8 @@ const Navigation = () => {
     >
       <div className="container">
         <div className="flex items-center justify-between h-[72px]">
-          <Link to="/" className="font-extrabold text-white text-lg tracking-[-0.02em]" aria-label="Rihards Zeila, home">
-            RZ
+          <Link to="/" aria-label="Rihards Zeila, home">
+            <img src={signature} alt="" width={184} height={40} className="h-10 w-auto" />
           </Link>
 
           <div className="hidden lg:flex items-center gap-7">

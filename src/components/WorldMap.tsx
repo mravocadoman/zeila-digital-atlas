@@ -42,6 +42,8 @@ export const regions: { name: string; description: string; countries: Country[] 
       { name: "Greece", id: "300" },
       { name: "Turkey", id: "792" },
       { name: "Georgia", id: "268" },
+      { name: "United Kingdom", id: "826" },
+      { name: "Switzerland", id: "756" },
     ],
   },
   {
