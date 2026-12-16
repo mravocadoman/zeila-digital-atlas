@@ -5,7 +5,7 @@ import { FactsRow } from "@/components/system";
 const facts: [string, string][] = [
   ["12 yrs", "buying ads, up to $5M a year"],
   ["40+", "automations running my two businesses"],
-  ["$161K", "sales from my own store since July"],
+  ["$161K", "sales in my own store's first 6 months"],
   ["5 yrs", "teaching the RBS MBA"],
 ];
 
@@ -23,14 +23,14 @@ const Hero = () => (
           loading="eager"
         />
       </div>
-      <span className="kicker">Marketing &amp; automation consultant</span>
+      <span className="kicker">Agentic marketer</span>
       <h1 className="mx-auto mt-[18px] max-w-[820px] text-[38px] leading-[1.07] sm:text-5xl md:text-[52px] md:leading-[1.05] tracking-[-0.035em]">
         Hi, I'm Rihards. I set up AI to do your repetitive marketing work,{" "}
         <span className="text-brand-cyan">and train your team to run it.</span>
       </h1>
       <p className="mx-auto mt-5 max-w-[600px] text-[17px] leading-[1.65] text-foreground">
         I've bought ads for 12 years, up to $5M a year, and taught digital marketing on the Riga Business School
-        MBA. The same kind of AI runs my own online store, which has made $161K in sales since July.
+        MBA. The same kind of AI runs my own online store, which made $161K in sales in its first six months.
       </p>
       <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
         <Link to="/apply?from=hero" className="btn-primary">
