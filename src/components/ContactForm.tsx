@@ -34,8 +34,8 @@ const ContactForm = () => {
     const tooFast = Date.now() - mountedAt.current < 3000;
     if (botField || tooFast) {
       toast({
-        title: "Message Sent!",
-        description: "Thank you for reaching out. I'll get back to you soon."
+        title: "Message sent",
+        description: "Thanks. I'll reply within two business days."
       });
       setFormData({ name: "", email: "", type: "", message: "", source: "", spend: "" });
       setBotField("");
@@ -46,8 +46,8 @@ const ContactForm = () => {
     // Basic validation
     if (!formData.name || !formData.email || !formData.type || !formData.message) {
       toast({
-        title: "Missing Information",
-        description: "Please fill in all fields",
+        title: "Something is missing",
+        description: "Please fill in your name, email, what it's about and your message.",
         variant: "destructive"
       });
       return;
@@ -57,8 +57,8 @@ const ContactForm = () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
       toast({
-        title: "Invalid Email",
-        description: "Please enter a valid email address",
+        title: "Check your email address",
+        description: "It doesn't look complete. Please check it and try again.",
         variant: "destructive"
       });
       return;
@@ -71,16 +71,16 @@ const ContactForm = () => {
       if (!res.ok) throw new Error(res.error);
 
       toast({
-        title: "Message Sent!",
-        description: "Thank you for reaching out. I'll get back to you soon."
+        title: "Message sent",
+        description: "Thanks. I'll reply within two business days."
       });
 
       setFormData({ name: "", email: "", type: "", message: "", source: "", spend: "" });
     } catch (error) {
       console.error("Error sending email:", error);
       toast({
-        title: "Error",
-        description: "Failed to send message. Please try again or email directly.",
+        title: "That didn't go through",
+        description: "Please try again, or email me at rihards.zeila@gmail.com.",
         variant: "destructive"
       });
     } finally {
@@ -98,7 +98,7 @@ const ContactForm = () => {
       <CtaBand
         kicker="Next step"
         title="Show me one week of your marketing."
-        lead="Thirty minutes. If a helper would not pay for itself, I say so on the call."
+        lead="Thirty minutes. If automating it would not pay for itself, I say so on the call."
       >
         <Link to="/apply?from=band" className="btn-primary">
           Book a call
@@ -207,7 +207,7 @@ const ContactForm = () => {
 
               <div>
                 <label htmlFor="type" className={label}>
-                  {"Type of Inquiry"}
+                  {"What it's about"}
                 </label>
                 <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
                   <SelectTrigger className={field} id="type">
@@ -269,7 +269,7 @@ const ContactForm = () => {
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   className={`${field} min-h-[120px]`}
-                  placeholder={"Tell me about your project or opportunity..."}
+                  placeholder={"Where does your week go, and what is stuck?"}
                   required
                 />
               </div>

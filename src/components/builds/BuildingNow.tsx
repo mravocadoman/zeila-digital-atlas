@@ -22,7 +22,7 @@ const BuildingNow = () => {
     <section id="building" className="container section">
       <SectionHeader
         kicker="Building in public"
-        title="I use the same helpers on my own projects"
+        title="I run the same kind of AI on my own projects"
         lead={`${builds.length} projects, every change logged in plain words, so you can see the work before you hire me.`}
       />
       <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12">

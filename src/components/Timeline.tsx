@@ -32,7 +32,7 @@ const Timeline = () => {
     title: "Founder",
     company: "Mārketinga Skola",
     period: "Jan 2020 - Present",
-    description: "Founded and scaled a marketing education and agency platform helping Latvian SMEs build predictable lead generation systems through ads, automation, and strategy."
+    description: "Founded a marketing school and agency that helps Latvian small businesses get a steady flow of leads from ads and automation."
   }, {
     year: "2019",
     title: "Digital Marketing Consultant",
@@ -56,8 +56,8 @@ const Timeline = () => {
     <section id="timeline" ref={reveal.ref} className={`container section ${reveal.className}`}>
       <SectionHeader
         kicker="Career"
-        title="Career journey"
-        lead="A decade of growth spanning marketing, education, and entrepreneurship across multiple continents."
+        title="Where I've worked"
+        lead="Buying ads, teaching and running my own businesses, newest first."
       />
       <ol className="mt-14 border-b border-border">
         {milestones.map((m) => (

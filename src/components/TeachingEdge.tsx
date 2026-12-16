@@ -41,14 +41,14 @@ const TeachingEdge = () => {
     <section id="teaching" ref={reveal.ref} className={`container section ${reveal.className}`}>
       <SectionHeader
         kicker="Why me"
-        title="I've taught this at MBA level. That's the difference."
-        lead="Most consultants can run your ads. Far fewer can explain the reasoning clearly enough that your team can take over. That's the only version of this that leaves you better off in a year."
+        title="I taught this at MBA level for five years."
+        lead="Plenty of consultants can run your ads. Fewer can explain the reasoning well enough for your team to take over without them."
       />
       <div className="mt-14 grid lg:grid-cols-[1fr_1.4fr] gap-x-10 gap-y-8 items-start">
         <div>
           <p className="text-[15px] leading-relaxed text-foreground">
-            I built the curriculum for that handover from 2021 to 2026, in front of MBA students who ask hard questions
-            and EU program participants who have to use it on Monday.
+            I taught it to MBA students who ask hard questions, and to people from small businesses in an EU program
+            who have to use it on Monday.
           </p>
           <Link to="/about" className="more mt-5">
             → Full teaching history, career, and credentials

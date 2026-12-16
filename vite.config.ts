@@ -25,7 +25,7 @@ const blogPreviews = (): Plugin => ({
     };
     write("blog", {
       title: "Blog | Rihards Zeila",
-      description: "How I run ads and automation in practice: the systems, the prompts, the code and the numbers.",
+      description: "How I run ads and automation in practice, in plain words: the setups, the prompts and the numbers.",
       url: `${SITE}/blog`,
       image: `${SITE}/og/blog.jpg`,
     });

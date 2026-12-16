@@ -8,15 +8,15 @@ const COPY = {
   consult: {
     eyebrow: "Work with me",
     heading: "Want this running in your business?",
-    body: "Marketing consultant. I set up AI that does the repetitive marketing work, and teach your team to run it.",
+    body: "I set up AI to do your repetitive marketing work, and train your team to run it.",
     button: "Apply to work with me",
     to: "/apply?from=article",
   },
   audit: {
     eyebrow: "Start small",
-    heading: "Want to see one helper work on your account first?",
-    body: "One helper built for your account in a week, usually the morning ad check: real orders against what the platform reports, losing campaigns flagged, five lines on why. Fixed fee.",
-    button: "Ask about a first helper",
+    heading: "Want to see it work on your account first?",
+    body: "One job automated on your account in a week, usually the morning ad check: real orders against what the ad platform reports, losing campaigns flagged, five lines on why. Fixed fee.",
+    button: "Ask about a first automation",
     to: "/#contact",
   },
 } as const;

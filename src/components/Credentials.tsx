@@ -9,7 +9,7 @@ const Credentials = () => {
   const { t } = useLang();
 
   const skills = [
-    { title: t("Meta Advertising", "Meta reklāmas"), description: t("Expert in full-funnel Meta ad systems that drive measurable ROAS and client acquisition.", "Meta reklāmu sistēmas visai pārdošanas piltuvei, ar izmērāmu ROAS un jauniem klientiem.") },
+    { title: t("Meta Advertising", "Meta reklāmas"), description: t("Meta ad setups for the whole funnel, from first view to sale, measured in ROAS and new clients.", "Meta reklāmu sistēmas visai pārdošanas piltuvei, ar izmērāmu ROAS un jauniem klientiem.") },
     { title: t("Digital Marketing Strategy", "Digitālā mārketinga stratēģija"), description: t("Building scalable systems that combine paid, organic, and AI-driven growth.", "Sistēmas, kas aug līdzi uzņēmumam un apvieno maksāto reklāmu, organisko saturu un MI.") },
     { title: t("Business Automations", "Biznesa automatizācija"), description: t("Streamlining operations and client workflows with Make, n8n, and GoHighLevel.", "Procesu un klientu saziņas automatizācija ar Make, n8n un GoHighLevel.") },
     { title: t("Creative Strategy", "Kreatīvā stratēģija"), description: t("Designing data-backed ad concepts, visuals, and copy that convert.", "Datos balstītas reklāmu idejas, vizuāļi un teksti, kas pārdod.") },
@@ -24,11 +24,11 @@ const Credentials = () => {
     },
     {
       category: t("Automation & CRM", "Automatizācija un CRM"),
-      tools: "Make, Zapier, GoHighLevel, Google Sheets",
+      tools: "n8n, Make, Zapier, GoHighLevel, Google Sheets",
     },
     {
       category: t("AI & Creative", "MI un radošie rīki"),
-      tools: "ChatGPT, Manus, Midjourney, VEO3, Photoshop, Canva",
+      tools: "Claude, ChatGPT, Manus, Midjourney, VEO3, Photoshop, Canva",
     },
     {
       category: t("Web & Design", "Web un dizains"),
@@ -117,7 +117,7 @@ const Credentials = () => {
         kicker="Background"
         title={t("Full Credentials & Background", "Izglītība, prasmes un pieredze")}
         lead={t(
-          "For those who want to dive deeper into my qualifications, tools, and experience.",
+          "Skills, tools, education, languages and the places I have worked.",
           "Visiem, kas grib uzzināt vairāk par manu kvalifikāciju, rīkiem un pieredzi.",
         )}
       />

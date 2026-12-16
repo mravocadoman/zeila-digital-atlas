@@ -13,7 +13,7 @@ import { SectionHeader } from "@/components/system";
 const Blog = () => {
   usePageMeta(
     "Blog | Rihards Zeila",
-    "How I run ads and automation in practice: the systems, the prompts, the code and the numbers.",
+    "How I run ads and automation in practice, in plain words: the setups, the prompts and the numbers.",
   );
 
   useEffect(() => {
@@ -29,7 +29,7 @@ const Blog = () => {
             page
             kicker="Articles"
             title="Blog"
-            lead="How I run ads and automation in practice: the systems, the prompts, the code and the numbers."
+            lead="How I run ads and automation in practice, in plain words: the setups, the prompts and the numbers."
           />
           <div className="mt-16 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12">
             {getArticles().map((a) => (

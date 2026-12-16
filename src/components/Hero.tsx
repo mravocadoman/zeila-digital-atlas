@@ -4,7 +4,7 @@ import { FactsRow } from "@/components/system";
 
 const facts: [string, string][] = [
   ["12 yrs", "buying ads, up to $5M a year"],
-  ["40+", "helpers running my two businesses"],
+  ["40+", "automations running my two businesses"],
   ["36.34", "ROAS for a Latvian outlet store"],
   ["5 yrs", "teaching the RBS MBA"],
 ];

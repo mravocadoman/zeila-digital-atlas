@@ -12,7 +12,7 @@ const audiences = () => [
   },
   {
     title: "Teams that tried AI and stopped trusting it",
-    body: "You asked a chatbot for a campaign plan and couldn't tell whether the answer was right. Helpers built on written rules, by someone who has bought ads for 12 years, give answers you can check.",
+    body: "You asked a chatbot for a campaign plan and couldn't tell whether the answer was right. AI that follows written rules, set up by someone who has bought ads for 12 years, gives answers you can check.",
   },
 ];
 
@@ -33,8 +33,8 @@ const WhoFor = () => {
     <section id="who-for" ref={reveal.ref} className={`container section ${reveal.className}`}>
       <SectionHeader
         kicker="Who this is for"
-        title="Three teams these helpers pay for themselves in."
-        lead="If none of these sound like you, say so in the form anyway. I'll tell you straight if it isn't a fit."
+        title="Three kinds of team where this pays for itself."
+        lead="If none of these sound like you, write anyway. I'll tell you straight if it isn't a fit."
       />
       <ul className="mt-14 grid md:grid-cols-3 gap-x-7 gap-y-10">
         {audiences().map((a) => (

@@ -23,7 +23,7 @@ const getCaseStudies = (t: T) => [
     company: "Cetras Zoles",
     engagement: t("Build & handover", "Sistēmas izveide un nodošana"),
     description: t(
-      "Latvian outlet store selling branded fashion at a discount. Maximum reach, minimal spend.",
+      "Latvian outlet store selling branded fashion at a discount. The goal: as many buyers as possible from a small budget.",
       "Latvijas outlet veikals ar zīmolu apģērbiem par zemākām cenām. Pēc iespējas vairāk pircēju ar pēc iespējas mazāku budžetu.",
     ),
     approach: t("Creative testing plus Advantage+ campaigns on Meta.", "Reklāmu testēšana un Advantage+ kampaņas Meta platformā."),
@@ -37,7 +37,7 @@ const getCaseStudies = (t: T) => [
     company: "Instant Change",
     engagement: t("Build & handover", "Sistēmas izveide un nodošana"),
     description: t(
-      "Three-layer Meta Ads funnel for a German transformation coach, covering the DACH region.",
+      "A three-step Meta ads funnel for a German transformation coach, selling in Germany, Austria and Switzerland.",
       "Trīs posmu Meta reklāmu piltuve vācu koučam, kas strādā Vācijā, Austrijā un Šveicē.",
     ),
     approach: t(
@@ -50,7 +50,7 @@ const getCaseStudies = (t: T) => [
     company: "Excel Know How",
     engagement: t("Build & handover", "Sistēmas izveide un nodošana"),
     description: t(
-      "Excel and Power BI training turned into a predictable lead-gen engine with free webinar funnels.",
+      "Excel and Power BI courses that got a steady flow of leads from free webinars.",
       "Excel un Power BI apmācības, kas ar bezmaksas vebināriem kļuva par stabilu klientu piesaistes avotu.",
     ),
     approach: t(
@@ -68,7 +68,7 @@ const getCaseStudies = (t: T) => [
     company: t("LIFT Digitalisation Program", "LIFT digitalizācijas programma"),
     engagement: t("Team training & workshops", "Apmācības un darbnīcas komandām"),
     description: t(
-      'As part of the EU-funded LIFT initiative, I developed five digital marketing courses, built dedicated landing pages, and helped marketingaskola.lv rank #3 on Google for "digitālā mārketinga kursi."',
+      'In the EU-funded LIFT program I built five digital marketing courses and their landing pages, and helped marketingaskola.lv reach #3 on Google for "digitālā mārketinga kursi".',
       "ES finansētajā LIFT programmā izveidoju piecus digitālā mārketinga kursus un to lapas, kā arī palīdzēju marketingaskola.lv nokļūt 3. vietā Google meklējumā “digitālā mārketinga kursi”.",
     ),
     approach: t(
@@ -179,7 +179,7 @@ const CaseStudies = () => {
       <SectionHeader
         kicker={t("Proof", "Klientu piemēri")}
         title={t("Case studies.", "Rezultāti, nevis solījumi.")}
-        lead={t("From e-commerce to coaching, fashion to fintech.", "No e-komercijas līdz koučingam, no modes līdz fintech.")}
+        lead={t("Coffee, fashion, coaching, training courses and an EU program, with the numbers.", "No e-komercijas līdz koučingam, no modes līdz fintech.")}
       />
 
       <div

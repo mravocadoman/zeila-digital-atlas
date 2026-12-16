@@ -16,7 +16,10 @@ import { CtaBand, SectionHeader } from "@/components/system";
  * career timeline, and credentials.
  */
 const About = () => {
-  usePageMeta("About Rihards Zeila — career, teaching, and credentials");
+  usePageMeta(
+    "About Rihards Zeila | Career, teaching and credentials",
+    "Rihards Zeila's career, teaching and credentials: 12 years buying ads, five years teaching the Riga Business School MBA, and every lecture, workshop and podcast.",
+  );
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -67,7 +70,7 @@ const About = () => {
         </section>
 
         <section className="container section">
-          <CtaBand kicker="Next step" title="Got what you came for?">
+          <CtaBand kicker="Next step" title="Want to work together?">
             <Link to="/#contact" className="btn-primary">
               Book a consultation
             </Link>

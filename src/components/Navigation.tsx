@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 /* Homepage anchors first, then the pages. From any other page an anchor routes home first. */
 const anchors = [
-  { label: "What I build", id: "engagements" },
+  { label: "Services", id: "engagements" },
   { label: "Proof", id: "case-studies" },
   { label: "Process", id: "process" },
 ];

@@ -23,7 +23,7 @@ const Index = () => {
   const { hash } = useLocation();
 
   usePageMeta(
-    "Rihards Zeila — AI Marketing Teams, Riga",
+    "Rihards Zeila | AI Marketing Teams, Riga",
     "Marketing consultant. I set up AI that does the repetitive marketing work, like a morning ad check against real orders, the content pipeline and lead routing, and teach your team to run it. 12 years buying ads, up to $5M a year.",
   );
 

@@ -3,9 +3,9 @@ import { SectionHeader } from "@/components/system";
 
 
 /**
- * The AI marketing team offer (Rihards, 2026-11-28, from the Founder OS foundations doc): a first helper, the team
+ * The AI marketing team offer (Rihards, 2026-11-28, from the Founder OS foundations doc): a first automation, the team
  * build, then run-and-improve. Only the retainer publishes figures (lowered to European rates on 2026-11-28); the
- * first helper and the build are quoted by scope until Rihards confirms prices. Keep the pricing answer in FAQ.tsx
+ * first automation and the build are quoted by scope until Rihards confirms prices. Keep the pricing answer in FAQ.tsx
  * in step with any change here.
  */
 const getEngagements = () => [
@@ -13,23 +13,23 @@ const getEngagements = () => [
     kind: "Advisory",
     title: "AI strategy session",
     forWho: "Founders and marketing leads deciding what to automate",
-    body: "We go through a week of your marketing work and decide what a helper should do, what to cut, and what stays with a person.",
+    body: "We go through a week of your marketing work and decide what AI should take over, what to cut, and what stays with a person.",
     price: "Per session",
     deliverables: [
       "Your week mapped, with the hours each job takes",
-      "The first three helpers worth building, in order",
+      "The first three jobs worth automating, in order",
       "What stays in human hands, and why",
     ],
     featured: false,
   },
   {
     kind: "Fixed scope",
-    title: "First helper",
+    title: "First automation",
     forWho: "Teams that want to see it work before committing",
-    body: "One helper built for your account in a week, usually the morning ad check: real orders against what the platform reports, losing campaigns flagged, five lines on why.",
+    body: "One job automated on your account in a week, usually the morning ad check: real orders against what the ad platform reports, losing campaigns flagged, five lines on why.",
     price: "Fixed fee · 1 week",
     deliverables: [
-      "One helper live on your account",
+      "The automation live on your account",
       "Its rules written down in plain words",
       "A walk-through so your team can change them",
     ],
@@ -39,10 +39,10 @@ const getEngagements = () => [
     kind: "Project",
     title: "AI marketing team",
     forWho: "Teams spending their week on reporting, posting and follow-ups",
-    body: "The core engagement. Four to six helpers mapped, built and tested on your accounts: the ad checks, the content pipeline, lead routing and follow-up drafts, with a second AI checking anything a customer sees. Then I hand it to your team.",
+    body: "The main project. Four to six jobs automated and tested on your accounts: the ad checks, the posts, lead routing and follow-up drafts, with a second AI checking anything a customer sees. Then I hand it all to your team.",
     price: "Project fee · 4–6 weeks",
     deliverables: [
-      "Four to six helpers, built and live",
+      "Four to six automations, built and live",
       "Written rules and alerts for each one",
       "A handover session, so your team runs it",
     ],
@@ -51,16 +51,16 @@ const getEngagements = () => [
   {
     kind: "Ongoing",
     title: "Run and improve",
-    forWho: "Teams that want the helpers watched and growing",
-    body: "Monthly, at two depths: a senior second opinion on what the helpers report, or me in the system every week, adding helpers and tuning the rules.",
+    forWho: "Teams that want someone watching the setup and adding to it",
+    body: "Monthly, at two levels: a senior second opinion on what the AI reports, or me working in the setup every week, adding automations and tuning the rules.",
     price: "Monthly retainer, 3-month minimum",
     tiers: [
       { name: "Advisor", scope: "half a day a week", amount: "€1,200/mo" },
       { name: "Operator", scope: "one day a week", amount: "€2,400/mo" },
     ],
     deliverables: [
-      "A weekly review of what the helpers caught",
-      "New helpers as your team finds more repetitive work",
+      "A weekly review of what the checks caught",
+      "New automations as your team finds more repetitive work",
       "On call for the decisions that cost money",
     ],
     featured: false,
@@ -69,10 +69,10 @@ const getEngagements = () => [
     kind: "Training",
     title: "Team training & workshops",
     forWho: "Companies, universities, and EU-funded programs",
-    body: "Your team learns to build its own helpers with Claude and n8n, from the same material I taught on the Riga Business School MBA. One-day workshops through multi-session courses.",
+    body: "Your team learns to build its own AI tools with Claude and n8n, from the same material I taught on the Riga Business School MBA. Anything from a one-day workshop to a course over several sessions.",
     price: "Per program",
     deliverables: [
-      "Workshops where each person builds a working helper",
+      "Workshops where each person builds one working automation",
       "Meta ads intensives and multi-session courses",
       "Recordings and playbooks so it sticks",
     ],
@@ -83,7 +83,7 @@ const getEngagements = () => [
 type Engagement = ReturnType<typeof getEngagements>[number];
 
 /**
- * Two columns of numbered rows under hairlines. The first helper is the highlighted row (a 2px cyan
+ * Two columns of numbered rows under hairlines. The first automation is the highlighted row (a 2px cyan
  * top rule and a "Start here" tag): it is the smallest real step in, so it is where most people start.
  */
 const EngagementRow = ({ e, index }: { e: Engagement; index: number }) => {
@@ -138,7 +138,7 @@ const Engagements = () => {
       <SectionHeader
         kicker="What you get"
         title="Five ways to work together."
-        lead="Every one of them ends with your team running the helpers themselves. That handover is the point of the work, and it is included."
+        lead="Every one of them ends with your team running it without me. That handover is the point of the work, and it is included."
       />
       <div className="mt-14 grid md:grid-cols-2 gap-x-10">
         {engagements.map((e, i) => (

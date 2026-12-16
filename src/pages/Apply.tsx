@@ -13,11 +13,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { postForm } from "@/lib/api";
 
 // One application for consulting (Founder OS: all roads lead to one application). Spend is asked first and routes:
-// under €10K to free resources, €10K to €20K to the first helper, €20K+ to a fit call. `?from=` tags where they came from.
+// under €10K to free resources, €10K to €20K to the first automation, €20K+ to a fit call. `?from=` tags where they came from.
 const Apply = () => {
   usePageMeta(
     "Apply | Rihards Zeila",
-    "Apply to work with Rihards Zeila on your Meta ads, funnel and AI automation. Ten short questions, a reply within one working day.",
+    "Apply to work with Rihards Zeila: AI set up to do your repetitive marketing work, and your team trained to run it. Ten short questions, a reply within one working day.",
   );
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -102,8 +102,8 @@ const Apply = () => {
 
               {route === "audit" && (
                 <p className="text-foreground border-l-2 border-brand-cyan pl-4">
-                  At €10K to €20K a month, a first helper built in a week is usually the right first step. Apply and we
-                  will look at whether that or a full team build fits.
+                  At €10K to €20K a month, automating one job in a week is usually the right first step. Apply and we
+                  will look at whether that or the full AI marketing team fits.
                 </p>
               )}
 
@@ -127,8 +127,8 @@ const Apply = () => {
                     <h2 className="text-2xl mb-2">At this budget, start with the free guides</h2>
                     <p className="text-foreground leading-relaxed">
                       A full AI marketing team is built for teams spending €20K or more a month on ads, so it would cost
-                      you more than it saves. These guides show how to build your first helper yourself, and if you want
-                      one built for you, a single helper in a week is the smaller step.
+                      you more than it saves. These guides show how to set up your first automation yourself. If you would
+                      rather have one built for you, a single automation in a week is the smaller step.
                     </p>
                   </div>
                   <ul className="flex flex-col gap-2">
@@ -138,7 +138,7 @@ const Apply = () => {
                       </li>
                     ))}
                   </ul>
-                  <Link to="/#contact" className="more self-start">→ Ask about a first helper</Link>
+                  <Link to="/#contact" className="more self-start">→ Ask about a first automation</Link>
                   <NewsletterSignup source="apply-under-10k" compact />
                 </div>
               )}

@@ -3,7 +3,7 @@ import { SectionHeader } from "@/components/system";
 const getCategories = () => [
   {
     id: "teaching",
-    title: "Academic Teaching & Lecturing",
+    title: "University teaching",
     items: [
       {
         title: "MBA Lecturer",
@@ -16,7 +16,7 @@ const getCategories = () => [
         title: "Guest Lecturer",
         organization: "University of Lusaka",
         period: "May 2024",
-        description: "International guest role via Riga Business School Erasmus+ educator programme, sharing digital marketing expertise with Zambian students.",
+        description: "Taught digital marketing to Zambian students as a guest, through the Riga Business School Erasmus+ programme for educators.",
         link: "https://www.facebook.com/permalink.php?story_fbid=pfbid0sbHi7MSF7Du61X8KCUM2qDwNdsBCd2dGGhQFa7fCBkpREh9Cz75VCHzvHZvPVEaUl&id=100000487541249"
       },
       {
@@ -30,7 +30,7 @@ const getCategories = () => [
   },
   {
     id: "courses",
-    title: "Courses & Workshops",
+    title: "Courses and workshops",
     items: [
       {
         title: "Course Leader & Workshop Facilitator",
@@ -78,7 +78,7 @@ const getCategories = () => [
   },
   {
     id: "appearances",
-    title: "Guest Appearances",
+    title: "Guest appearances",
     items: [
       {
         title: "Interview Feature",
@@ -221,7 +221,7 @@ const SpeakingTeaching = () => {
       <SectionHeader
         kicker="On stage and in class"
         title="Speaking and teaching"
-        lead="Sharing digital marketing expertise through lectures, workshops, and mentorship across universities, programs, and media platforms."
+        lead="Every lecture, workshop, panel and podcast, with a link wherever there is something to see."
       />
       {getCategories().map((category) => (
         <CategoryList key={category.id} category={category} />

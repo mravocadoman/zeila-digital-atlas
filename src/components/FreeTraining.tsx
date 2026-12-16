@@ -12,7 +12,7 @@ const FreeTraining = () => {
         kicker="On YouTube"
         title="Free Meta ads course"
         lead={t(
-          "Learn Meta advertising strategies through my comprehensive YouTube playlist. Over 10 lessons covering everything from fundamentals to advanced optimization techniques.",
+          "More than 10 free lessons on YouTube, from the basics to the harder parts of optimizing a campaign.",
           "Mans bezmaksas YouTube kurss par Meta reklāmām, vairāk nekā 10 nodarbības no pašiem pamatiem līdz sarežģītākai optimizācijai.",
         )}
       />
@@ -31,7 +31,7 @@ const FreeTraining = () => {
           <h3 className="text-2xl mb-3">{t("Mastering Meta Ads", "Meta reklāmas no A līdz Z")}</h3>
           <p className="text-[15px] leading-relaxed text-foreground mb-5">
             {t(
-              "A complete training series designed to help businesses and marketers master Meta advertising. From campaign setup to scaling strategies, this playlist covers the essential skills needed to generate results with Facebook and Instagram ads.",
+              "A full video course for business owners and marketers, from setting up your first campaign to raising the budget. Everything you need to make Facebook and Instagram ads bring results.",
               "Pilns video kurss uzņēmējiem un mārketinga speciālistiem: no pirmās kampaņas izveides līdz budžeta palielināšanai. Viss, kas vajadzīgs, lai Facebook un Instagram reklāmas nestu rezultātu.",
             )}
           </p>
