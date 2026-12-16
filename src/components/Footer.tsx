@@ -36,6 +36,9 @@ const Footer = () => {
                               <Link to="/blog" className="body-clean text-body text-muted-foreground hover:text-foreground transition-colors block">
                   Blog
                 </Link>
+              <Link to="/builds" className="body-clean text-body text-muted-foreground hover:text-foreground transition-colors block">
+                Build log
+              </Link>
               <Link to={to("/about")} className="body-clean text-body text-muted-foreground hover:text-foreground transition-colors block">
                 {"About & full CV"}
               </Link>

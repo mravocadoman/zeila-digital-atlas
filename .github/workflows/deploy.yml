@@ -46,6 +46,7 @@ jobs:
         run: |
           npm ci
           node src/lib/blog-core.test.ts
+          node src/lib/builds-core.test.ts
           node src/lib/apply-core.test.ts
           php tests/api.test.php
           node scripts/check-articles.mjs

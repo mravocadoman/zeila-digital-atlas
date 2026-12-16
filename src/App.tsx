@@ -11,6 +11,8 @@ import Retreats from "./pages/Retreats";
 // The blog (marked + every article) loads only when someone opens it, not on every page.
 const Blog = lazy(() => import("./pages/Blog"));
 const BlogArticle = lazy(() => import("./pages/BlogArticle"));
+const Builds = lazy(() => import("./pages/Builds"));
+const BuildProject = lazy(() => import("./pages/BuildProject"));
 const Newsletter = lazy(() => import("./pages/Newsletter"));
 const Apply = lazy(() => import("./pages/Apply"));
 import NotFound from "./pages/NotFound";
@@ -39,6 +41,8 @@ const App = () => (
           {/* English only; Latvian articles live on marketingaskola.lv/blogs */}
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogArticle />} />
+          <Route path="/builds" element={<Builds />} />
+          <Route path="/builds/:slug" element={<BuildProject />} />
           <Route path="/newsletter" element={<Newsletter />} />
           <Route path="/apply" element={<Apply />} />
           {/* The Latvian mirror is gone (2026-11-21); old /lv links land on the English page */}

@@ -79,6 +79,15 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   - Checks: `node src/lib/blog-core.test.ts` (parser and preview tags) and `node scripts/check-articles.mjs`
     (the article shape, no developer jargon or em dashes in the main text, 900 to 2,400 words, no shop hints,
     no kit leftovers).
+- `/builds`, `/builds/:slug`: added 2026-12-16, the public build log ("building in public" for every project).
+  - **Source is the Obsidian vault**, `~/Documents/Obsidian Vault/builds/<slug>.md` (format and writing rules in
+    `builds/_FORMAT.md` there). `node scripts/sync-builds.mjs [--shots]` copies only `public: true` files into
+    `src/content/builds/`, recomputes `stats.json` (changes per month from local git, for the charts) and with
+    `--shots` re-screenshots each live site into `public/builds/<slug>/home.jpg`. It runs on the Mac only; commit its output.
+  - Edit a log in the vault, never in `src/content/builds/` (the next sync overwrites it).
+  - `FORBIDDEN` in `src/lib/builds-core.ts` blocks the print-on-demand stores' names and products; the sync refuses a
+    file that has one and `node src/lib/builds-core.test.ts` (in the deploy) re-checks the copies.
+  - The weekly scheduled task `build-log-weekly` writes new entries, syncs, pushes and adds Notion idea rows.
 - `src/components/ui/` is stock shadcn — don't hand-edit, regenerate.
 
 ## Languages

@@ -3,9 +3,14 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useLang } from "@/i18n/lang";
 
 const BlogLink = ({ className, onClick }: { className: string; onClick?: () => void }) => (
-  <Link to="/blog" className={className} onClick={onClick}>
-    Blog
-  </Link>
+  <>
+    <Link to="/blog" className={className} onClick={onClick}>
+      Blog
+    </Link>
+    <Link to="/builds" className={className} onClick={onClick}>
+      Build log
+    </Link>
+  </>
 );
 
 const Navigation = () => {
