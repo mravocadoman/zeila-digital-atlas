@@ -23,7 +23,7 @@ const partners = [
 const ProofStrip = () => {
   const { t } = useLang();
   return (
-  <section className="bg-sunken section-rule py-8 lg:py-10 overflow-hidden">
+  <section className="bg-sunken py-8 lg:py-10 overflow-hidden">
     <div className="max-w-6xl mx-auto px-6">
       <span className="eyebrow block text-center lg:text-left mb-5">
         {t("Taught & trained at", "Esmu pasniedzis")}
@@ -31,8 +31,8 @@ const ProofStrip = () => {
     </div>
 
     <div className="relative">
-      <div className="absolute left-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-r from-card to-transparent z-10 pointer-events-none" />
-      <div className="absolute right-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-l from-card to-transparent z-10 pointer-events-none" />
+      <div className="absolute left-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-r from-sunken to-transparent z-10 pointer-events-none" />
+      <div className="absolute right-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-l from-sunken to-transparent z-10 pointer-events-none" />
 
       <div className="overflow-hidden">
         <div className="flex w-max items-center animate-marquee will-change-transform transform-gpu">

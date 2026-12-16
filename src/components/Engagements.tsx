@@ -1,11 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useReveal } from "@/hooks/use-reveal";
 
-import advisoryGfx from "@/assets/gfx/advisory.webp";
-import auditGfx from "@/assets/gfx/audit.webp";
-import buildGfx from "@/assets/gfx/build.webp";
-import retainerGfx from "@/assets/gfx/retainer.webp";
-import trainingGfx from "@/assets/gfx/training.webp";
 
 /**
  * The AI marketing team offer (Rihards, 2026-11-28, from the Founder OS foundations doc): a first helper, the team
@@ -16,7 +11,6 @@ import trainingGfx from "@/assets/gfx/training.webp";
 const getEngagements = () => [
   {
     kind: "Advisory",
-    gfx: advisoryGfx,
     title: "AI strategy session",
     forWho: "Founders and marketing leads deciding what to automate",
     body: "We go through a week of your marketing work and decide what a helper should do, what to cut, and what stays with a person.",
@@ -30,7 +24,6 @@ const getEngagements = () => [
   },
   {
     kind: "Fixed scope",
-    gfx: auditGfx,
     title: "First helper",
     forWho: "Teams that want to see it work before committing",
     body: "One helper built for your account in a week, usually the morning ad check: real orders against what the platform reports, losing campaigns flagged, five lines on why.",
@@ -44,7 +37,6 @@ const getEngagements = () => [
   },
   {
     kind: "Project",
-    gfx: buildGfx,
     title: "AI marketing team",
     forWho: "Teams spending their week on reporting, posting and follow-ups",
     body: "The core engagement. Four to six helpers mapped, built and tested on your accounts: the ad checks, the content pipeline, lead routing and follow-up drafts, with a second AI checking anything a customer sees. Then I hand it to your team.",
@@ -58,7 +50,6 @@ const getEngagements = () => [
   },
   {
     kind: "Ongoing",
-    gfx: retainerGfx,
     title: "Run and improve",
     forWho: "Teams that want the helpers watched and growing",
     body: "Monthly, at two depths: a senior second opinion on what the helpers report, or me in the system every week, adding helpers and tuning the rules.",
@@ -76,7 +67,6 @@ const getEngagements = () => [
   },
   {
     kind: "Training",
-    gfx: trainingGfx,
     title: "Team training & workshops",
     forWho: "Companies, universities, and EU-funded programs",
     body: "Your team learns to build its own helpers with Claude and n8n, from the same material I taught on the Riga Business School MBA. One-day workshops through multi-session courses.",
@@ -107,31 +97,19 @@ const EngagementRow = ({ e, index }: { e: Engagement; index: number }) => {
   return (
     <article
       ref={row.ref}
-      className={`grid gap-x-8 gap-y-3 lg:gap-y-0 py-5 lg:py-7 border-t lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,20rem)] ${
-        e.featured ? "border-t-[hsl(320_100%_65%/0.5)]" : "border-t-border"
+      className={`grid gap-x-10 gap-y-3 lg:gap-y-0 py-7 lg:py-9 border-t lg:grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,20rem)] ${
+        e.featured ? "border-t-2 border-t-brand-amber" : "border-t-border"
       } ${row.className}`}
     >
-      <div className="flex items-start gap-4 lg:flex-col lg:items-center lg:gap-2">
-        <span className="numeral text-primary/45 text-sm lg:text-base leading-none lg:mt-1">
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        <img
-          src={e.gfx}
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          decoding="async"
-          width="460"
-          height="240"
-          className="h-10 lg:h-14 w-auto object-contain object-left"
-        />
-      </div>
+      <span className="numeral text-sm lg:text-base leading-none lg:mt-2">
+        {String(index + 1).padStart(2, "0")}
+      </span>
 
       <div className="min-w-0">
         <div className="flex items-baseline gap-3 flex-wrap mb-1">
           <span className="eyebrow">{e.kind}</span>
           {e.featured && (
-            <span className="body-clean text-[0.68rem] font-semibold text-[hsl(320_100%_65%)] uppercase tracking-wider">
+            <span className="body-clean text-xs font-bold bg-brand-amber text-brand-navy rounded-full px-2.5 py-0.5">
               {"Most common"}
             </span>
           )}
@@ -139,42 +117,36 @@ const EngagementRow = ({ e, index }: { e: Engagement; index: number }) => {
         <h3 className="heading-elegant text-2xl lg:text-3xl mb-1.5">
           {e.title}
         </h3>
-        <p className="body-clean text-base text-foreground/70 mb-2 max-w-[60ch]">
+        <p className="body-clean text-base text-muted-foreground mb-2 max-w-[60ch]">
           {e.forWho}
         </p>
-        <p className="body-clean text-foreground/85 text-base leading-relaxed max-w-[62ch]">
+        <p className="body-clean text-foreground text-base lg:text-lg leading-relaxed max-w-[62ch]">
           {e.body}
         </p>
       </div>
 
       <div className="min-w-0">
-        <span className="eyebrow block mb-2.5 text-muted-foreground">
-          {"What you get"}
-        </span>
-        <ul className="space-y-1.5 mb-3">
+        <p className="body-clean text-sm font-semibold text-title mb-2">{"What you get"}</p>
+        <ul className="space-y-1.5 mb-4">
           {e.deliverables.map((d) => (
             <li key={d} className="flex gap-2.5 items-start">
-              <span className="text-primary flex-shrink-0" aria-hidden="true">
-                &mdash;
-              </span>
-              <span className="body-clean text-base text-foreground/80 leading-relaxed">
-                {d}
-              </span>
+              <span className="mt-[0.6em] h-1.5 w-1.5 rounded-full bg-title/40 flex-shrink-0" aria-hidden="true" />
+              <span className="body-clean text-base text-foreground leading-relaxed">{d}</span>
             </li>
           ))}
         </ul>
-        <p className="body-clean text-base text-foreground/90 pt-3 border-t border-border">
+        <p className="body-clean text-base font-semibold text-title pt-3 border-t border-border">
           {e.price}
         </p>
         {"tiers" in e && e.tiers && (
           <ul className="mt-2 space-y-1">
             {e.tiers.map((tier) => (
               <li key={tier.name} className="flex justify-between items-baseline gap-3 body-clean text-base">
-                <span className="min-w-0 text-foreground/90">
+                <span className="min-w-0 text-foreground">
                   {tier.name}
-                  <span className="block text-sm text-foreground/60">{tier.scope}</span>
+                  <span className="block text-sm text-muted-foreground">{tier.scope}</span>
                 </span>
-                <span className="font-semibold tabular-nums whitespace-nowrap">{tier.amount}</span>
+                <span className="font-semibold text-title tabular-nums whitespace-nowrap">{tier.amount}</span>
               </li>
             ))}
           </ul>
@@ -192,7 +164,7 @@ const Engagements = () => {
     <section
       id="engagements"
       ref={reveal.ref}
-      className={`py-12 lg:py-24 px-6 lg:px-16 bg-sunken section-rule ${reveal.className}`}
+      className={`paper py-16 lg:py-28 px-6 lg:px-16 section-rule ${reveal.className}`}
     >
       <div className="max-w-6xl mx-auto">
         <span className="eyebrow block mb-4">{"What you get"}</span>
@@ -209,7 +181,7 @@ const Engagements = () => {
           ))}
         </div>
 
-        <div className="mt-10 lg:mt-12 text-center">
+        <div className="mt-10 lg:mt-12">
           <Button
             size="lg"
             onClick={() =>
@@ -217,7 +189,7 @@ const Engagements = () => {
                 .getElementById("contact")
                 ?.scrollIntoView({ behavior: "smooth" })
             }
-            className="bg-primary text-background hover:bg-primary/90 px-8 py-6 rounded-md font-bold text-sm lg:text-base uppercase tracking-wider"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-6 rounded-md font-bold text-sm lg:text-base uppercase tracking-wider"
           >
             {"Book a consultation"}
           </Button>

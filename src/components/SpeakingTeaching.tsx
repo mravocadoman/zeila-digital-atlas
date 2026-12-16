@@ -347,7 +347,7 @@ const SpeakingTeaching = () => {
   const { ref, isVisible } = useScrollAnimation(0.1);
 
   return (
-    <section id="speaking" className="py-12 lg:py-20 px-4 lg:px-6">
+    <section id="speaking" className="paper py-16 lg:py-28 px-4 lg:px-6">
       <div
         ref={ref}
         className={`max-w-6xl mx-auto transition-all duration-1000 ${
@@ -355,11 +355,12 @@ const SpeakingTeaching = () => {
         }`}
       >
         {/* Header */}
-        <div className="text-center mb-10 lg:mb-16">
-          <h2 className="heading-elegant text-3xl lg:text-display mb-3 lg:mb-4 animate-fade-in">
-            {"Speaking & Teaching"}
+        <div className="mb-10 lg:mb-14 px-2">
+          <span className="eyebrow block mb-4">{"On stage and in class"}</span>
+          <h2 className="heading-elegant text-3xl lg:text-5xl mb-4">
+            {"Speaking and teaching"}
           </h2>
-          <p className="text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="body-clean text-lg lg:text-xl text-muted-foreground max-w-2xl">
             {"Sharing digital marketing expertise through lectures, workshops, and mentorship across universities, programs, and media platforms."}
           </p>
         </div>

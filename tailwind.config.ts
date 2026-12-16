@@ -44,6 +44,16 @@ export default {
           foreground: "hsl(var(--popover-foreground))",
         },
         sunken: "hsl(var(--sunken))",
+        title: "hsl(var(--heading) / <alpha-value>)",
+        // Fixed brand values, for the few places that must not follow the ground (see index.css).
+        brand: {
+          navy: "#002138",
+          ink: "#0e141b",
+          paper: "#f7f6f2",
+          cyan: "#03c3f8",
+          amber: "#f5a524",
+          "amber-ink": "#8a5a00",
+        },
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",

@@ -47,7 +47,7 @@ const Newsletter = () => {
                 unsubscribe in one click.
               </p>
             </div>
-            <div className="rounded-lg border border-white/10 bg-card p-6 lg:p-8">
+            <div className="rounded-lg border border-border bg-card p-6 lg:p-8">
               <NewsletterSignup source="newsletter-page" intro={false} />
             </div>
           </div>
@@ -110,7 +110,7 @@ const Newsletter = () => {
         </section>
 
         <section className="px-6 lg:px-16 pb-20 lg:pb-28">
-          <div className="max-w-3xl mx-auto rounded-lg border border-white/10 bg-card p-6 lg:p-10">
+          <div className="max-w-3xl mx-auto rounded-lg border border-border bg-card p-6 lg:p-10">
             <NewsletterSignup source="newsletter-page-bottom" compact />
           </div>
         </section>

@@ -15,12 +15,12 @@ const highlights = () => [
   },
   {
     org: "LIFT Program (EU-funded)",
-    role: "Course leader — Meta Ads & automation for SMEs",
+    role: "Course leader: Meta Ads and automation for SMEs",
     period: "2024–2026",
   },
   {
     org: "International Trade Centre",
-    role: "Workshop facilitator — Kenya, Palestine, Gambia, Jordan",
+    role: "Workshop facilitator in Kenya, Palestine, Gambia and Jordan",
     period: "2019",
   },
   {
@@ -42,7 +42,7 @@ const TeachingEdge = () => {
   <section
     id="teaching"
     ref={reveal.ref}
-    className={`py-12 lg:py-24 px-6 lg:px-16 bg-sunken section-rule ${reveal.className}`}
+    className={`py-16 lg:py-28 px-6 lg:px-16 ${reveal.className}`}
   >
     <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-16 items-start">
       <div>

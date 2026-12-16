@@ -57,7 +57,7 @@ const Apply = () => {
           </header>
 
           {status === "done" ? (
-            <div role="status" className="rounded-lg border border-white/10 bg-card p-6 lg:p-8">
+            <div role="status" className="rounded-lg border border-border bg-card p-6 lg:p-8">
               <p className="heading-elegant text-2xl mb-2">Thanks, it's in.</p>
               <p className="body-clean text-muted-foreground">
                 I read every application myself and reply within one working day, with a few times for a call.
@@ -123,7 +123,7 @@ const Apply = () => {
             </form>
           )}
             {route === "resources" && (
-                <div className="rounded-lg border border-white/10 bg-card p-6 lg:p-8 flex flex-col gap-6">
+                <div className="rounded-lg border border-border bg-card p-6 lg:p-8 flex flex-col gap-6">
                   <div>
                     <h2 className="heading-elegant text-2xl mb-2">At this budget, start with the free guides</h2>
                     <p className="body-clean text-muted-foreground">

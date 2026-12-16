@@ -84,7 +84,7 @@ const Navigation = () => {
             </Link>
             <button
               onClick={() => go("contact")}
-              className="body-clean bg-primary text-background px-4 py-2 rounded-md text-xs font-bold uppercase tracking-wider hover:bg-primary/90 transition-colors"
+              className="body-clean bg-primary text-primary-foreground px-4 py-2 rounded-md text-xs font-bold uppercase tracking-wider hover:bg-primary/90 transition-colors"
             >
               {t("Book a consultation", "Pieteikties konsultācijai")}
             </button>
@@ -133,7 +133,7 @@ const Navigation = () => {
             </Link>
             <button
               onClick={() => go("contact")}
-              className="body-clean bg-primary text-background px-4 py-2.5 rounded-md font-bold uppercase tracking-wider text-sm mt-2"
+              className="body-clean bg-primary text-primary-foreground px-4 py-2.5 rounded-md font-bold uppercase tracking-wider text-sm mt-2"
             >
               {t("Book a consultation", "Pieteikties konsultācijai")}
             </button>

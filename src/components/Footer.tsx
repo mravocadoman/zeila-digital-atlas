@@ -6,11 +6,11 @@ import { useLang } from "@/i18n/lang";
 const Footer = () => {
   const { to } = useLang();
   return (
-    <footer className="py-8 lg:py-12 px-6 border-t border-border">
-      <div className="max-w-7xl mx-auto">
+    <footer className="bg-sunken py-12 lg:py-16 px-6">
+      <div className="max-w-6xl mx-auto">
         <div className="grid md:grid-cols-3 gap-6 lg:gap-8 mb-6 lg:mb-8">
           {/* Brand */}
-          <div className="animate-fade-in" style={{ animationDelay: '0.1s', animationFillMode: 'both' }}>
+          <div>
             <h3 className="heading-elegant text-large mb-4">Rihards Zeila</h3>
             <p className="body-clean text-body text-muted-foreground leading-relaxed">
               {"I build the AI helpers that run your marketing, then hand them to your team."}
@@ -18,7 +18,7 @@ const Footer = () => {
           </div>
 
           {/* Quick Links */}
-          <div className="animate-fade-in" style={{ animationDelay: '0.2s', animationFillMode: 'both' }}>
+          <div>
             <h4 className="body-clean font-semibold mb-4 text-large">{"Quick Links"}</h4>
             <nav className="space-y-2">
               <Link to={to("/#engagements")} className="body-clean text-body text-muted-foreground hover:text-foreground transition-colors block">
@@ -49,7 +49,7 @@ const Footer = () => {
           </div>
 
           {/* Contact & Social */}
-          <div className="animate-fade-in" style={{ animationDelay: '0.3s', animationFillMode: 'both' }}>
+          <div>
             <h4 className="body-clean font-semibold mb-4 text-large">{"Connect"}</h4>
             <div className="space-y-3 mb-6">
               <a href="mailto:rihards.zeila@gmail.com" className="flex items-center gap-2 text-body text-muted-foreground hover:text-foreground transition-colors">

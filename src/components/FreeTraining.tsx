@@ -9,23 +9,24 @@ const FreeTraining = () => {
     <section 
       ref={ref}
       id="free-training" 
-      className="py-12 lg:py-32 px-2 lg:px-16 bg-sunken section-rule"
+      className="py-16 lg:py-28 px-4 lg:px-16 bg-sunken"
     >
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <div className={`transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <h2 className="heading-elegant text-3xl lg:text-display mb-4 lg:mb-6 text-center">
-            {t("Free Training", "Bezmaksas apmācības")}
+          <span className="eyebrow block mb-4">{"On YouTube"}</span>
+          <h2 className="heading-elegant text-3xl lg:text-5xl mb-4">
+            {"Free Meta ads course"}
           </h2>
-          <p className="body-clean text-lg lg:text-2xl text-muted-foreground mb-8 lg:mb-12 text-center max-w-3xl mx-auto">
+          <p className="body-clean text-lg lg:text-xl text-muted-foreground mb-8 lg:mb-12 max-w-2xl">
             {t(
               "Learn Meta advertising strategies through my comprehensive YouTube playlist. Over 10 lessons covering everything from fundamentals to advanced optimization techniques.",
               "Mans bezmaksas YouTube kurss par Meta reklāmām — vairāk nekā 10 nodarbības no pašiem pamatiem līdz sarežģītākai optimizācijai.",
             )}
           </p>
 
-          <div className="max-w-5xl mx-auto">
-            <div className="card-luxury overflow-hidden">
-              <div className="aspect-video w-full">
+          <div>
+            <div className="rounded-lg border border-border bg-card overflow-hidden grid lg:grid-cols-[1.7fr_1fr]">
+              <div className="aspect-video w-full bg-black">
                 <iframe
             loading="lazy"
                   className="w-full h-full"
@@ -35,11 +36,11 @@ const FreeTraining = () => {
                   allowFullScreen
                 />
               </div>
-              <div className="p-2 lg:p-8">
-                <h3 className="heading-elegant text-xl lg:text-heading mb-3">
+              <div className="p-6 lg:p-8 flex flex-col justify-center">
+                <h3 className="heading-elegant text-2xl mb-3">
                   {t("Mastering Meta Ads", "Meta reklāmas no A līdz Z")}
                 </h3>
-                <p className="body-clean text-lg lg:text-xl text-muted-foreground mb-4">
+                <p className="body-clean text-base lg:text-lg text-muted-foreground leading-relaxed mb-5">
                   {t(
                     "A complete training series designed to help businesses and marketers master Meta advertising. From campaign setup to scaling strategies, this playlist covers the essential skills needed to generate results with Facebook and Instagram ads.",
                     "Pilns video kurss uzņēmējiem un mārketinga speciālistiem: no pirmās kampaņas izveides līdz budžeta palielināšanai. Viss, kas vajadzīgs, lai Facebook un Instagram reklāmas nestu rezultātu.",
@@ -49,7 +50,7 @@ const FreeTraining = () => {
                   href="https://www.youtube.com/playlist?list=PLHpAUrghDOai7S1pZVyoOhOn6crOlUc5i"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-primary hover:text-white transition-colors body-clean font-bold text-sm uppercase tracking-wider"
+                  className="inline-flex items-center gap-2 text-primary hover:text-title transition-colors body-clean font-bold text-sm uppercase tracking-wider"
                 >
                   {t("View Full Playlist on YouTube", "Skatīties visu kursu YouTube")}
                   <svg 

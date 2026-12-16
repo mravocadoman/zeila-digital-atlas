@@ -43,7 +43,7 @@ const FAQ = () => {
   <section
     id="faq"
     ref={reveal.ref}
-    className={`py-12 lg:py-24 px-6 lg:px-16 section-rule ${reveal.className}`}
+    className={`paper py-16 lg:py-28 px-6 lg:px-16 ${reveal.className}`}
   >
     <div className="max-w-3xl mx-auto">
       <span className="eyebrow block mb-4">{"Questions"}</span>
@@ -54,10 +54,10 @@ const FAQ = () => {
       <Accordion type="single" collapsible defaultValue="q0" className="w-full">
         {faqs().map((f, i) => (
           <AccordionItem key={i} value={`q${i}`} className="border-border">
-            <AccordionTrigger className="heading-elegant text-lg lg:text-xl text-left py-5 hover:no-underline hover:text-primary transition-colors">
+            <AccordionTrigger className="heading-elegant text-lg lg:text-xl text-left py-5 hover:no-underline hover:underline-offset-4 transition-colors">
               {f.q}
             </AccordionTrigger>
-            <AccordionContent className="body-clean text-muted-foreground text-base lg:text-lg leading-relaxed pb-5">
+            <AccordionContent className="body-clean text-foreground text-base lg:text-lg leading-relaxed pb-5">
               {f.a}
             </AccordionContent>
           </AccordionItem>

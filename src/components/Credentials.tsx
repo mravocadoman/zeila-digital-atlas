@@ -111,14 +111,14 @@ const Credentials = () => {
     <section 
       ref={ref}
       id="credentials" 
-      className="py-12 lg:py-32 px-0 bg-sunken"
+      className="paper py-16 lg:py-28 px-0"
     >
       <div className="w-full lg:max-w-6xl lg:mx-auto lg:px-6">
         <div className={`transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <h2 className="heading-elegant text-3xl lg:text-display mb-4 lg:mb-6 text-center">
+          <h2 className="heading-elegant text-3xl lg:text-5xl mb-4 px-6 lg:px-0">
             {t("Full Credentials & Background", "Izglītība, prasmes un pieredze")}
           </h2>
-          <p className="body-clean text-lg lg:text-2xl text-muted-foreground mb-8 lg:mb-12 text-center max-w-3xl mx-auto">
+          <p className="body-clean text-lg lg:text-xl text-muted-foreground mb-8 lg:mb-12 max-w-2xl px-6 lg:px-0">
             {t(
               "For those who want to dive deeper into my qualifications, tools, and experience.",
               "Visiem, kas grib uzzināt vairāk par manu kvalifikāciju, rīkiem un pieredzi.",
@@ -329,7 +329,7 @@ const Credentials = () => {
                     {/* Stats box */}
                     <div className="p-6 lg:p-12 border border-border rounded-sm bg-background/50 relative overflow-hidden">
                       <div className="relative text-center">
-                        <p className="heading-elegant text-xl lg:text-heading text-white">{t("36+ Countries Visited", "Apceļotas 36+ valstis")}</p>
+                        <p className="heading-elegant text-xl lg:text-heading text-title">{t("36+ Countries Visited", "Apceļotas 36+ valstis")}</p>
                         <p className="body-clean text-sm lg:text-body text-muted-foreground mt-1 lg:mt-2">{t("4 Continents • Endless Insights", "4 kontinenti • neskaitāmas atziņas")}</p>
                       </div>
                     </div>

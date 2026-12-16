@@ -81,14 +81,14 @@ const BlogArticle = () => {
         <ArticleCta kind={article.cta} />
         {article.cta !== "newsletter" && (
           <section className="px-6 lg:px-16 pb-14 lg:pb-20">
-            <div className="max-w-[760px] mx-auto border-t border-white/10 pt-10">
+            <div className="max-w-[760px] mx-auto border-t border-border pt-10">
               <NewsletterSignup source="blog" compact />
             </div>
           </section>
         )}
 
         {others.length > 0 && (
-          <section className="px-6 lg:px-16 pb-20 lg:pb-28">
+          <section className="paper px-6 lg:px-16 py-14 lg:py-20">
             <div className="max-w-6xl mx-auto">
               <h2 className="heading-elegant text-2xl lg:text-3xl mb-8">More articles</h2>
               <div className="grid md:grid-cols-3 gap-6">

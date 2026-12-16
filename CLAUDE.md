@@ -85,6 +85,10 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
     `src/content/builds/`, recomputes `stats.json` (changes per month from local git, for the charts) and with
     `--shots` re-screenshots each live site into `public/builds/<slug>/home.jpg`. It runs on the Mac only; commit its output.
   - Edit a log in the vault, never in `src/content/builds/` (the next sync overwrites it).
+  - Pages are a calm changelog on paper: dated rows, cover screenshots, a status tag (dot plus word, never colour
+    alone). A `## Next` checklist (`- [x]` / `- [ ]`) becomes `build.next` and renders as "N of M done" with a
+    progress bar; an image line `![caption](/builds/<slug>/<file>.jpg)` inside a log entry becomes a captioned
+    figure (the parser refuses images outside the project's own folder). The heatmap shows 12 months, 6 on phones.
   - `FORBIDDEN` in `src/lib/builds-core.ts` blocks the print-on-demand stores' names and products; the sync refuses a
     file that has one and `node src/lib/builds-core.test.ts` (in the deploy) re-checks the copies.
   - The homepage carries one quiet band after Case studies, `components/builds/BuildingNow.tsx` (the three newest
@@ -105,6 +109,24 @@ it read badly (Rihards). Latvian content belongs on marketingaskola.lv, not here
 - The desktop nav collapses to the hamburger below `xl`; that breakpoint was set for the longer
   Latvian labels and could move back to `lg` if the English menu fits.
 
+## Colour
+
+Rebuilt 2026-12-16 after "way too blue, no contrast, hard to read" (Rihards). Three grounds, alternated so no
+two navy sections touch, and the tokens in `src/index.css` decide everything:
+
+- **Navy** `:root` (#002138): hero, results and case studies, contact, page mastheads.
+- **Paper** `.paper` (#f7f6f2, ink #26323c, headings navy): long reading sections, the build log body, blog list.
+  `.paper` is a scope class that redefines every shadcn token, the same trick as `.rt-theme`; put it on a section.
+- **Ink** `bg-sunken` (#0e141b): proof strip, free course, timeline, footer.
+- Cyan is an accent only: eyebrows on navy, the primary button, status dots. **Never cyan text on paper** (1.9:1);
+  on paper the eyebrow, rules and buttons go navy. Amber (#f5a524) marks one thing per screen ("Most common",
+  quote marks, the hero line). No other blue, no glow, no magenta.
+- Tailwind: `text-title` / `border-title` = the heading colour of the current ground (white on navy, navy on paper);
+  `brand.{navy,ink,paper,cyan,amber,amber-ink}` for fixed values. The colour is called `title`, not `heading`,
+  because `.text-heading` is already a font-size utility.
+- Measured: navy on paper 15.2:1, body ink on paper 12.1, muted #55616b on paper 5.9, #dbdbdb body on navy 11.9,
+  navy on cyan 8.0. Every page clears AA (checked with headless Chrome over all text nodes).
+
 ## Type system
 
 Two utility classes in `src/index.css` drive every heading and paragraph, so changing
@@ -122,8 +144,8 @@ them propagates site-wide:
 Added 2026-09-09 for "cool animations and SOME synthwave mood". The budget is
 deliberately small — one orchestrated moment, not effects everywhere:
 
-- `.synthwave-horizon` — a perspective grid receding to a glowing horizon, in the
-  hero **only**. Magenta appears here and in `.eyebrow-rule`; nowhere else.
+- `.synthwave-horizon` — a perspective grid receding to the horizon, in the hero **only**. Since 2026-12-16 the
+  grid is faint white and the horizon line is amber with no glow; the magenta is gone.
 - `.rise` — staggered hero entrance, driven by inline `animationDelay`.
 - `.lift` — cards translate up 3px on hover instead of glowing.
 - `useCountUp` — stats tick up when scrolled into view.
@@ -150,12 +172,9 @@ Change the button padding and that alignment breaks — re-measure rather than e
 
 ## Section graphics
 
-`src/assets/gfx/*.webp` are generated (GPT 2.5, 2026-09-09) abstract schematics —
-cyan line-art on the site navy, no text, no people. Prompts are recorded in the
-session; the house style is "engineering blueprint, flat vector, generous negative
-space". They are decorative: `alt=""` + `aria-hidden`, because the card heading
-already carries the meaning. Keep them abstract — a figurative AI illustration
-would reintroduce exactly the credibility problem the AI headshot had.
+The generated cyan schematics (`src/assets/gfx/`) were removed on 2026-12-16: on paper sections they read as
+stock AI decoration. Cards now carry a heading and a navy top rule instead. If a graphic ever comes back, keep it
+abstract: a figurative AI illustration reintroduces the credibility problem the AI headshot had.
 
 **The rule that matters here** — this bit the same way three times, so it is worth
 stating plainly. **Never hide content until you have proven the render loop is
@@ -174,8 +193,8 @@ IntersectionObserver fires inside the Claude Code browser pane, which is a usefu
 free test of these failure paths. `src/hooks/use-count-up.test.mjs` checks the
 stat parser: `node src/hooks/use-count-up.test.mjs`.
 
-**Neon is section-level only** (asked for 2026-09-09). Cyan marks main section eyebrows
-and structural rules; it was deliberately stripped from card borders, hover states, the
+**Neon is gone** (2026-09-09, finished 2026-12-16). Cyan marks eyebrows on navy and nothing structural:
+`--border` and `.section-rule` are neutral now. It was deliberately stripped from card borders, hover states, the
 CTA glow, and decorative glyphs. `border-hover` and `card-luxury` no longer carry glow
 shadows. If a change starts adding `shadow-[0_0_Npx_rgba(3,195,248,...)]` back, that's
 the thing that was removed on purpose.

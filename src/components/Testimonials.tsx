@@ -19,7 +19,7 @@ const testimonials = (t: T) => [
   },
   {
     quote: t(
-      "Rihards is THE expert on Facebook advertising — the one I go to for any question related to it. An excellent public speaker who gets the message across to any audience.",
+      "Rihards is THE expert on Facebook advertising, the one I go to for any question related to it. An excellent public speaker who gets the message across to any audience.",
       "Rihards ir mans galvenais Facebook reklāmas eksperts — pie viņa eju ar jebkuru jautājumu. Lielisks runātājs, kurš spēj uzrunāt jebkuru auditoriju.",
     ),
     author: "Regita Zeiļa",
@@ -27,7 +27,7 @@ const testimonials = (t: T) => [
   },
   {
     quote: t(
-      "Highly skilled, passionate and dedicated. Whenever I need advice on digital marketing — I go to him. His international experience and valuable know-how excels his peers.",
+      "Highly skilled, passionate and dedicated. Whenever I need advice on digital marketing, I go to him. His international experience and valuable know-how excels his peers.",
       "Ļoti zinošs, aizrautīgs un uzticams. Kad man vajag padomu digitālajā mārketingā, eju pie viņa. Ar savu starptautisko pieredzi viņš ir soli priekšā citiem.",
     ),
     author: "Kristina Berga",
@@ -42,7 +42,7 @@ const Testimonials = () => {
   <section
     id="testimonials"
     ref={reveal.ref}
-    className={`py-12 lg:py-24 px-6 lg:px-16 section-rule ${reveal.className}`}
+    className={`paper py-16 lg:py-28 px-6 lg:px-16 ${reveal.className}`}
   >
     <div className="max-w-6xl mx-auto">
       <span className="eyebrow block mb-4">{t("In their words", "Viņu vārdiem")}</span>
@@ -54,15 +54,15 @@ const Testimonials = () => {
         {testimonials(t).map((q) => (
           <figure
             key={q.author}
-            className="border border-border rounded-lg p-5 lg:p-7 flex flex-col lift"
+            className="bg-card border border-border rounded-lg p-6 lg:p-8 flex flex-col"
           >
             <span
-              className="numeral text-muted-foreground/40 text-3xl leading-none mb-3"
+              className="heading-elegant text-brand-amber text-5xl leading-none mb-2"
               aria-hidden="true"
             >
               &ldquo;
             </span>
-            <blockquote className="body-clean text-muted-foreground text-base lg:text-lg leading-relaxed mb-6 flex-1">
+            <blockquote className="body-clean text-foreground text-base lg:text-lg leading-relaxed mb-6 flex-1">
               {q.quote}
             </blockquote>
             <figcaption className="pt-4 border-t border-border">

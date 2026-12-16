@@ -20,7 +20,7 @@ const Hero = () => {
             </span>
 
             <h1
-              className="heading-elegant text-foreground text-4xl sm:text-5xl lg:text-6xl leading-[1.08] mb-6 rise"
+              className="heading-elegant text-4xl sm:text-5xl lg:text-6xl leading-[1.08] mb-6 rise"
               style={{ animationDelay: "0.15s" }}
             >
               {"I build the AI helpers that run your marketing, then hand them to your team."}
@@ -46,7 +46,7 @@ const Hero = () => {
               <Button
                 size="lg"
                 onClick={() => navigate("/apply?from=hero")}
-                className="bg-primary text-background hover:bg-primary/90 transition-all px-8 py-6 rounded-md font-bold text-sm lg:text-base uppercase tracking-wider"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 transition-all px-8 py-6 rounded-md font-bold text-sm lg:text-base uppercase tracking-wider"
               >
                 {"Apply to work with me"}
               </Button>

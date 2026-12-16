@@ -89,7 +89,7 @@ const StudyCard = ({ study }: { study: Study }) => {
   const [lead, ...rest] = study.metrics;
 
   return (
-    <article className="border border-border rounded-lg p-6 flex flex-col h-full bg-background/40">
+    <article className="border border-border rounded-lg p-6 flex flex-col h-full bg-card">
       <span className="eyebrow block mb-2">{study.engagement}</span>
       <h3 className="heading-elegant text-xl mb-5">{study.company}</h3>
 
@@ -198,7 +198,7 @@ const CaseStudies = () => {
     <section
       id="case-studies"
       ref={reveal.ref}
-      className={`py-12 lg:py-24 px-6 lg:px-16 section-rule ${reveal.className}`}
+      className={`pt-14 pb-16 lg:pt-20 lg:pb-28 px-6 lg:px-16 ${reveal.className}`}
     >
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-wrap items-end justify-between gap-6 mb-8 lg:mb-10">

@@ -36,9 +36,9 @@ const ResultsBand = () => {
   return (
     <div
       ref={reveal.ref}
-      className={`max-w-6xl mx-auto px-6 lg:px-16 pt-16 lg:pt-24 ${reveal.className}`}
+      className={`px-6 lg:px-16 pt-16 lg:pt-24 ${reveal.className}`}
     >
-      <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-10">
+      <div className="stagger max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-10">
         {stats(t).map((s) => (
           <Stat key={s.value} value={s.value} label={s.label} />
         ))}

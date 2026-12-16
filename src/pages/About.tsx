@@ -57,7 +57,7 @@ const About = () => {
         <Timeline />
         <Credentials />
 
-        <section className="px-6 lg:px-16 py-16 lg:py-24 bg-sunken">
+        <section className="px-6 lg:px-16 py-16 lg:py-24">
           <div className="max-w-3xl mx-auto">
             <span className="eyebrow block mb-4">{"One more reference"}</span>
             <figure>
@@ -66,20 +66,20 @@ const About = () => {
               </blockquote>
               <figcaption className="body-clean">
                 <span className="font-semibold text-foreground">Evita Jaunozola</span>
-                <span className="text-muted-foreground"> — StartSchooler</span>
+                <span className="text-muted-foreground">, StartSchooler</span>
               </figcaption>
             </figure>
           </div>
         </section>
 
-        <section className="px-6 lg:px-16 py-16 lg:py-24">
+        <section className="px-6 lg:px-16 py-16 lg:py-24 section-rule">
           <div className="max-w-3xl mx-auto text-center">
             <h2 className="heading-elegant text-2xl lg:text-4xl mb-6">
               {"Got what you came for?"}
             </h2>
             <Link
               to={to("/#contact")}
-              className="body-clean inline-block bg-primary text-background px-8 py-4 rounded-md font-bold text-sm lg:text-base uppercase tracking-wider hover:bg-primary/90 transition-colors"
+              className="body-clean inline-block bg-primary text-primary-foreground px-8 py-4 rounded-md font-bold text-sm lg:text-base uppercase tracking-wider hover:bg-primary/90 transition-colors"
             >
               {"Book a consultation"}
             </Link>

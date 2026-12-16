@@ -99,29 +99,29 @@ const WorldMap = () => {
                       style={{
                         default: {
                           fill: isVisited 
-                            ? "hsl(196, 97%, 49%)" 
-                            : "hsl(205, 100%, 15%)",
-                          stroke: isVisited 
-                            ? "hsl(196, 97%, 60%)" 
-                            : "hsl(196, 97%, 49%, 0.2)",
+                            ? "#03c3f8"
+                            : "#e4e1d9",
+                          stroke: isVisited
+                            ? "#002138"
+                            : "#cfcac0",
                           strokeWidth: isVisited ? 0.8 : 0.3,
                           outline: "none",
                         },
                         hover: {
                           fill: isVisited 
-                            ? "hsl(320, 100%, 65%)" 
-                            : "hsl(205, 100%, 18%)",
-                          stroke: isVisited 
-                            ? "hsl(320, 100%, 70%)" 
-                            : "hsl(196, 97%, 49%, 0.3)",
+                            ? "#f5a524"
+                            : "#e4e1d9",
+                          stroke: isVisited
+                            ? "#002138"
+                            : "#cfcac0",
                           strokeWidth: isVisited ? 1.2 : 0.3,
                           outline: "none",
                           cursor: isVisited ? "pointer" : "default",
                         },
                         pressed: {
                           fill: isVisited 
-                            ? "hsl(320, 100%, 55%)" 
-                            : "hsl(205, 100%, 15%)",
+                            ? "#f5a524"
+                            : "#e4e1d9",
                           outline: "none",
                         },
                       }}
@@ -136,8 +136,8 @@ const WorldMap = () => {
 
       {/* Tooltip */}
       {tooltipContent && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 px-4 py-2 bg-card border border-primary rounded-lg shadow-[0_0_20px_rgba(3,195,248,0.4)] animate-fade-in z-10">
-          <span className="heading-elegant text-sm text-primary">
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 px-4 py-2 bg-card border border-border rounded-lg shadow-sm z-10">
+          <span className="heading-elegant text-sm text-title">
             {tooltipContent}
           </span>
         </div>
@@ -146,11 +146,11 @@ const WorldMap = () => {
       {/* Legend */}
       <div className="flex justify-center gap-8 mt-6">
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-primary rounded-sm shadow-[0_0_10px_rgba(3,195,248,0.5)]" />
+          <div className="w-4 h-4 bg-brand-cyan border border-brand-navy rounded-sm" />
           <span className="body-clean text-sm text-muted-foreground">{t("Visited", "Apmeklēta")}</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-secondary rounded-sm opacity-60" />
+          <div className="w-4 h-4 bg-[#e4e1d9] border border-[#cfcac0] rounded-sm" />
           <span className="body-clean text-sm text-muted-foreground">{t("Not yet", "Vēl ne")}</span>
         </div>
       </div>

@@ -33,7 +33,7 @@ const Blog = () => {
             </p>
           </div>
         </section>
-        <section className="px-6 lg:px-16 pb-20 lg:pb-28">
+        <section className="paper px-6 lg:px-16 py-12 lg:py-20">
           <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-6 lg:gap-8">
             {getArticles().map((a) => (
               <BlogCard key={a.slug} article={a} />

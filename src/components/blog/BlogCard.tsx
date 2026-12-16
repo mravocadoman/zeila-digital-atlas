@@ -7,14 +7,14 @@ const BlogCard = ({ article }: { article: Article }) => {
   return (
     <Link
       to={`/blog/${article.slug}`}
-      className="lift block rounded-lg border border-white/10 bg-card overflow-hidden"
+      className="lift block h-full rounded-lg border border-border bg-card overflow-hidden"
     >
-      <div className="bg-sunken flex items-center justify-center px-8 py-8">
+      <div className="bg-brand-navy flex items-center justify-center px-8 py-8">
         {Drawing && <Drawing />}
       </div>
       <div className="p-5 lg:p-6">
         <span className="eyebrow">{article.topic}</span>
-        <h3 className="heading-elegant text-xl lg:text-2xl text-foreground mt-2">{article.title}</h3>
+        <h3 className="heading-elegant text-xl lg:text-2xl mt-2">{article.title}</h3>
       </div>
     </Link>
   );

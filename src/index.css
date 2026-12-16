@@ -2,60 +2,92 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
+/*
+ * The colour system (2026-12-16, "way too blue, no contrast"). Two grounds, decided once:
+ *
+ *   navy  #002138  the default ground: hero, proof bands, the close. Cyan lives here.
+ *   paper #f7f6f2  the reading ground: wrap a section or page in `.paper` and every
+ *                  shadcn token flips to ink on warm off-white.
+ *
+ * plus ink #0e141b (near-black neutral, `bg-sunken` on navy: logo strip, footer) for relief
+ * that is dark but not blue. Cyan #03c3f8 is the accent on navy only: on paper it is never
+ * text, only a block or a bar with navy on it. Amber #f5a524 is emphasis (status, progress,
+ * "most common"); as text on paper it is #8a5a00. Hairlines are neutral, never cyan.
+ * Every pair below is measured: see CLAUDE.md "Colour".
+ */
 @layer base {
   :root {
-    /* 80s Neon Theme - 4 Core Colors */
-    --background: 205 100% 11%;  /* hero + main ground — lifted off near-black */
-    --foreground: 0 0% 92%;  /* near-white body text */
+    --background: 205 100% 11%;   /* navy #002138 */
+    --foreground: 0 0% 86%;       /* body on navy, 12.1:1 */
+    --heading: 0 0% 100%;         /* headings and numerals */
+    --eyebrow: 193 98% 49%;       /* cyan labels, navy only */
 
-    --sunken: 205 100% 7%;   /* recessed section ground, darker than the page */
-    --card: 205 100% 14%;  /* alternate ground — separation comes from .section-rule, not fill */
-    --card-foreground: 0 0% 92%;
+    --sunken: 212 32% 8%;         /* ink #0e141b: dark relief that isn't blue */
+    --card: 208 38% 13%;
+    --card-foreground: 0 0% 86%;
 
-    --popover: 205 100% 11%;
+    --popover: 208 38% 13%;
     --popover-foreground: 0 0% 92%;
 
-    --primary: 196 97% 49%;  /* #03C3F8 - Neon cyan */
-    --primary-foreground: 0 0% 100%;
+    --primary: 193 98% 49%;       /* cyan */
+    --primary-foreground: 205 100% 11%;  /* navy on cyan, 8:1 */
 
-    --pink-neon: 320 100% 65%;  /* #FF4DFF - Neon pink */
-    --purple-neon: 280 90% 60%;  /* #A855F7 - Neon purple */
-
-    --secondary: 205 100% 13%;
+    --secondary: 208 39% 18%;
     --secondary-foreground: 0 0% 92%;
 
-    --muted: 205 100% 13%;
-    --muted-foreground: 0 0% 82%;
+    --muted: 208 39% 18%;
+    --muted-foreground: 208 14% 72%;  /* quiet text on navy, 8.0:1 */
 
-    --accent: 196 97% 49%;  /* Neon cyan */
+    --accent: 208 39% 18%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 62.8% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 196 97% 49%;  /* Neon cyan borders */
-    --input: 205 100% 11%;
-    --ring: 196 97% 49%;
+    --border: 208 30% 24%;        /* neutral hairline, not cyan */
+    --input: 208 30% 30%;
+    --ring: 193 98% 49%;
+    --rule: 0 0% 100% / 0.12;
 
+    --amber: 37 91% 55%;
     --radius: 0.5rem;
 
-    /* Neon design tokens */
-    --neon-glow: 0 0 10px hsl(196 97% 49% / 0.5), 0 0 20px hsl(196 97% 49% / 0.3), 0 0 30px hsl(196 97% 49% / 0.2);
-    --neon-text-glow: 0 0 5px hsl(196 97% 49% / 0.8), 0 0 10px hsl(196 97% 49% / 0.6);
-    --pink-glow: 0 0 15px hsl(320 100% 65% / 0.6), 0 0 30px hsl(320 100% 65% / 0.4);
-    --transition-smooth: all 0.3s ease;
-    --gradient-neon: linear-gradient(135deg, hsl(196 97% 49%), hsl(280 90% 60%));
-    --gradient-sunset: linear-gradient(135deg, hsl(320 100% 65%), hsl(280 90% 60%), hsl(196 97% 49%));
-    
     /* Typography Scale - 4 Sizes */
     --text-body: 1.125rem;      /* 18px - Base body text */
     --text-large: 1.5rem;       /* 24px - Large text/small headings */
     --text-heading: 2.5rem;     /* 40px - Section headings (H2/H3) */
     --text-display: 4rem;       /* 64px - Large section titles (H2) */
+  }
+
+  /* The reading ground. Ink on warm off-white; navy becomes the heading and button colour. */
+  .paper {
+    --background: 48 24% 96%;     /* paper #f7f6f2 */
+    --foreground: 207 22% 19%;    /* #26323c, 12.1:1 */
+    --heading: 205 100% 11%;      /* navy, 15.2:1 */
+    --eyebrow: 205 100% 11%;
+
+    --sunken: 45 20% 92%;         /* #efede7 */
+    --card: 0 0% 100%;
+    --card-foreground: 207 22% 19%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 207 22% 19%;
+
+    --primary: 205 100% 11%;      /* navy buttons */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 45 20% 92%;
+    --secondary-foreground: 205 100% 11%;
+    --muted: 45 20% 92%;
+    --muted-foreground: 207 11% 38%;  /* #55616b, 5.9:1 on paper, 5.4:1 on sunken */
+    --accent: 45 20% 92%;
+    --accent-foreground: 205 100% 11%;
+
+    --border: 44 14% 85%;         /* #dedbd3 */
+    --input: 44 10% 72%;
+    --ring: 205 100% 11%;
+    --rule: 205 100% 11% / 0.12;
+
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
   }
 }
 
@@ -79,10 +111,9 @@ All colors MUST be HSL.
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: 700;
-    color: hsl(0 0% 100%);
+    color: hsl(var(--heading));
     letter-spacing: -0.02em;
     text-wrap: balance;
-    /* No glow. Orbitron and neon are opt-in via .eyebrow / .numeral only. */
   }
 }
 
@@ -90,84 +121,68 @@ All colors MUST be HSL.
   /* Headings: Archivo, sentence case. Orbitron is demoted to labels
      and numerals only — see .eyebrow / .numeral below. */
   .heading-elegant {
-    @apply font-['Archivo'] font-bold tracking-tight;
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
+    @apply font-bold tracking-tight;
     text-wrap: balance;
   }
 
   .body-clean {
-    @apply font-['Archivo'] font-normal;
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
+    @apply font-normal;
   }
 
-  /* The synthwave signature, kept where it earns its place */
-  /* Section eyebrows are where the neon survives — main section markers only.
-     Everything smaller (card borders, hovers, glyphs) is deliberately quiet. */
+  /* Section labels. Cyan on navy, navy on paper: never cyan text on a light ground. */
   .eyebrow {
-    @apply font-['Orbitron'] font-bold uppercase text-primary;
-    font-size: 0.7rem;
+    @apply font-['Orbitron'] font-bold uppercase;
+    color: hsl(var(--eyebrow));
+    font-size: 0.72rem;
     letter-spacing: 0.18em;
   }
 
   .numeral {
-    @apply font-['Orbitron'] font-black text-white;
+    @apply font-['Orbitron'] font-black;
+    color: hsl(var(--heading));
     font-variant-numeric: tabular-nums;
   }
-  
+
+  /* Links inside running text: the ground's own ink, underlined. */
+  .text-link {
+    color: hsl(var(--heading));
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: hsl(var(--heading) / 0.35);
+    transition: text-decoration-color 150ms ease;
+  }
+  .text-link:hover { text-decoration-color: currentColor; }
+
   /* Typography Scale */
   .text-display {
     font-size: var(--text-display);
     line-height: 1.1;
   }
-  
+
   .text-heading {
     font-size: var(--text-heading);
     line-height: 1.2;
   }
-  
+
   .text-large {
     font-size: var(--text-large);
     line-height: 1.4;
   }
-  
+
   .text-body {
     font-size: var(--text-body);
     line-height: 1.6;
   }
 
   .border-hover {
-    @apply border border-border transition-colors duration-200 hover:border-primary/50;
+    @apply border border-border transition-colors duration-200 hover:border-foreground/30;
   }
 
   .card-luxury {
-    @apply bg-card border border-border rounded-lg p-8 transition-colors duration-200 hover:border-primary/40;
-  }
-
-  .neon-box {
-    @apply border-2 border-primary rounded-lg;
-    box-shadow: var(--neon-glow), inset 0 0 20px hsl(196 97% 49% / 0.1);
-  }
-
-  .neon-text {
-    @apply text-primary;
-    text-shadow: var(--neon-text-glow);
-  }
-
-  .retro-grid {
-    background-image: 
-      linear-gradient(hsl(196 97% 49% / 0.1) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(196 97% 49% / 0.1) 1px, transparent 1px);
-    background-size: 50px 50px;
-  }
-
-  .pink-neon-text {
-    color: hsl(320 100% 65%);
-    text-shadow: var(--pink-glow);
-  }
-
-  .gradient-sunset {
-    background: var(--gradient-sunset);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    @apply bg-card border border-border rounded-lg p-8 transition-colors duration-200 hover:border-foreground/30;
   }
 }
 
@@ -474,8 +489,8 @@ All colors MUST be HSL.
   .wwm-theme .wwm-broken-tile:nth-child(even) { transform: none; }
 }
 
-/* Section boundary. Visible, inset to the content column, and slightly brighter
-   at the left where the eye starts — a rule, not a band of different colour. */
+/* Section boundary between two sections on the same ground: a neutral hairline inset to
+   the content column. Where the ground changes, the change is the boundary. */
 .section-rule {
   position: relative;
 }
@@ -487,12 +502,7 @@ All colors MUST be HSL.
   left: max(1.5rem, calc((100% - 72rem) / 2));
   right: max(1.5rem, calc((100% - 72rem) / 2));
   height: 1px;
-  background: linear-gradient(
-    to right,
-    hsl(196 97% 49% / 0.55),
-    hsl(196 97% 49% / 0.18) 45%,
-    hsl(196 97% 49% / 0.06)
-  );
+  background: hsl(var(--rule));
 }
 
 /* ============================================
@@ -516,7 +526,7 @@ All colors MUST be HSL.
   width: 100%;
 }
 
-/* the line he stands on */
+/* the line he stands on: amber, flat, no glow */
 .hero-line {
   position: absolute;
   bottom: -1px;              /* straddle the portrait's base, not sit above it */
@@ -527,23 +537,11 @@ All colors MUST be HSL.
   background: linear-gradient(
     to right,
     transparent,
-    hsl(320 100% 65% / 0.7) 12%,
-    hsl(320 100% 65%) 40%,
-    hsl(320 100% 65% / 0.85) 72%,
-    hsl(320 100% 65% / 0)
+    hsl(var(--amber) / 0.8) 12%,
+    hsl(var(--amber)) 40%,
+    hsl(var(--amber) / 0.7) 72%,
+    hsl(var(--amber) / 0)
   );
-  box-shadow: 0 0 22px 1px hsl(320 100% 65% / 0.42);
-}
-
-/* light pooling where he meets the line */
-.hero-line::before {
-  content: "";
-  position: absolute;
-  left: 4%;
-  width: 34%;
-  bottom: -16px;
-  height: 32px;
-  background: radial-gradient(ellipse at 50% 0%, hsl(320 100% 65% / 0.26), transparent 72%);
 }
 
 /* the plane receding away below the line */
@@ -567,8 +565,8 @@ All colors MUST be HSL.
   transform: rotateX(72deg);
   transform-origin: 50% 0%;
   background-image:
-    repeating-linear-gradient(to right, hsl(196 97% 49% / 0.30) 0 1.5px, transparent 1.5px 92px),
-    repeating-linear-gradient(to bottom, hsl(320 100% 65% / 0.18) 0 1.5px, transparent 1.5px 92px);
+    repeating-linear-gradient(to right, hsl(0 0% 100% / 0.14) 0 1px, transparent 1px 92px),
+    repeating-linear-gradient(to bottom, hsl(0 0% 100% / 0.08) 0 1px, transparent 1px 92px);
   animation: horizon-drift 5s linear infinite;
   -webkit-mask-image: linear-gradient(
     to bottom,
@@ -603,13 +601,13 @@ All colors MUST be HSL.
   animation: rise-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Cards lift rather than glow — keeps the neon budget on section markers. */
+/* Cards lift rather than glow. */
 .lift {
   transition: transform 0.22s ease, border-color 0.22s ease;
 }
 .lift:hover {
   transform: translateY(-3px);
-  border-color: hsl(196 97% 49% / 0.55);
+  border-color: hsl(var(--foreground) / 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -28,7 +28,7 @@ const Process = () => {
     <section
       id="process"
       ref={reveal.ref}
-      className={`py-12 lg:py-24 px-6 lg:px-16 section-rule ${reveal.className}`}
+      className={`paper py-16 lg:py-28 px-6 lg:px-16 section-rule ${reveal.className}`}
     >
       <div className="max-w-6xl mx-auto">
         <span className="eyebrow block mb-4">{"How an engagement works"}</span>
@@ -38,14 +38,14 @@ const Process = () => {
 
         <ol className="stagger grid md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-8">
           {steps().map((s) => (
-            <li key={s.n} className="border-t-2 border-primary/40 pt-5">
-              <span className="numeral text-primary text-lg block mb-3">
+            <li key={s.n} className="border-t-2 border-title pt-5">
+              <span className="numeral text-lg block mb-3">
                 {s.n}
               </span>
               <h3 className="heading-elegant text-xl lg:text-2xl mb-3">
                 {s.title}
               </h3>
-              <p className="body-clean text-muted-foreground text-base lg:text-lg leading-relaxed">
+              <p className="body-clean text-foreground text-base lg:text-lg leading-relaxed">
                 {s.body}
               </p>
             </li>
