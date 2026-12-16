@@ -30,8 +30,7 @@ const Hero = () => (
       </h1>
       <p className="mx-auto mt-5 max-w-[600px] text-[17px] leading-[1.65] text-foreground">
         I've bought ads for 12 years, up to $5M a year, and taught digital marketing on the Riga Business School
-        MBA. The AI I set up for clients already runs my own two businesses, checking the ads against real orders
-        every morning.
+        MBA. The same kind of AI runs my own online store, which has made $161K in sales since July.
       </p>
       <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
         <Link to="/apply?from=hero" className="btn-primary">
