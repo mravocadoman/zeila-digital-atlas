@@ -18,9 +18,19 @@ It does a thing.
 - One
 - Two
 
+## Next
+- [x] Ship the first version
+- [ ] Add a coach view
+- [X] Packaged for phones
+Not a checklist line.
+
 ## Log
 ### 2026-01-02 · Older
 Old text.
+
+![The first screen](/builds/demo/first.jpg)
+
+More old text.
 
 ### 2026-03-04 · Newer
 New text.
@@ -29,9 +39,18 @@ const b = parseBuild("demo", raw);
 assert.equal(b.about, "It does a thing.");
 assert.deepEqual(b.features, ["One", "Two"]);
 assert.equal(b.log[0].title, "Newer");
-assert.equal(b.log[1].body, "Old text.");
+assert.equal(b.log[1].body, "Old text.\n\nMore old text.");
+assert.deepEqual(b.log[1].image, { src: "/builds/demo/first.jpg", alt: "The first screen" });
+assert.equal(b.log[0].image, undefined);
+assert.deepEqual(b.next, [
+  { text: "Ship the first version", done: true },
+  { text: "Add a coach view", done: false },
+  { text: "Packaged for phones", done: true },
+]);
+assert.deepEqual(parseBuild("demo", raw.replace(/## Next[\s\S]*?(?=## Log)/, "")).next, []);
+assert.throws(() => parseBuild("demo", raw.replace("/builds/demo/first.jpg", "https://evil.test/x.jpg")), /image must live/);
 assert.throws(() => parseBuild("x", raw.replace("status: live", "status: nope")));
-const paused = parseBuild("p", raw.replace("status: live", "status: paused"));
+const paused = parseBuild("p", raw.replace("status: live", "status: paused").replace("/builds/demo/", "/builds/p/"));
 assert.equal(sortBuilds([paused, b])[0].slug, "demo");
 assert.ok(FORBIDDEN.test("our Portraits shop") && !FORBIDDEN.test("an invoicing helper"));
 console.log("builds-core ok");

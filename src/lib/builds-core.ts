@@ -7,7 +7,9 @@
 export const STATUSES = ["live", "building", "paused", "retired"] as const;
 export type BuildStatus = (typeof STATUSES)[number];
 
-export type LogEntry = { date: string; title: string; body: string };
+export type LogImage = { src: string; alt: string };
+export type LogEntry = { date: string; title: string; body: string; image?: LogImage };
+export type NextItem = { text: string; done: boolean };
 
 export type Build = {
   slug: string;
@@ -19,6 +21,7 @@ export type Build = {
   tagline: string;
   about: string; // Markdown
   features: string[];
+  next: NextItem[]; // the optional "## Next" progress tracker, in file order
   log: LogEntry[]; // newest first
 };
 
@@ -34,7 +37,8 @@ export const parseBuild = (slug: string, raw: string): Build => {
   for (const k of REQUIRED) if (!meta[k]) throw new Error(`${slug}: missing ${k}`);
   if (!STATUSES.includes(meta.status as BuildStatus)) throw new Error(`${slug}: unknown status ${meta.status}`);
 
-  // Body: an optional "# Title" line, the about text, "## Features", "## Log" with "### date · title" entries.
+  // Body: an optional "# Title" line, the about text, "## Features", an optional "## Next" of
+  // "- [x] done" / "- [ ] not yet" lines, and "## Log" with "### date · title" entries.
   const body = (m?.[2] ?? "").replace(/^#\s.*\n/m, "");
   const section = (name: string) => {
     const s = body.match(new RegExp(`^## ${name}\\s*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, "m"));
@@ -45,6 +49,18 @@ export const parseBuild = (slug: string, raw: string): Build => {
     .split("\n")
     .map((l) => l.replace(/^[-*]\s+/, "").trim())
     .filter(Boolean);
+  const next = section("Next")
+    .split("\n")
+    .map((l) => l.match(/^[-*]\s+\[([ xX])\]\s+(.+)$/))
+    .filter((m): m is RegExpMatchArray => !!m)
+    .map((m) => ({ text: m[2].trim(), done: m[1] !== " " }));
+  // One image per entry, on its own line, and only from this project's folder in public/builds/.
+  const image = (body: string): { body: string; image?: LogImage } => {
+    const im = body.match(/^!\[([^\]]*)\]\(([^)\s]+)\)[ \t]*$/m);
+    if (!im) return { body };
+    if (!im[2].startsWith(`/builds/${slug}/`)) throw new Error(`${slug}: image must live in /builds/${slug}/, got ${im[2]}`);
+    return { body: body.replace(im[0], "").replace(/\n{3,}/g, "\n\n").trim(), image: { src: im[2], alt: im[1].trim() } };
+  };
   const log = section("Log")
     .split(/^### /m)
     .map((chunk) => chunk.trim())
@@ -53,7 +69,7 @@ export const parseBuild = (slug: string, raw: string): Build => {
       const [head, ...rest] = chunk.split("\n");
       const hm = head.match(/^(\d{4}-\d{2}-\d{2})\s*[·|:-]\s*(.+)$/);
       if (!hm) throw new Error(`${slug}: bad log heading "${head}"`);
-      return { date: hm[1], title: hm[2].trim(), body: rest.join("\n").trim() };
+      return { date: hm[1], title: hm[2].trim(), ...image(rest.join("\n").trim()) };
     })
     .sort((a, b) => b.date.localeCompare(a.date));
 
@@ -67,6 +83,7 @@ export const parseBuild = (slug: string, raw: string): Build => {
     tagline: meta.tagline,
     about,
     features,
+    next,
     log,
   };
 };
