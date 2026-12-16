@@ -8,8 +8,6 @@ public: true
 status: live
 kind: Website
 url: https://rihardszeila.com
-repo:
-repos: Rihards Zeila
 started: 2025-10-12
 tagline: My own consulting site, built around one offer: an AI marketing team, installed and handed over.
 ---

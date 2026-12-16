@@ -52,7 +52,13 @@ assert.throws(() => parseBuild("demo", raw.replace("/builds/demo/first.jpg", "ht
 assert.throws(() => parseBuild("x", raw.replace("status: live", "status: nope")));
 const paused = parseBuild("p", raw.replace("status: live", "status: paused").replace("/builds/demo/", "/builds/p/"));
 assert.equal(sortBuilds([paused, b])[0].slug, "demo");
-assert.ok(FORBIDDEN.test("our Portraits shop") && !FORBIDDEN.test("an invoicing helper"));
+// The portrait stores are public; the franchise-themed ones only by alias.
+for (const ok of ["an invoicing helper", "Motor Portraits on canvas", "a Rockstar Portraits poster", "Freedom Factory",
+  "my sci-fi crew portrait store", "my space-saga portrait store", "my wizard-school portrait store", "The wizard-school store"])
+  assert.ok(!FORBIDDEN.test(ok), `should pass: ${ok}`);
+for (const bad of ["Starfleet Portraits", "Galactic Portraits", "Wizard Portraits", "a wizarding school", "Star Trek", "Star Wars",
+  "Hogwarts", "starfleetportraits.com", "galacticportraits.com", "wizardportraits.art", "the Garage Store", "a Jedi", "Star Maps", "a — dash"])
+  assert.ok(FORBIDDEN.test(bad), `should block: ${bad}`);
 console.log("builds-core ok");
 
 // The real files: every one parses, and none carries a word the public site must not show.
@@ -61,7 +67,9 @@ const dir = new URL("../content/builds/", import.meta.url);
 for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".md"))) {
   const raw = fs.readFileSync(new URL(f, dir), "utf8");
   parseBuild(f.slice(0, -3), raw);
-  const hit = raw.replace(/^(repos|repo):.*$/gm, "").match(FORBIDDEN);
+  // The sync drops repo/repos (local folder names) from the copies: the raw file ships in the bundle.
+  assert.ok(!/^repos?:/m.test(raw), `${f}: repo lines must not be copied`);
+  const hit = raw.match(FORBIDDEN);
   assert.ok(!hit, `${f}: "${hit?.[0]}" must not be public`);
 }
 console.log("builds content ok");

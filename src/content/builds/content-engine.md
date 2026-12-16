@@ -8,8 +8,6 @@ public: true
 status: live
 kind: Tool
 url:
-repo:
-repos: acquisition-md
 started: 2026-10-19
 tagline: Drafts, designs and schedules my LinkedIn posts and free guides, and I approve each one.
 ---

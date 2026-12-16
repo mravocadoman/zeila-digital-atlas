@@ -8,8 +8,6 @@ public: true
 status: live
 kind: Tool
 url:
-repo:
-repos: Daily log
 started: 2026-10-13
 tagline: Gathers each day's work across my projects and turns it into build-log entries and post drafts.
 ---

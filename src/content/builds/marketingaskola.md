@@ -8,8 +8,6 @@ public: true
 status: live
 kind: Website
 url: https://marketingaskola.lv
-repo:
-repos: Marketinga SKola, ms-lv-guides, LIAA outreach
 started: 2026-08-19
 tagline: A Latvian digital marketing agency site with courses, bookable consultations and a blog.
 ---

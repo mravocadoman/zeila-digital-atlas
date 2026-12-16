@@ -69,8 +69,13 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   - **Link previews:** the `blogPreviews` plugin in `vite.config.ts` writes `dist/blog/<slug>/index.html`
     with each article's own tags, the same trick as `/retreats`. Images are `public/og/blog-<slug>.jpg`
     (1200×630, rendered from an HTML card with `scripts/shoot.mjs`).
-  - **Never hint at what the print-on-demand shop sells** (Rihards, 24 Oct): no portraits, canvas,
-    glasses, theme collections or franchise wording, and never its name, anywhere in this repo.
+  - **The print-on-demand stores are public in the build log since 2026-12-16** (Rihards: "add the POD stores to the
+    build log and project count ... Put the main one apart, and the rest bundled together as one project, different
+    niches for scaling and testing"). This replaced the 24 Oct "never hint at the shop" rule. The franchise-themed
+    stores go by alias only (`_aliases` in `~/Claude code repos/Daily log/projects.json`: "sci-fi crew",
+    "space-saga", "wizard-school" portrait store), never their real names, franchises, characters or houses; the
+    other brands (Motor, Heritage, Furrealist, Rockstar, Freedom Factory) may be named. No money figures anywhere.
+    Never "Garage" anything. Articles are untouched by this: `check-articles.mjs` still refuses shop hints in them.
   - `public/kits/*.html` are now forwarding stubs to the articles, so old DM and Featured links still land.
   - **How articles are written: `docs/blog-style.md`** (Rihards, 2026-10-26: "make so that normal humans can
     understand and implement it"). Every article and future lead magnet is plain language for a non-developer:
@@ -90,8 +95,15 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
     alone). A `## Next` checklist (`- [x]` / `- [ ]`) becomes `build.next` and renders as "N of M done" with a
     progress bar; an image line `![caption](/builds/<slug>/<file>.jpg)` inside a log entry becomes a captioned
     figure (the parser refuses images outside the project's own folder). The heatmap shows 12 months, 6 on phones.
-  - `FORBIDDEN` in `src/lib/builds-core.ts` blocks the print-on-demand stores' names and products; the sync refuses a
-    file that has one and `node src/lib/builds-core.test.ts` (in the deploy) re-checks the copies.
+  - `FORBIDDEN` in `src/lib/builds-core.ts` blocks the franchise stores' real names and domains, franchise words,
+    "Garage", Star Maps (a separate, private product) and em dashes; portrait, canvas and poster pass, and so do the
+    aliases (`wizard(?!-school)`). The sync refuses a file that has one and `node src/lib/builds-core.test.ts` (in the
+    deploy) re-checks the copies. The sync drops `repo`/`repos` from the copies, because the raw Markdown ships in the
+    JS bundle and the local folder names carry the real store names.
+  - The POD stores are two public logs (2026-12-16): `sci-fi-portraits` (the main store, no `url`, its cover is a
+    hand-made abstract card that `--shots` skips, as the live site shows the real name) and `niche-portrait-stores`
+    (every other brand, cover from motorportraits.art). They are public twins of the private vault logs
+    `starfleet.md` and `portrait-stores.md`; new entries go in both, rewritten alias-only for the public one.
   - The homepage carries one section after Case studies, `components/builds/BuildingNow.tsx`: the three newest
     updates as the same screenshot cards the build log uses (`BuildCard` in `BuildParts.tsx`), lazy-loaded in its
     own chunk. Keep it to three.

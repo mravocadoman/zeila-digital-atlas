@@ -102,5 +102,12 @@ export const sortBuilds = (list: Build[]): Build[] =>
       lastUpdate(b).localeCompare(lastUpdate(a)),
   );
 
-/** Words that must never reach the public site (owner's rule: no hint of the print-on-demand shops). */
-export const FORBIDDEN = /starfleet|star ?maps?|garage|portrait|canvas|poster|wizard|galactic|rockstar|star trek|star wars|hogwarts|franchise|—/i;
+/**
+ * Words that must never reach the public site. The print-on-demand stores are public since 2026-12-16
+ * (Rihards: "add the POD stores to the build log"), so portrait, canvas and poster pass, and so do the
+ * non-franchise brand names. The franchise-themed stores go by alias only ("sci-fi crew", "space-saga",
+ * "wizard-school"): never their real names, the franchises, characters or houses. "wizard-school" is the
+ * alias, so only a bare "wizard" is blocked. Star Maps is a separate product and stays private.
+ */
+export const FORBIDDEN =
+  /starfleet|star ?maps?|garage|wizard(?!-school)|galactic|star ?trek|star ?wars|hogwarts|franchise|trekkie|\bjedi\b|\bsith\b|\benterprise\b|deep space nine|next generation|strange new worlds|stargate|battlestar|klingon|vulcan|spock|picard|quidditch|gryffindor|slytherin|hufflepuff|ravenclaw|lightsaber|mandalorian|wookiee|—/i;
