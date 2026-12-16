@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 import Navigation from "@/components/Navigation";
@@ -16,6 +16,9 @@ import FAQ from "@/components/FAQ";
 import ContactForm from "@/components/ContactForm";
 import Footer from "@/components/Footer";
 import { usePageMeta } from "@/i18n/lang";
+
+// The build logs load in their own chunk, after the page is up.
+const BuildingNow = lazy(() => import("@/components/builds/BuildingNow"));
 
 const Index = () => {
   const { hash } = useLocation();
@@ -42,6 +45,9 @@ const Index = () => {
         <Engagements />
         <ResultsBand />
         <CaseStudies />
+        <Suspense fallback={null}>
+          <BuildingNow />
+        </Suspense>
         <Process />
         <TeachingEdge />
         <Testimonials />
