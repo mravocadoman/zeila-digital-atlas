@@ -9,7 +9,7 @@ const steps = () => [
   {
     n: "02",
     title: "First automation in week one",
-    body: "One job goes live in the first week, usually the morning ad check against real orders, so you see it work before anything else is built.",
+    body: "One job goes live in the first week, so you see it work on your own numbers before anything else is built.",
   },
   {
     n: "03",

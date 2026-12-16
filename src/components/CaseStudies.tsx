@@ -119,8 +119,8 @@ const CaseStudies = () => {
     <section id="case-studies" ref={reveal.ref} className={`container section ${reveal.className}`}>
       <SectionHeader
         kicker={t("Proof", "Klientu piemēri")}
-        title={t("Case studies.", "Rezultāti, nevis solījumi.")}
-        lead={t("Coffee, fashion, coaching, training courses and an EU program, with the numbers.", "No e-komercijas līdz koučingam, no modes līdz fintech.")}
+        title="What 12 years of buying ads looks like."
+        lead="Before the AI, there were the ads. These are the kinds of numbers the automations are built to protect."
       />
       <Rail label="Case studies" noun="case study" className="mt-14">
         {getCaseStudies(t).map((s) => (

@@ -9,7 +9,7 @@ const COPY = {
     eyebrow: "Work with me",
     heading: "Want this running in your business?",
     body: "I set up AI to do your repetitive marketing work, and train your team to run it.",
-    button: "Apply to work with me",
+    button: "Book a 30-minute call",
     to: "/apply?from=article",
   },
   audit: {

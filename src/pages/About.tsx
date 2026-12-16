@@ -72,7 +72,7 @@ const About = () => {
         <section className="container section">
           <CtaBand kicker="Next step" title="Want to work together?">
             <Link to="/#contact" className="btn-primary">
-              Book a consultation
+              Book a 30-minute call
             </Link>
           </CtaBand>
         </section>

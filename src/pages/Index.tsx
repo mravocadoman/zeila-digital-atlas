@@ -41,11 +41,11 @@ const Index = () => {
         <Hero />
         <ProofStrip />
         <WhoFor />
-        <Engagements />
-        <CaseStudies />
         <Suspense fallback={null}>
           <BuildingNow />
         </Suspense>
+        <Engagements />
+        <CaseStudies />
         <Process />
         <TeachingEdge />
         <Testimonials />

@@ -30,10 +30,7 @@ const FreeTraining = () => {
         <div className="p-6 lg:p-8 flex flex-col justify-center">
           <h3 className="text-2xl mb-3">{t("Mastering Meta Ads", "Meta reklāmas no A līdz Z")}</h3>
           <p className="text-[15px] leading-relaxed text-foreground mb-5">
-            {t(
-              "A full video course for business owners and marketers, from setting up your first campaign to raising the budget. Everything you need to make Facebook and Instagram ads bring results.",
-              "Pilns video kurss uzņēmējiem un mārketinga speciālistiem: no pirmās kampaņas izveides līdz budžeta palielināšanai. Viss, kas vajadzīgs, lai Facebook un Instagram reklāmas nestu rezultātu.",
-            )}
+            For business owners and marketers who run their own Facebook and Instagram ads.
           </p>
           <a
             href="https://www.youtube.com/playlist?list=PLHpAUrghDOai7S1pZVyoOhOn6crOlUc5i"

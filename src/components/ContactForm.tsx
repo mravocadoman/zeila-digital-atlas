@@ -98,10 +98,10 @@ const ContactForm = () => {
       <CtaBand
         kicker="Next step"
         title="Show me one week of your marketing."
-        lead="Thirty minutes. If automating it would not pay for itself, I say so on the call."
+        lead="You can keep checking the numbers by hand and find the losing campaign next week. Or one automation can do it every morning from next week, and your team owns it. Thirty minutes. If it would not pay for itself, I say so on the call."
       >
         <Link to="/apply?from=band" className="btn-primary">
-          Book a call
+          Book a 30-minute call
         </Link>
       </CtaBand>
 
@@ -142,7 +142,7 @@ const ContactForm = () => {
         </div>
 
         <div className="panel p-6 lg:p-8">
-          <h3 className="text-xl mb-1">Book a consultation</h3>
+          <h3 className="text-xl mb-1">Or send a message</h3>
           <p className="text-sm text-muted-foreground mb-6">
             Tell me about the account and where it’s stuck. I reply within two business days.
           </p>

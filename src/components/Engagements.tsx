@@ -139,7 +139,7 @@ const Engagements = () => {
       <SectionHeader
         kicker="What you get"
         title="Five ways to work together."
-        lead="Every one of them ends with your team running it without me. That handover is the point of the work, and it is included."
+        lead="Most teams start with one automation in one week, so you see it work before deciding anything else. Every one ends with your team running it."
       />
       <div className="mt-14 grid md:grid-cols-2 gap-x-10">
         {engagements.map((e, i) => (
@@ -156,7 +156,7 @@ const Engagements = () => {
             onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
             className="btn-primary"
           >
-            Book a consultation
+            Book a 30-minute call
           </button>
         </div>
       </div>

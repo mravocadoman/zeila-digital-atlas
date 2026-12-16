@@ -26,7 +26,7 @@ const Footer = () => (
       <div>
         <p className="font-extrabold text-white text-lg tracking-[-0.02em]">Rihards Zeila</p>
         <p className="text-sm leading-relaxed text-muted-foreground mt-3 max-w-xs">
-          I set up AI that does the repetitive marketing work, and teach your team to run it.
+          Marketing consultant in Riga.
         </p>
       </div>
 
