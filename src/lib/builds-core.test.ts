@@ -65,3 +65,6 @@ for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".md"))) {
   assert.ok(!hit, `${f}: "${hit?.[0]}" must not be public`);
 }
 console.log("builds content ok");
+
+// This site's own log always sorts last.
+assert.equal(sortBuilds([{ ...b, slug: "rihardszeila" }, paused]).at(-1)!.slug, "rihardszeila");

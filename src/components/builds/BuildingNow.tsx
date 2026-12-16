@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { getBuilds } from "@/lib/builds";
+import { SELF } from "@/lib/builds-core";
 import { SectionHeader } from "@/components/system";
 import { BuildCard, excerpt } from "@/components/builds/BuildParts";
 
@@ -15,7 +16,8 @@ const BuildingNow = () => {
   const latest = builds
     .flatMap((b) => b.log.slice(0, 1).map((e) => ({ ...e, slug: b.slug, project: b.title })))
     .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 3);
+    .slice(0, 3)
+    .sort((a, b) => Number(a.slug === SELF) - Number(b.slug === SELF)); // this site's own update goes last
   if (!latest.length) return null;
 
   return (

@@ -90,11 +90,16 @@ export const parseBuild = (slug: string, raw: string): Build => {
 
 export const lastUpdate = (b: Build) => b.log[0]?.date ?? b.started;
 
-/** Live first, then most recently updated. */
+/** This site's own log: the visitor is already on it, so it always goes last (Rihards, 2026-12-16). */
+export const SELF = "rihardszeila";
+
+/** Live first, then most recently updated; this site's own log last. */
 export const sortBuilds = (list: Build[]): Build[] =>
   [...list].sort(
     (a, b) =>
-      STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status) || lastUpdate(b).localeCompare(lastUpdate(a)),
+      Number(a.slug === SELF) - Number(b.slug === SELF) ||
+      STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status) ||
+      lastUpdate(b).localeCompare(lastUpdate(a)),
   );
 
 /** Words that must never reach the public site (owner's rule: no hint of the print-on-demand shops). */

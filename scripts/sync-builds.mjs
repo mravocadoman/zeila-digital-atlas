@@ -66,7 +66,7 @@ for (const file of fs.readdirSync(VAULT).filter((f) => f.endsWith(".md") && !f.s
   kept.add(`${slug}.md`);
   stats[slug] = { months: months((m.repos || "").split(",").map((s) => s.trim()).filter(Boolean)) };
 
-  if (shots && b.url && b.status === "live") {
+  if (shots && b.url && b.status === "live" && slug !== "rihardszeila") { // its cover is a hand-made 2025 vs today image
     const dir = path.join(SITE, "public/builds", slug);
     fs.mkdirSync(dir, { recursive: true });
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "builds-"));
