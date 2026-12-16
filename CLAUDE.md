@@ -156,7 +156,7 @@ three columns of screenshot cards (`.frame`, 16:10) for the build log and the bl
 Shared parts beyond the header, also in `system.tsx` (added 2026-12-16, second pass, "not in a big grid"):
 
 - `Rail` — the card carousel. Native CSS scroll-snap (no Embla), three cards at desktop, two on tablet, one with the
-  next peeking on phones, a "1–3 of 11" count and the 44px outlined prev/next buttons below. Case studies, /about's
+  next peeking on phones, round 44px prev/next buttons on the left and right edges of the cards, vertically centred and hidden at either end (Rihards, 2026-12-16), with the "1–3 of 11" count below. Case studies, /about's
   courses (6) and guest appearances (11) use it. Every card stays in the DOM and reachable by scrolling, so nothing
   depends on the buttons. Lists of three don't get a rail.
 - `IconTile` — every icon on the site: lucide, 18px, stroke 1.5, cyan, in a 40px ring with a #2a2a36 hairline

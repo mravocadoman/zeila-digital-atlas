@@ -157,10 +157,11 @@ export const Rail = ({
 
   const last = Math.min(first + perView, n);
   const arrow =
-    "h-11 w-11 grid place-items-center rounded border border-brand-outline text-white hover:border-white disabled:opacity-30 disabled:hover:border-brand-outline transition-colors";
+    "absolute top-1/2 -translate-y-1/2 z-10 h-11 w-11 grid place-items-center rounded-full border border-brand-outline bg-background text-white hover:border-white disabled:opacity-0 disabled:pointer-events-none transition-[opacity,border-color]";
 
   return (
     <div className={className}>
+      <div className="relative">
       <div
         ref={track}
         tabIndex={0}
@@ -178,20 +179,18 @@ export const Rail = ({
         ))}
       </div>
 
-      <div className="flex items-center justify-between gap-4 mt-6">
-        <span className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-          {first + 1}
-          {last - first > 1 ? `–${last}` : ""} of {n}
-        </span>
-        <div className="flex gap-3">
-          <button type="button" onClick={() => go(-1)} disabled={first <= 0} aria-label={`Previous ${noun}`} className={arrow}>
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button type="button" onClick={() => go(1)} disabled={atEnd} aria-label={`Next ${noun}`} className={arrow}>
-            <ChevronRight className="h-5 w-5" />
-          </button>
-        </div>
+      <button type="button" onClick={() => go(-1)} disabled={first <= 0} aria-label={`Previous ${noun}`} className={`${arrow} -left-3 md:-left-[22px]`}>
+        <ChevronLeft className="h-5 w-5" />
+      </button>
+      <button type="button" onClick={() => go(1)} disabled={atEnd} aria-label={`Next ${noun}`} className={`${arrow} -right-3 md:-right-[22px]`}>
+        <ChevronRight className="h-5 w-5" />
+      </button>
       </div>
+
+      <p className="mt-6 text-sm text-muted-foreground tabular-nums" aria-live="polite">
+        {first + 1}
+        {last - first > 1 ? `–${last}` : ""} of {n}
+      </p>
     </div>
   );
 };
