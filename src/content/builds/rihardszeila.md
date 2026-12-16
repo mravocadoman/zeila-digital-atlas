@@ -42,6 +42,9 @@ The home of my consulting, teaching and speaking work. It started as a one-page 
 - [ ] Published prices for the first helper and the full team build
 
 ## Log
+### 2026-12-16 · A calmer, clearer redesign
+The whole site moved to one black background, one typeface and a single cyan accent, with no gradients or glows, so it reads quietly on every page. The homepage headline now says in plain words what I do, and the copy drops the jargon for what the AI work actually is. The About page shows courses and guest appearances as swipeable card rows, and the travel map now marks 37 countries.
+
 ### 2026-12-16 · A public build log
 A new Build log page lists every project I am working on, in plain words: what it is, what it can do today and what changed, with a progress list where there is a real plan. The homepage now has a quiet band after the case studies with the three newest updates, so a visitor can see the work before hiring me.
 ![The build log page listing projects with their status and latest update](/builds/rihardszeila/build-log-page.jpg)
