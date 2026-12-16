@@ -8,7 +8,7 @@ const COPY = {
   consult: {
     eyebrow: "Work with me",
     heading: "Want this running in your business?",
-    body: "I build the AI helpers that run your marketing, checked against real numbers, then hand them to your team.",
+    body: "Marketing consultant. I set up AI that does the repetitive marketing work, and teach your team to run it.",
     button: "Apply to work with me",
     to: "/apply?from=article",
   },

@@ -25,7 +25,8 @@ const Hero = () => (
       </div>
       <span className="kicker">Rihards Zeila</span>
       <h1 className="mx-auto mt-[18px] max-w-[820px] text-[38px] leading-[1.07] sm:text-5xl md:text-[64px] md:leading-[1.05] tracking-[-0.035em]">
-        AI helpers that run your marketing. <span className="text-brand-cyan">Then your team runs them.</span>
+        Marketing consultant. I set up AI that does the repetitive marketing work,{" "}
+        <span className="text-brand-cyan">and teach your team to run it.</span>
       </h1>
       <p className="mx-auto mt-5 max-w-[600px] text-[17px] leading-[1.65] text-foreground">
         Every morning an AI checks your ads against real orders and tells you what is losing money. Posts go out on
