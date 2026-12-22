@@ -252,7 +252,8 @@ then **mirrored** so he faces into the copy, and **background-keyed to transpare
 |---|---|
 | `src/assets/rihards-portrait.webp` | Homepage hero and `/about`: a 600px square crop of the cyan-disc photo, shown round |
 | `src/assets/rihards-about.webp` | `/work-with-me` and `/retreats` |
-| `public/rihards-headshot.jpg` | `og:image` — flattened onto navy, 1000x1000. Social scrapers render alpha as black, so this one must stay opaque. |
+| `public/rihards-headshot.jpg` | JSON-LD `image` only — flattened onto navy, 1000x1000. Social scrapers render alpha as black, so this one must stay opaque. |
+| `public/og-home.jpg` | `og:image` / `twitter:image` for every page without its own preview: a 1200x630 card (photo in the cyan ring, signature, kicker, the hero line, two facts) rendered with headless Chrome. Remake it when the hero line changes. |
 
 **How the key was done, if it ever needs redoing:** the original background is a flat
 `(2,13,28)`. Do *not* key on brightness — the subject's darkest neutrals reach `(14,14,14)`,
