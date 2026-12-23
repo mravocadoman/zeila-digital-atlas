@@ -114,6 +114,7 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   `stonksms.lovable.app` (repo Invoices), the video tool is the store platform's `/admin/video`, which names this domain in
   its `frame-ancestors` (`netlify.toml` there). To add a tool: a line in
   `tools/index.html` and, for a frame, a copy of `tools/invoices/index.html`.
+  Claude OS (Desk) is only a link to `http://localhost:47620`: it runs on his Mac and its data must never go online.
 - `src/components/ui/` is stock shadcn — don't hand-edit, regenerate.
 
 ## Languages
