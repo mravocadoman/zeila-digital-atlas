@@ -44,6 +44,8 @@
       <div class="art" aria-hidden="true"><svg id="art" viewBox="0 0 400 400" fill="none"></svg></div>
     </div>
     <script>
+      // Post Desk uses the same sign-in and sends him here with ?to=posts. Only that one word counts, never a URL.
+      const home = new URLSearchParams(location.search).get('to') === 'posts' ? '/tools/posts' : '/tools/claude-os';
       const $ = (i) => document.getElementById(i);
       const say = (t, bad) => { $('say').textContent = t; $('say').className = bad ? 'bad' : ''; };
       const post = async (b) => {
@@ -56,10 +58,10 @@
       };
       const show = (second) => { $('f1').hidden = second; $('f2').hidden = !second; $(second ? 'code' : 'email').focus(); };
       send($('f1'), async () => { await post({ do: 'code', email: $('email').value }); show(true); say('If that is the owner’s address, a code is in the inbox now. It works for 10 minutes.'); });
-      send($('f2'), async () => { await post({ do: 'login', code: $('code').value }); location.replace('/tools/claude-os'); });
+      send($('f2'), async () => { await post({ do: 'login', code: $('code').value }); location.replace(home); });
       $('again').onclick = () => { $('code').value = ''; say(''); show(false); };
       // Already signed in: straight through.
-      post({ do: 'data' }).then(() => location.replace('/tools/claude-os'), () => {});
+      post({ do: 'data' }).then(() => location.replace(home), () => {});
       // The dial from the page itself: 60 ticks, twelve questions, one of them next.
       const add = (t, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); $('art').append(e); };
       const at = (deg, r) => [200 + Math.cos(deg * Math.PI / 180) * r, 200 + Math.sin(deg * Math.PI / 180) * r];

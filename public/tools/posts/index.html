@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Post Desk | Rihards Zeila</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css?v=2">
+<style>
+  /* One post at a time: creative | feed preview | the decision, stacking to preview-first on a phone. The colours are
+     the tools' own (tools.css): one ground, one cyan, red only for what stops a post. The feed preview is the
+     exception: it stays a white card, because that is how the post will look. */
+  :root {
+    color-scheme: dark;
+    --surface: #0c0c12; --ink: #fff; --body: #d4d4d4; --muted: #a3a3a3; --line: #23232e; --edge: #2a2a36; --field: #525252;
+    --cyan: #22d3ee; --bad: #f87171;
+  }
+  [hidden] { display: none !important; }
+  body { font-size: 15px; line-height: 1.5; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  main { max-width: 1320px; padding: 24px 16px 96px; }
+  main a { color: var(--cyan); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .5; }
+
+  /* The queue, under the tools bar */
+  .queue { position: sticky; top: 0; z-index: 5; background: #060609; border-bottom: 1px solid var(--line); }
+  .queue-in { display: flex; align-items: center; gap: 16px; padding: 10px 16px; max-width: 1320px; margin: 0 auto; }
+  .queue h1 { font-size: 16px; font-weight: 700; letter-spacing: 0; white-space: nowrap; }
+  .count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; padding: 3px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; background: none; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .chip.clash { border-color: var(--bad); }
+  .chip[aria-current="true"] { border-color: var(--cyan); color: var(--ink); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--field); flex: none; }
+  .dot.approved { background: var(--cyan); } .dot.missed { background: var(--bad); }
+  .barbtn { border: 1px solid var(--field); border-radius: 4px; padding: 7px 14px; background: none; color: var(--ink); font-size: 13px; white-space: nowrap; }
+  .barbtn[aria-pressed="true"] { border-color: var(--cyan); }
+
+  /* Page-level states: loading, not connected, errors */
+  .state { max-width: 560px; margin: 8vh auto; text-align: center; display: grid; gap: 12px; justify-items: center; }
+  .state h2 { font-size: 24px; text-wrap: balance; }
+  .state p { margin: 0; color: var(--muted); }
+  h2 { margin: 0; color: var(--ink); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
+
+  .desk { display: grid; gap: 24px; grid-template-columns: minmax(0, .95fr) minmax(0, 1.35fr) minmax(0, .85fr);
+    grid-template-areas: "creative preview head" "creative preview decide"; grid-template-rows: auto 1fr; align-items: start; }
+  .creative { grid-area: creative; } .preview { grid-area: preview; } .head { grid-area: head; } .decide { grid-area: decide; }
+  .creative, .preview, .head, .decide { min-width: 0; display: grid; gap: 12px; align-content: start; }
+  .label { font-size: 13px; line-height: 1.4; color: var(--muted); }
+
+  /* Creative */
+  .media { margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); aspect-ratio: 1 / 1; max-width: 100%; display: grid; place-items: center; }
+  .media img, .media video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .fallback { color: var(--muted); padding: 24px; text-align: center; display: grid; gap: 8px; }
+  .fallback b { color: var(--ink); }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
+
+  /* Toolbar: platform and language */
+  .toolbar { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; padding: 3px; gap: 2px; max-width: 100%; overflow-x: auto; }
+  .seg button { border: 0; background: none; border-radius: 4px; padding: 5px 12px; font-size: 13px; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--edge); color: var(--ink); }
+
+  /* Feed previews: a white card, as in the feed */
+  .feed { display: grid; gap: 12px; }
+  .post, .empty-lv { background: #fff; color: #111; border-radius: 10px; padding: 16px; display: grid; gap: 12px; }
+  .post { --muted: #595959; --line: #e0e0e0; }
+  .who { display: flex; gap: 10px; align-items: center; }
+  .who b { display: block; font-size: 14px; line-height: 1.3; }
+  .who small { color: var(--muted); font-size: 12px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: #060609; color: var(--cyan); display: grid; place-items: center; font-weight: 700; font-size: 13px; line-height: 1; flex: none; }
+  .avatar.sm { width: 30px; height: 30px; font-size: 10px; }
+  /* The networks' own system font, so the length and the cut look right. */
+  .text, .bubble p, .editor textarea { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.45; margin: 0; }
+  .more { border: 0; background: none; padding: 0; color: var(--muted); font-weight: 700; }
+  .pmedia { border-radius: 8px; overflow: hidden; background: #f2f2f2; max-width: 100%; }
+  .pmedia img, .pmedia video { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain; }  /* every creative is square: never crop it */
+  .pmedia .fallback b { color: #111; } .pmedia a { color: #0e6c7c; }
+  .ig .pmedia { border-radius: 0; margin: 0 -16px; }
+  .doc-cap { font-size: 12px; color: var(--muted); }
+  .comment { display: flex; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .bubble { background: #f2f2f2; border-radius: 0 10px 10px 10px; padding: 8px 10px; min-width: 0; }
+  .bubble b { font-size: 13px; }
+  .bubble p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+  .tweet { display: flex; gap: 10px; }
+  .tweet + .tweet { border-top: 1px solid var(--line); padding-top: 12px; }
+  .tweet .body { min-width: 0; display: grid; gap: 6px; }
+  .tweet small { color: var(--muted); }
+  .hint, .draft { font-size: 13px; color: var(--muted); margin: 0; }
+  .empty-lv { gap: 6px; font-size: 14px; }
+  .empty-lv code { font-size: 12px; background: #f2f2f2; padding: 1px 5px; border-radius: 4px; }
+
+  /* Decision column */
+  .pill { justify-self: start; border: 1px solid var(--field); border-radius: 99px; padding: 3px 12px; font-size: 13px; color: var(--body); }
+  .pill.approved { border-color: var(--cyan); color: var(--cyan); }
+  .pill.missed { border-color: var(--bad); color: var(--bad); }
+  #title { font-size: 24px; text-wrap: balance; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: 14px; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .num { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+  #alerts { display: grid; gap: 8px; }
+  .alert { border: 1px solid var(--line); border-left: 2px solid var(--muted); background: var(--surface); padding: 10px 12px; font-size: 13px; }
+  .alert.bad { border-left-color: var(--bad); }
+  .alert.ok { border-left-color: var(--cyan); }
+  .primary, .secondary { border-radius: 4px; padding: 11px 16px; font-size: 14px; line-height: 1.3; }
+  .primary { border: 1px solid #fff; background: #fff; color: #060609; font-weight: 700; }
+  .secondary { border: 1px solid var(--field); background: none; color: var(--ink); }
+  .textbtn { border: 0; background: none; padding: 6px 0; color: var(--muted); font-size: 13px; justify-self: start; text-decoration: underline; text-underline-offset: 4px; }
+  .danger { color: var(--bad); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .move { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+  .move label { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+  input[type="date"] { font: inherit; font-size: 14px; border: 1px solid var(--edge); border-radius: 4px; padding: 9px 10px; background: var(--surface); color: var(--ink); min-width: 0; }
+  #edit { font-size: 13px; }
+  details { border-top: 1px solid var(--line); padding-top: 12px; font-size: 13px; }
+  summary { cursor: pointer; color: var(--muted); }
+  details pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+
+  /* Editing the copy in place (saved to the Notion row) */
+  .editor { display: grid; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .editor label { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+  .editor label span { font-variant-numeric: tabular-nums; }
+  .editor textarea { font-size: 14px; line-height: 1.5; color: var(--ink); background: #060609; border: 1px solid var(--edge); border-radius: 4px; padding: 10px 12px; resize: vertical; width: 100%; }
+  .editor .over { color: var(--bad); }
+  .editor .pair { grid-template-columns: 1.4fr 1fr; }
+
+  /* Plan: every post by date, where dates change, neighbours swap and posts drag to a new place */
+  .plan { max-width: 900px; margin: 0 auto; display: grid; gap: 16px; }
+  .plan > h2 { font-size: 24px; }
+  .plan ol { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+  .prow { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr) auto; gap: 12px; align-items: center; border-top: 1px solid var(--line); padding: 10px 4px; }
+  .prow .arrows { display: grid; grid-auto-flow: column; gap: 4px; }
+  .prow .arrows button { border: 1px solid var(--edge); background: none; border-radius: 4px; width: 32px; height: 32px; font-size: 14px; }
+  .prow input[type="date"] { padding: 6px 8px; }
+  .prow .what { min-width: 0; display: grid; gap: 2px; }
+  .prow .what b { color: var(--ink); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prow .what small { color: var(--muted); font-size: 12px; }
+  .prow .warn { color: var(--bad); }
+  .prow[draggable="true"] { cursor: grab; }
+  .prow.dragging { opacity: .45; }
+  .prow.drop-before { box-shadow: 0 -2px 0 var(--cyan); }
+  .prow.drop-after { box-shadow: 0 2px 0 var(--cyan); }
+  .prow .handle { color: var(--field); font-size: 16px; line-height: 1; min-width: 14px; user-select: none; }
+  .prow .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .prow .acts button { white-space: nowrap; padding: 6px 12px; font-size: 13px; }
+  .prow .acts .danger { border-color: transparent; color: var(--bad); }
+  .tag { display: inline-block; border: 1px solid var(--edge); border-radius: 4px; padding: 0 6px; font-size: 11px; margin-right: 6px; }
+
+  .dock { display: none; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: #fff; color: #060609; padding: 10px 16px; border-radius: 4px; font-size: 14px; z-index: 20; width: max-content; max-width: calc(100% - 32px); }
+
+  @media (hover: hover) {
+    .primary:hover:enabled { background: #d4d4d4; border-color: #d4d4d4; }
+    .secondary:hover:enabled, .barbtn:hover, .chip:hover { border-color: #fff; color: var(--ink); }
+    .secondary.danger:hover:enabled { border-color: var(--bad); color: var(--bad); }
+    .textbtn:hover, summary:hover, .seg button:hover { color: var(--ink); }
+    .textbtn.danger:hover { color: var(--bad); }
+    main a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  }
+  @media (max-width: 1080px) {
+    .desk { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: "head head" "preview creative" "preview decide"; grid-template-rows: auto auto 1fr; }
+  }
+  @media (max-width: 720px) {
+    main { padding: 20px 16px 120px; }
+    .queue-in { flex-wrap: wrap; gap: 8px 12px; }
+    .queue h1 { flex: 1; } .count { display: none; } .chips { order: 3; flex-basis: 100%; }
+    .desk { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "preview" "creative" "decide"; grid-template-rows: none; }
+    .prow { grid-template-columns: auto minmax(0, 1fr); padding: 14px 0; }
+    .prow .handle { display: none; }
+    .prow .arrows { grid-row: span 3; grid-auto-flow: row; }
+    .prow .arrows button { width: 40px; height: 40px; }
+    .prow .acts { justify-content: flex-start; }
+    .dock { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; position: fixed; inset: auto 0 0; z-index: 6; background: var(--surface); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+    .decide > .primary, .decide > .pair:has(#prev) { display: none; }
+    .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Internal tools"><a href="/tools">← Tools</a><a href="/tools/claude-os">Claude OS</a><a href="/tools/posts" aria-current=page>Post Desk</a><a href="/tools/invoices">Invoices</a><a href="/tools/video">Video tool</a><a href="https://www.notion.so/f38ecaef046f838898ae01b7a0e83684?v=3b6ecaef046f81b6b588000c4f0c6120" target="_blank" rel="noopener">Notion ↗</a></nav>
+
+<header class="queue">
+  <div class="queue-in">
+    <h1>Post Desk</h1>
+    <nav class="chips" id="chips" aria-label="Posts in the queue"></nav>
+    <span class="count" id="count"></span>
+    <button type="button" class="barbtn" id="plan-toggle" aria-pressed="false">Reorder &amp; dates</button>
+  </div>
+</header>
+
+<main>
+  <section class="state" id="state">
+    <h2>Loading your calendar from Notion</h2>
+    <p>The queue, the copy and the slides for every post that hasn't gone out yet.</p>
+  </section>
+
+  <section class="plan" id="plan" hidden>
+    <h2>Plan</h2>
+    <p class="hint">Every post that hasn't gone out, by date. Drag a post to a new place and the posts keep the same days in their new order, or use ↑ ↓. <b>Push back</b> moves a post and everything after it one posting day later (Sundays skipped). A missed post gets <b>Next free day</b>. English and Mārketinga Skola posts are planned separately. Names follow the dates, and approvals stay.</p>
+    <ol id="plan-list"></ol>
+  </section>
+
+  <section class="desk" id="desk" hidden>
+    <div class="head">
+      <span class="pill" id="pill"></span>
+      <h2 id="title"></h2>
+      <dl class="facts" id="facts"></dl>
+      <div id="alerts"></div>
+    </div>
+
+    <div class="preview">
+      <div class="toolbar">
+        <div class="seg" id="platforms" role="group" aria-label="Platform">
+          <button type="button" data-p="linkedin">LinkedIn</button>
+          <button type="button" data-p="facebook">Facebook</button>
+          <button type="button" data-p="x">X</button>
+          <button type="button" data-p="threads">Threads</button>
+          <button type="button" data-p="instagram">Instagram</button>
+        </div>
+        <div class="seg" id="langs" role="group" aria-label="Language">
+          <button type="button" data-l="en">EN</button>
+          <button type="button" data-l="lv">LV</button>
+        </div>
+        <button type="button" class="secondary" id="edit-text">Edit text</button>
+      </div>
+      <div class="feed" id="feed"></div>
+      <form class="editor" id="editor" hidden>
+        <label for="ed-post">Post <span id="ed-count"></span></label>
+        <textarea id="ed-post" rows="16" spellcheck="true"></textarea>
+        <label for="ed-comment">First comment</label>
+        <textarea id="ed-comment" rows="5" spellcheck="true"></textarea>
+        <p class="hint" id="ed-note"></p>
+        <div class="pair">
+          <button type="submit" class="primary" id="ed-save">Save to Notion</button>
+          <button type="button" class="secondary" id="ed-cancel">Cancel</button>
+        </div>
+      </form>
+      <p class="hint" id="feed-hint"></p>
+    </div>
+
+    <div class="creative">
+      <span class="label" id="media-label">Creative</span>
+      <figure class="media" id="media"></figure>
+      <div class="links" id="media-links"></div>
+    </div>
+
+    <div class="decide">
+      <button type="button" class="primary" id="approve">Approve</button>
+      <button type="button" class="textbtn" id="unapprove" hidden>Take back approval</button>
+      <div class="pair">
+        <button type="button" class="secondary" id="prev">← Previous</button>
+        <button type="button" class="secondary" id="next">Next →</button>
+      </div>
+      <div class="pair">
+        <button type="button" class="secondary" id="earlier" title="Swap days with the post before it">↑ Earlier</button>
+        <button type="button" class="secondary" id="later" title="Swap days with the post after it">Later ↓</button>
+      </div>
+      <div class="move">
+        <label for="move-date">Move to another day</label>
+        <input type="date" id="move-date">
+        <button type="button" class="secondary" id="move-save">Save date</button>
+      </div>
+      <p class="hint" id="move-note"></p>
+      <a id="edit" href="#" target="_blank" rel="noopener">Edit the text in Notion ↗</a>
+      <button type="button" class="textbtn danger" id="remove" title="Archives it in Notion and unticks its approval, so it never goes out">Remove from the calendar</button>
+      <details id="notes-box">
+        <summary>Jev score and production notes</summary>
+        <pre id="notes"></pre>
+      </details>
+    </div>
+  </section>
+</main>
+
+<div class="dock" id="dock">
+  <button type="button" class="secondary" id="dock-next">Next →</button>
+  <button type="button" class="primary" id="dock-approve">Approve</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- Change ?v= when either file changes: the server lets browsers keep them for an hour. -->
+<script src="/tools/posts/core.js?v=1"></script>
+<script src="/tools/posts/gate.js?v=1"></script>
+<script>
+(() => {
+  const D = window.Desk;
+  const $ = (id) => document.getElementById(id);
+
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  };
+
+  // edit: the open editor, { url, lang, post, comment }, or null.
+  const S = { ms: false, rows: [], queue: [], url: null, pages: {}, platform: store.get("desk.platform") || "linkedin", lang: "en", expanded: false, busy: false, loaded: false, edit: null, view: "desk" };
+  // English goes to Rihards's own accounts, Latvian to the Mārketinga Skola pages.
+  const PLATFORMS = { en: ["linkedin", "facebook", "x", "threads"], lv: ["facebook", "instagram", "linkedin"] };
+
+  // public/api/posts.php talks to Notion; the sign-in is the one Claude OS uses. Throws { code }.
+  async function api(body) {
+    let r, j;
+    try { r = await fetch("/api/posts.php", { method: "POST", body: JSON.stringify(body) }); j = await r.json(); }
+    catch { throw { code: "busy" }; }
+    if (r.status !== 200) throw { code: j.error };
+    return j;
+  }
+
+  function rigaNow() {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Riga", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" })
+      .formatToParts(new Date()).map((x) => [x.type, x.value]));
+    return { iso: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) };
+  }
+  const today = () => rigaNow().iso;
+
+  function el(tag, attrs = {}, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(c));
+    return n;
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 3200);
+  }
+
+  const cur = () => S.queue.find((r) => r.url === S.url) || null;
+  const idx = () => S.queue.findIndex((r) => r.url === S.url);
+
+  // ---- page-level states -------------------------------------------------
+  function showState(title, text, button) {
+    $("desk").hidden = true; $("dock").hidden = true; $("plan").hidden = true;
+    const s = $("state"); s.hidden = false; s.replaceChildren(el("h2", { text: title }), el("p", { text }));
+    if (button) s.append(el("button", { class: "primary", type: "button", onclick: button.run, text: button.label }));
+  }
+
+  const READ_FIX = {
+    not_connected: ["Notion isn't connected", "The site has no working Notion key. Set the NOTION_TOKEN secret and run the deploy again; the steps are under /tools/posts in the site's CLAUDE.md."],
+    not_found: ["The site's Notion key can't see the calendar", "In Notion, open the Notes & Documents database, then ••• → Connections, and add the same integration the key belongs to."],
+    refused: ["Notion refused to show the calendar", "The integration needs the Read content and Update content capabilities."],
+  };
+
+  function onReadError(e) {
+    if (e.code === "signed_out") {
+      if (editDirty()) toast(SIGNED_OUT); else location.replace("/tools/claude-os/login?to=posts");
+      return;
+    }
+    if (S.loaded) { $("feed-hint").textContent = "Couldn't refresh from Notion just now. Showing what loaded last."; return; }
+    const fix = READ_FIX[e.code] || ["Notion didn't answer", "It may be busy. Try again in a minute."];
+    showState(fix[0], fix[1], { label: "Try again", run: () => { showState("Loading your calendar from Notion", "One moment."); refresh(); } });
+  }
+
+  // ---- data --------------------------------------------------------------
+  function onRows(rows) {
+    const first = !S.loaded;
+    S.rows = rows; S.loaded = true;
+    rebuild();
+    if (!S.queue.length) {
+      renderChips();
+      showState("Nothing waiting", "Every post in the calendar has gone out. The next batch shows up here as soon as it's in Notion.");
+      return;
+    }
+    if (!cur()) S.url = firstToReview();
+    $("feed-hint").textContent = "";
+    if (S.view === "plan") renderPlan(); else render(first);
+  }
+
+  function rebuild() { S.queue = D.toQueue(S.rows, today()); }
+
+  function firstToReview() {
+    const t = today();
+    const r = S.queue.find((x) => x.status === "waiting" && x.date >= t) || S.queue.find((x) => x.status !== "approved") || S.queue[0];
+    return r && r.url;
+  }
+  function nextToReview(fromUrl) {
+    const i = S.queue.findIndex((r) => r.url === fromUrl);
+    const after = S.queue.slice(i + 1).concat(S.queue.slice(0, i));
+    const r = after.find((x) => x.status !== "approved");
+    return r ? r.url : fromUrl;
+  }
+
+  // The list, read again every two minutes and when he comes back to the tab. A list that was asked for before a
+  // write is thrown away, so an old answer can never undo what the page already shows.
+  let reads = 0;
+  async function refresh() {
+    const n = ++reads;
+    try { const { rows } = await api({ do: "list" }); if (n === reads) onRows(rows); }
+    catch (e) { if (n === reads) onReadError(e); }
+  }
+  const quiet = () => S.loaded && !document.hidden && !S.busy && !S.edit;
+  setInterval(() => { if (quiet()) refresh(); }, 120000);
+  document.addEventListener("visibilitychange", () => {
+    if (!quiet()) return;
+    S.pages = S.pages[S.url] ? { [S.url]: S.pages[S.url] } : {};   // the text may have changed in Notion meanwhile
+    refresh(); loadPage(S.url, true);
+  });
+
+  // fresh: read it again even when this page has it.
+  async function loadPage(url, fresh) {
+    if (!url || (S.pages[url] && !fresh)) return S.pages[url];
+    if (!S.pages[url]) S.pages[url] = { loading: true };
+    try { S.pages[url] = D.parsePage((await api({ do: "page", url })).text); }
+    catch (e) { if (!S.pages[url]?.raw) S.pages[url] = { error: e }; }
+    if (url === S.url && S.view === "desk") render();
+    return S.pages[url];
+  }
+
+  // ---- writes (only ever from a click) -------------------------------------
+  const SIGNED_OUT = "You're signed out. Sign in from Claude OS in another tab, then press the button again.";
+  const WRITE_FIX = {
+    signed_out: SIGNED_OUT,
+    not_connected: "The site's Notion key doesn't work any more, so nothing was saved.",
+    refused: "Notion refused the change. Open the row in Notion to check it.",
+    not_found: "Notion can't find this row any more. Reload the page.",
+  };
+
+  // Resolves true when Notion confirmed. `r` defaults to the post on screen; the plan passes its own rows.
+  async function write(properties, done, r = cur(), keepBusy) {
+    if (!r || (S.busy && !keepBusy)) return false;
+    S.busy = true; reads++; renderActions(); if (S.view === "plan") renderPlan();
+    let ok = false;
+    try {
+      const { row } = await api({ do: "props", url: r.url, props: properties });
+      Object.assign(r.raw, row);
+      rebuild();
+      ok = true;
+      if (done) done(r);
+    } catch (e) {
+      toast(WRITE_FIX[e.code] || "Notion didn't confirm the change. Reloading the calendar to see what was saved.");
+      if (e.code !== "signed_out") refresh();
+    } finally {
+      if (!keepBusy) {
+        S.busy = false;
+        if (S.view === "plan") renderPlan(); else render();
+      }
+    }
+    return ok;
+  }
+
+  // A new date, and the "B1 · Thu 29 Oct ·" part of the name with it.
+  const dateProps = (r, iso) => {
+    const props = { "date:Date:start": iso, "date:Date:is_datetime": 0 };
+    const renamed = D.renameForDate(r.name, iso);
+    if (renamed !== r.name) props.Name = renamed;
+    return props;
+  };
+
+  // ---- editing the copy ------------------------------------------------------
+  // The editor writes the Notion row's own sections (FINAL POST / FIRST COMMENT, or their LV twins) with a
+  // search-and-replace of the exact text it loaded. If someone changed that text in Notion meanwhile, nothing
+  // matches and Notion refuses, instead of this page silently overwriting their edit.
+  const KEYS = { en: ["FINAL POST", "FIRST COMMENT"], lv: ["FINAL POST LV", "FIRST COMMENT LV"] };
+  const LIMIT = { en: 3000, lv: 2200 };     // LinkedIn post; Instagram caption, where the Latvian posts go
+  const editsNow = () => {
+    const [kp, kc] = KEYS[S.edit.lang];
+    return { [kp]: $("ed-post").value, [kc]: $("ed-comment").value };
+  };
+  const editDirty = () => !!S.edit && !!S.pages[S.edit.url]?.raw && D.textUpdates(S.pages[S.edit.url], editsNow()).length > 0;
+  // An open editor with changes blocks leaving it; a clean one just closes.
+  function leaveEdit() {
+    if (!S.edit) return true;
+    if (editDirty()) { toast("Save or cancel your edit first."); $("ed-post").focus(); return false; }
+    S.edit = null;
+    return true;
+  }
+
+  function startEdit() {
+    const r = cur(), pg = r && S.pages[r.url];
+    if (!pg || pg.loading || pg.error) return;
+    const [kp, kc] = KEYS[S.lang];
+    if (!pg.raw[kp]) { toast(`This row has no ${kp} section to edit. Add it in Notion first.`); return; }
+    S.edit = { url: r.url, lang: S.lang };
+    const lv = S.lang === "lv";
+    $("ed-post").value = lv ? pg.postLv : pg.post;
+    $("ed-comment").value = lv ? pg.commentLv : pg.comment;
+    $("ed-comment").disabled = !pg.raw[kc];
+    for (const id of ["ed-post", "ed-comment"]) $(id).lang = S.lang;
+    render();
+    $("ed-post").focus();
+  }
+
+  function renderEditor(r) {
+    const open = !!S.edit && S.edit.url === r.url;
+    $("editor").hidden = !open; $("feed").hidden = open; $("edit-text").hidden = open;
+    const pg = S.pages[r.url];
+    $("edit-text").disabled = !pg || !pg.raw || S.busy;
+    if (!open) return;
+    const n = $("ed-post").value.trim().length, max = LIMIT[S.edit.lang];
+    const c = $("ed-count"); c.textContent = `${n.toLocaleString("en")} / ${max.toLocaleString("en")} characters`; c.className = n > max ? "over" : "";
+    $("ed-note").textContent = `Saves the ${S.edit.lang === "lv" ? "Latvian" : "English"} text of this row in Notion.` +
+      (r.status === "approved" ? ` It's approved, so the 08:00 run on ${D.fmtDate(r.date)} sends whatever is saved by then.` : "") +
+      " ⌘↵ saves.";
+    $("feed-hint").textContent = "";
+  }
+
+  async function saveEdit(e) {
+    e.preventDefault();
+    const ed = S.edit;
+    if (!ed || S.busy) return;
+    const ups = D.textUpdates(S.pages[ed.url], editsNow());
+    if (!ups.length) { S.edit = null; toast("Nothing changed."); render(); return; }
+    S.busy = true; reads++; renderActions();
+    const btn = $("ed-save"); btn.textContent = "Saving…"; btn.disabled = true;
+    try {
+      const res = await api({ do: "text", url: ed.url, updates: ups });
+      S.edit = null;
+      S.pages[ed.url] = D.parsePage(res.text);
+      toast(res.partial ? "Saved, but part of it didn't match Notion's copy. Open the row in Notion to check." : "Saved to Notion.");
+    } catch (err) {
+      const code = err.code;
+      if (code === "changed") {
+        // Most likely the text changed in Notion. Reload it so a second Save replaces it on purpose.
+        toast("This text changed in Notion since you opened it. Save again to replace it with yours, or Cancel to keep Notion's.");
+        loadPage(ed.url, true);
+      } else toast(WRITE_FIX[code] || "Notion didn't confirm the save. Your text is still here; try again.");
+    } finally {
+      S.busy = false; btn.textContent = "Save to Notion"; btn.disabled = false;
+      render();
+    }
+  }
+
+  function approve(yes) {
+    if (S.edit) { toast("Save or cancel your edit first, then approve."); return; }
+    const r0 = cur();
+    if (!r0) return;
+    if (yes && !D.canApprove(r0)) { toast("This is the newsletter issue draft, not a LinkedIn post. Tell Claude to send it instead of approving it here."); return; }
+    write({ [D.approvalProp(r0)]: yes ? "__YES__" : "__NO__" }, (r) => {
+      if (!yes) { toast(`Approval taken back. ${D.shortName(r.name)} won't go out.`); return; }
+      if (r.ms) toast(D.lvWillRun(r.date, today()) ? `Approved. The Latvian run takes it on ${D.fmtDate(r.date)}.` : "Approved, but its date has passed, so the Latvian run won't take it. Move it to a new day.");
+      else {
+        const when = r.date < today() ? `at the next run, ${D.fmtDate(D.nextRun(rigaNow()))}` : `on ${D.fmtDate(r.date)}`;
+        toast(`Approved. ${D.shortName(r.name)} goes out ${when}.`);
+      }
+      const next = nextToReview(r.url);
+      if (next !== r.url) setTimeout(() => S.url === r.url && !S.edit && go(next), 900);   // unless he has gone somewhere himself
+    });
+  }
+
+  function moveDate() {
+    const r = cur();
+    const iso = $("move-date").value;
+    if (!r || !iso || iso === r.date) return;
+    write(dateProps(r, iso), (row) => toast(`${D.shortName(row.name)} moved to ${D.fmtDate(iso)}.`));
+  }
+
+  // ---- the plan: dates and order ---------------------------------------------
+  const byUrl = (url) => S.queue.find((x) => x.url === url);
+
+  function setDate(url, iso) {
+    const r = byUrl(url);
+    if (!r || !iso || iso === r.date) return;
+    write(dateProps(r, iso), (row) => toast(`${D.shortName(row.name)} moved to ${D.fmtDate(iso)}.`), r);
+  }
+
+  // Two posts trade days: one write each, the second only once Notion confirmed the first.
+  async function swapDates(urlA, urlB) {
+    const a = byUrl(urlA), b = byUrl(urlB);
+    if (!a || !b || S.busy || a.date === b.date) return;
+    const da = a.date, db = b.date;
+    const ok = await write(dateProps(a, db), null, a, true);
+    const b2 = ok && byUrl(urlB);
+    if (b2) await write(dateProps(b2, da), null, b2, true);
+    S.busy = false;
+    if (b2) toast(`${D.shortName(byUrl(urlA).name)} is now ${D.fmtDate(db)}, ${D.shortName(byUrl(urlB).name)} ${D.fmtDate(da)}.`);
+    if (S.view === "plan") renderPlan(); else render();
+  }
+
+  // Remove (25 Nov 2026): archives the row and unticks its approval (D.removeProps). Two clicks, so a stray tap
+  // removes nothing; the row stays in Notion under Archived and comes back by unticking it there.
+  const disarm = (btn) => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn.dataset.label; } };
+  function removePost(r, btn) {
+    if (!r || S.busy) return;
+    if (btn.dataset.armed !== r.url) {
+      btn.dataset.label ||= btn.textContent;
+      btn.dataset.armed = r.url; btn.textContent = "Click again to remove it";
+      setTimeout(() => { if (btn.dataset.armed === r.url) disarm(btn); }, 4000);
+      return;
+    }
+    disarm(btn);
+    const i = S.queue.indexOf(r), stay = S.queue[i + 1] || S.queue[i - 1];
+    write(D.removeProps(r), (row) => {
+      if (stay && S.url === row.url) S.url = stay.url;
+      toast(`${D.shortName(row.name)} is off the calendar. It stays in Notion under Archived.`);
+    }, r);
+  }
+  // The post on screen trades days with its neighbour in the list, as ↑ ↓ do in the plan.
+  function swapWith(delta) {
+    const i = idx(), r = S.queue[i], o = S.queue[i + delta];
+    if (r && o && r.date && o.date && r.date !== o.date) swapDates(r.url, o.url);
+  }
+
+  // Several date changes in a row (a drag, a push back): one Notion write each, in order, stopping at the first
+  // that Notion does not confirm, so a half-done move is visible in the list rather than silently lost.
+  async function applyChanges(changes, message) {
+    if (!changes.length || S.busy) return;
+    S.busy = true; renderPlan();
+    let done = 0;
+    for (const c of changes) {
+      const r = byUrl(c.url);
+      if (!r || r.date === c.date) { done++; continue; }
+      if (!(await write(dateProps(r, c.date), null, r, true))) break;
+      done++;
+    }
+    S.busy = false;
+    if (done === changes.length) toast(message);
+    else toast(`Moved ${done} of ${changes.length}. Notion stopped there; the list shows what was saved.`);
+    renderPlan();
+  }
+
+  function renderPlan() {
+    $("state").hidden = true; $("desk").hidden = true; $("dock").hidden = true; $("plan").hidden = false;
+    renderChips();
+    const q = S.queue, t = today();
+    const clearDrop = () => $("plan-list").querySelectorAll(".drop-before,.drop-after").forEach((n) => n.classList.remove("drop-before", "drop-after"));
+    $("plan-list").replaceChildren(...q.map((r, i) => {
+      const prev = q[i - 1], next = q[i + 1];
+      const sunday = r.date && D.weekday(r.date) === 0;
+      const upcoming = !!r.date && r.date >= t;
+      const langs = [el("span", { class: "tag", text: r.ms ? "MS · Latvian" : "English" })];
+      const acts = [];
+      if (r.status === "missed") {
+        const free = D.nextFreeDay(q, r, D.nextRun(rigaNow()));
+        acts.push(el("button", { type: "button", class: "secondary", text: `Next free day · ${D.fmtDate(free)}`, disabled: S.busy,
+          title: "Move this missed post to the first open posting day", onclick: () => applyChanges([{ url: r.url, date: free }], `${D.shortName(r.name)} moved to ${D.fmtDate(free)}.`) }));
+      } else if (upcoming) {
+        const ch = D.pushBack(q, r.url);
+        acts.push(el("button", { type: "button", class: "secondary", text: "Push back", disabled: S.busy || !ch.length,
+          title: `Move ${D.shortName(r.name)} and the ${ch.length - 1} ${r.ms ? "Mārketinga Skola" : "English"} post(s) after it one posting day later`,
+          onclick: () => applyChanges(ch, `${ch.length} post${ch.length > 1 ? "s" : ""} moved one posting day later.`) }));
+      }
+      acts.push(el("button", { type: "button", class: "secondary open", text: "Open", onclick: () => { showView("desk"); go(r.url); } }));
+      acts.push(el("button", { type: "button", class: "secondary danger", text: "Remove", disabled: S.busy,
+        title: "Archive it in Notion and untick its approval, so it never goes out", onclick: (e) => removePost(r, e.currentTarget) }));
+      const li = el("li", { class: "prow" + (r.clash.length ? " clash" : ""), "data-url": r.url },
+        el("span", { class: "handle", "aria-hidden": "true", text: upcoming ? "⋮⋮" : "" }),
+        el("div", { class: "arrows" },
+          el("button", { type: "button", title: "Swap with the post above", "aria-label": "Earlier", text: "↑", disabled: S.busy || !prev || prev.date === r.date,
+            onclick: () => swapDates(r.url, prev.url) }),
+          el("button", { type: "button", title: "Swap with the post below", "aria-label": "Later", text: "↓", disabled: S.busy || !next || next.date === r.date,
+            onclick: () => swapDates(r.url, next.url) })),
+        el("input", { type: "date", value: r.date || "", "aria-label": `Date for ${D.shortName(r.name)}`, disabled: S.busy, onchange: (e) => setDate(r.url, e.target.value) }),
+        el("div", { class: "what" },
+          el("b", { text: D.longName(r.name) }),
+          el("small", {}, ...langs, el("span", { class: "dot " + r.status, style: "display:inline-block;margin:0 4px 0 2px" }), STATUS_TEXT[r.status] || r.status,
+            r.clash.length ? el("span", { class: "warn", text: ` · same day as ${r.clash.join(", ")}` }) : null,
+            sunday ? el("span", { class: "warn", text: " · Sunday, nothing runs" }) : null)),
+        el("div", { class: "acts" }, ...acts));
+      // Drag and drop (mouse and trackpad; on a phone ↑ ↓ do the same job). Only upcoming posts move, and only
+      // among posts for the same accounts.
+      if (upcoming && !S.busy) {
+        li.draggable = true;
+        li.addEventListener("dragstart", (e) => { S.drag = r.url; li.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", r.url); });
+        li.addEventListener("dragend", () => { S.drag = null; li.classList.remove("dragging"); clearDrop(); });
+        li.addEventListener("dragover", (e) => {
+          const a = S.drag && byUrl(S.drag);
+          if (!a || a.url === r.url || a.ms !== r.ms) return;
+          e.preventDefault(); clearDrop();
+          li.classList.add(q.indexOf(a) < i ? "drop-after" : "drop-before");
+        });
+        li.addEventListener("dragleave", () => li.classList.remove("drop-before", "drop-after"));
+        li.addEventListener("drop", (e) => {
+          e.preventDefault(); clearDrop();
+          const from = S.drag; S.drag = null;
+          const ch = from ? D.reorder(q, from, r.url, t) : [];
+          if (ch.length) applyChanges(ch, `${D.shortName(byUrl(from).name)} now goes out ${D.fmtDate(ch.find((c) => c.url === from).date)}; ${ch.length - 1} other post${ch.length === 2 ? "" : "s"} moved with it.`);
+        });
+      }
+      return li;
+    }));
+  }
+
+  function showView(v) {
+    if (v !== "desk" && !leaveEdit()) return;
+    S.view = v;
+    $("plan-toggle").setAttribute("aria-pressed", v === "plan" ? "true" : "false");
+    $("plan").hidden = v !== "plan";
+    if (!S.queue.length) return;
+    if (v === "plan") renderPlan(); else render(true);
+  }
+
+  // ---- rendering -----------------------------------------------------------
+  function go(url) {
+    if (!url || url === S.url || !leaveEdit()) return;
+    S.url = url; S.expanded = false;
+    render(true);
+    const c = $("chips").querySelector(`[data-url="${CSS.escape(url)}"]`);
+    if (c) c.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+
+  function renderChips() {
+    const approved = S.queue.filter((r) => r.status === "approved").length;
+    $("count").textContent = S.queue.length ? `${approved} of ${S.queue.length} approved` : "";
+    $("chips").replaceChildren(...S.queue.map((r) =>
+      el("button", { type: "button", class: "chip" + (r.clash.length ? " clash" : ""), "data-url": r.url, "aria-current": r.url === S.url ? "true" : "false",
+        title: `${D.fmtDate(r.date)} · ${D.longName(r.name)} · ${r.status}`, onclick: () => go(r.url) },
+        el("span", { class: "dot " + r.status }), `${D.fmtDate(r.date)} · ${r.ms ? "MS " : ""}${D.shortName(r.name)}`)));
+  }
+
+  const BAND = (n) => (n >= 80 ? "strong" : n >= 60 ? "good" : n >= 45 ? "weak" : "poor");
+  const STATUS_TEXT = { waiting: "Waiting for you", approved: "Approved", missed: "Date passed, not approved" };
+
+  function render(enter) {
+    const r = cur();
+    if (!r) return;
+    if (S.view === "plan") { renderPlan(); return; }
+    $("state").hidden = true; $("plan").hidden = true; $("desk").hidden = false; $("dock").hidden = false;
+    if (r.ms !== S.ms) { S.lang = r.ms ? "lv" : "en"; S.ms = r.ms; }   // a Mārketinga Skola post has no English; after one, back to English
+    if (!PLATFORMS[S.lang].includes(S.platform)) S.platform = PLATFORMS[S.lang][0];
+    const desk = $("desk");
+    if (enter) { desk.classList.remove("enter"); void desk.offsetWidth; desk.classList.add("enter"); }
+    renderChips();
+    if ($("remove").dataset.armed !== r.url) disarm($("remove"));
+    const page = S.pages[r.url];
+    if (!page) loadPage(r.url);
+    const nx = S.queue[idx() + 1];
+    if (nx && !S.pages[nx.url]) loadPage(nx.url);
+    const pg = page && !page.loading && !page.error ? page : null;
+
+    // Head
+    const pill = $("pill"); pill.className = "pill " + r.status; pill.textContent = STATUS_TEXT[r.status] || r.status;
+    $("title").textContent = D.longName(r.name);
+    const slot = D.slotFrom(r.notes);
+    const kw = pg && D.keywordFrom(S.lang === "lv" ? pg.postLv : pg.post);
+    const facts = [
+      ["Goes out", r.date ? `${D.fmtDate(r.date)}${slot && !r.ms ? ", " + slot : ""}` : "No date set"],
+      // Approving an English row also sends its Latvian text, when it has one and isn't marked EN only.
+      ["Goes to", (r.ms ? "" : "Your LinkedIn, then X and Threads") + (pg && pg.postLv && !r.enOnly ? (r.ms ? "" : ". The Latvian text goes to ") + "Mārketinga Skola: Facebook, Instagram and LinkedIn" + (r.lvPosted ? " (already scheduled)" : "") : "")],
+      ["Jev", r.jev != null ? el("span", {}, el("span", { class: "num", text: String(r.jev) }), ` · ${BAND(r.jev)}`) : "Not scored yet"],
+      kw ? ["Keyword", kw] : null,
+      ["Type", r.dayType === "Lead Magnet" ? "Lead magnet post" : r.dayType === "Free Value" ? "Opinion / free value" : r.dayType || "Post"],
+      pg && pg.magnet ? ["Article", el("a", { href: pg.magnet, target: "_blank", rel: "noopener", text: pg.magnet.replace(/^https?:\/\//, "") + " ↗" })] : null,
+      // 28 Nov (Founder OS, v21)
+      r.format || r.hookType || r.goal ? ["Shape", [r.format, r.hookType && r.hookType + " hook", r.goal].filter(Boolean).join(" · ")] : null,
+      r.cta ? ["Asks for", r.cta] : null,
+      pg && pg.hooks.length > 1 ? ["Other openings", el("div", {}, ...pg.hooks.slice(1).map((h) => el("div", { text: "“" + h + "”" })))] : null,
+    ].filter(Boolean);
+    $("facts").replaceChildren(...facts.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", {}, v)]));
+
+    const alerts = [];
+    const now = rigaNow();
+    if (pg && D.asksForComment(S.lang === "lv" ? pg.postLv : pg.post)) alerts.push(["bad", "The text asks for a comment. Since 8 Nov there is no comment ask on LinkedIn at all: name the guide as free in your Featured section and end on a real question. Edit it out before approving."]);
+    // The same hard checks as the 08:00 Jev gate (gate.js is generated from n8n/jev_combine.js), on the English post.
+    const held = pg && !r.ms ? Gate.aiTells(pg.post).concat(Gate.choppy(pg.post) || [],
+      Gate.ctaKinds(pg.post).length > 1 ? ["more than one call to action (" + Gate.ctaKinds(pg.post).join(", ") + ")"] : [],
+      Gate.hookTooLong(pg.post) ? ["the first line runs past LinkedIn's see-more fold"] : []) : [];
+    if (held.length) alerts.push(["bad", "Jev will hold this at 08:00: " + held.join("; ") + ". Rewrite those lines in your own words before approving."]);
+    if (r.status === "missed" && !r.ms) alerts.push(["warn", `This date has passed. Approve it now and it goes out at the next run, ${D.fmtDate(D.nextRun(now))} morning. Or move it to a new day first.`]);
+    if (r.clash.length) alerts.push(["bad", `${D.fmtDate(r.date)} also has ${r.clash.join(" and ")}. If both are approved, both go out that morning.`]);
+    if (r.date && D.weekday(r.date) === 0) alerts.push(["warn", "Nothing runs on Sundays, so this won't go out. Move it to another day."]);
+    if (r.ms && r.date && !D.lvWillRun(r.date, now.iso)) alerts.push(["bad", "This date has passed, and the Latvian run only takes posts dated today or yesterday. Move it to a new day and it goes out then."]);
+    else if (r.ms) alerts.push([r.status === "approved" ? "ok" : "warn", "Mārketinga Skola post, Latvian only. Once approved, the Latvian run picks it up on its day (9:00 and 14:00) and schedules it for 12:00."]);
+    else if (r.status === "approved" && r.date >= now.iso) alerts.push(["ok", `The 08:00 run on ${D.fmtDate(r.date)} checks it with Jev and hands it to Zernio.`]);
+    if (page && page.error) alerts.push(["bad", "Couldn't load this post's text from Notion. Open it in Notion to read it."]);
+    $("alerts").replaceChildren(...alerts.map(([k, t]) => el("div", { class: "alert " + k, text: t })));
+
+    renderPreview(r, pg, page);
+    renderEditor(r);
+    renderMedia(pg);
+    renderActions();
+
+    $("edit").href = r.url;
+    $("move-date").value = r.date || "";
+    $("move-note").textContent = r.status === "approved" ? "Moving keeps the approval. It goes out on the new day." : "";
+    $("notes").textContent = [r.jevNotes && "JEV\n" + r.jevNotes, r.notes && "PRODUCTION NOTES\n" + r.notes.replace(/<br\s*\/?>/g, "\n")].filter(Boolean).join("\n\n") || "No notes on this row.";
+  }
+
+  function renderActions() {
+    const r = cur();
+    if (!r) return;
+    const label = S.busy ? "Saving…" : r.status === "approved" ? "Approved ✓" : "Approve";
+    for (const id of ["approve", "dock-approve"]) { const b = $(id); b.textContent = label; b.disabled = S.busy || r.status === "approved" || !D.canApprove(r); }
+    $("unapprove").hidden = r.status !== "approved"; $("unapprove").disabled = S.busy;
+    $("move-save").disabled = $("remove").disabled = S.busy;
+    const i = idx();
+    const swappable = (o) => !S.busy && o && o.date && r.date && o.date !== r.date;
+    $("earlier").disabled = !swappable(S.queue[i - 1]);
+    $("later").disabled = !swappable(S.queue[i + 1]);
+    $("prev").disabled = i <= 0;
+    $("next").disabled = $("dock-next").disabled = i >= S.queue.length - 1;
+  }
+
+  // The creative for the language on screen: the Latvian carousel or video when the row has one, else the English.
+  function creative(pg) {
+    if (!pg) return null;
+    if (S.lang === "lv" && (pg.carouselLv || pg.videoLv)) return { carousel: pg.carouselLv, video: pg.videoLv, lv: true, slides: pg.slidesLv };
+    // A story or single image: no PDF, no video, just its first slide image.
+    const img = S.lang === "lv" && pg.slidesLv.find(D.isImage);
+    if (img) return { carousel: "", video: "", image: img, lv: true, slides: pg.slidesLv };
+    return { carousel: pg.carousel, video: pg.video, lv: false, slides: [] };
+  }
+
+  function mediaNode(pg, compact) {
+    pg = creative(pg);
+    if (!pg) return null;
+    const v = pg.video, c = pg.slides.find(D.isImage) || D.coverUrl(pg.carousel) || pg.image;
+    if (D.isGif(v)) return el("img", { src: v, alt: "The GIF, looping as it does in the feed", onerror: (e) => e.target.replaceWith(fallback(pg)) });
+    if (v) return el("video", { src: v, controls: true, playsinline: true, muted: true, preload: "metadata", poster: c || null, onerror: (e) => e.target.replaceWith(fallback(pg)) });
+    if (c) return el("img", { src: c, alt: pg.image ? "The story image" : "First slide of the carousel", loading: compact ? "lazy" : null, onerror: (e) => e.target.replaceWith(fallback(pg)) });
+    return null;
+  }
+  function fallback(pg) {
+    const href = pg.video || pg.carousel || pg.image;
+    return el("div", { class: "fallback" }, el("b", { text: "This file didn't load" }),
+      href ? el("a", { href, target: "_blank", rel: "noopener", text: "Open the file ↗" }) : "This post has no carousel or video.");
+  }
+
+  function renderMedia(page) {
+    const fig = $("media");
+    const node = mediaNode(page);
+    const pg = creative(page);
+    fig.replaceChildren(node || el("div", { class: "fallback" }, el("b", { text: pg ? "No carousel or video" : "Loading…" }), pg ? "This one goes out as text only." : ""));
+    const lv = pg && pg.lv ? "Latvian " : "";
+    const gif = pg && D.isGif(pg.video);
+    $("media-label").textContent = gif ? `${lv}GIF · plays on its own in the feed` : pg && pg.video ? `${lv}video · goes out instead of the slides` : pg && pg.carousel ? `${lv}carousel · slide 1` : pg && pg.image ? `${lv}story` : "Creative";
+    if (pg && S.lang === "lv" && !pg.lv && (pg.video || pg.carousel)) $("media-label").textContent += " · English, no Latvian version yet";
+    const links = [];
+    if (pg && pg.carousel) links.push(el("a", { href: pg.carousel, target: "_blank", rel: "noopener", text: "All slides (PDF) ↗" }));
+    if (pg && pg.slides.length) links.push(el("a", { href: pg.slides[0], target: "_blank", rel: "noopener", text: `${pg.slides.length} slide images for Instagram ↗` }));
+    if (pg && pg.video) links.push(el("a", { href: pg.video, target: "_blank", rel: "noopener", text: gif ? "GIF file ↗" : "Video file ↗" }));
+    $("media-links").replaceChildren(...links);
+  }
+
+  // The account the post appears under: Rihards in English, the Mārketinga Skola page in Latvian.
+  const author = () => (S.lang === "lv" ? { name: "Mārketinga Skola", mark: "MS" } : { name: "Rihards Zeila", mark: "RZ" });
+  function who(r, slot) {
+    const a = author();
+    return el("div", { class: "who" }, el("span", { class: "avatar", text: a.mark }),
+      el("div", {}, el("b", { text: a.name }), el("small", { text: `${D.fmtDate(r.date)}${slot && S.lang === "en" ? " · " + slot : ""}` })));
+  }
+
+  function foldedText(text, f, moreLabel) {
+    const out = el("p", { class: "text" });
+    if (!f.cut || S.expanded) { out.textContent = text; return out; }
+    out.append(f.shown + "… ", el("button", { type: "button", class: "more", text: moreLabel, onclick: () => { S.expanded = true; render(); } }));
+    return out;
+  }
+
+  function renderPreview(r, pg, page) {
+    for (const b of $("platforms").children) {
+      b.hidden = !PLATFORMS[S.lang].includes(b.dataset.p);
+      b.setAttribute("aria-pressed", b.dataset.p === S.platform ? "true" : "false");
+    }
+    for (const b of $("langs").children) {
+      b.setAttribute("aria-pressed", b.dataset.l === S.lang ? "true" : "false");
+      b.disabled = r.ms && b.dataset.l === "en";
+    }
+    const feed = $("feed");
+    const slot = D.slotFrom(r.notes);
+    if (!pg) {
+      feed.replaceChildren(el("div", { class: "post" }, el("p", { class: "hint", text: page && page.error ? "The text didn't load." : "Loading the text from Notion…" })));
+      $("feed-hint").textContent = "";
+      return;
+    }
+    const post = S.lang === "lv" ? pg.postLv : pg.post;
+    const comment = S.lang === "lv" ? pg.commentLv : pg.comment;
+    if (!post) {
+      feed.replaceChildren(el("div", { class: "empty-lv" },
+        el("b", { text: S.lang === "lv" ? "No Latvian version of this post yet" : "This row has no FINAL POST section" }),
+        S.lang === "lv"
+          ? el("span", {}, "Add a ", el("code", { text: "=== FINAL POST LV ===" }), " section (and ", el("code", { text: "=== FIRST COMMENT LV ===" }), ") to the Notion page and it shows here next to the English. Without it, only the English goes out.")
+          : "The packager posts nothing without it. Add the text in Notion."));
+      $("feed-hint").textContent = "";
+      return;
+    }
+    const media = () => { const m = mediaNode(pg, true); return m ? el("div", { class: "pmedia" }, m) : null; };
+    let nodes = [], hint = "";
+    const a = author();
+
+    if (S.platform === "instagram") {
+      // Instagram: the picture first, then the caption cut after about 125 characters.
+      const f = D.fold(post, 125, 2);
+      nodes.push(el("article", { class: "post ig" }, who(r, ""), media(), foldedText(post, f, "more"),
+        comment ? el("div", { class: "comment" }, el("span", { class: "avatar sm", text: a.mark }),
+          el("div", { class: "bubble" }, el("b", { text: `${a.name} · first comment` }), el("p", { text: comment }))) : null));
+      hint = "Instagram shows about two lines of the caption under the picture. Captions go up to 2,200 characters; links in them don't click.";
+    } else if (S.platform === "linkedin" || S.platform === "facebook") {
+      const li = S.platform === "linkedin";
+      const f = li ? D.linkedinFold(post) : D.facebookFold(post);
+      const m = media();
+      nodes.push(el("article", { class: "post" }, who(r, slot), foldedText(post, f, li ? "see more" : "See more"),
+        m, m && !creative(pg).video && creative(pg).carousel && li ? el("div", { class: "doc-cap", text: "Document · swipe through the slides" }) : null,
+        comment ? el("div", { class: "comment" }, el("span", { class: "avatar sm", text: a.mark }),
+          el("div", { class: "bubble" }, el("b", { text: `${a.name} · first comment` }), el("p", { text: comment }))) : null));
+      hint = li ? "The cut is about where LinkedIn's \"…see more\" falls on a laptop. On a phone it comes a little earlier."
+        : S.lang === "lv" ? "The Mārketinga Skola Facebook page. Approving the post sends the Latvian version too, at 12:00 on its day."
+        : "Zernio posts a copy to Facebook in the same slot, with the cover image (or the video).";
+    } else {
+      const parts = D.thread(post);
+      nodes.push(el("div", { class: "draft", text: "This is the exact thread: your post split word for word, nothing rewritten. It goes to X and Threads three hours after LinkedIn." }));
+      nodes.push(el("article", { class: "post " + S.platform }, parts.map((t, i) => el("div", { class: "tweet" }, el("span", { class: "avatar sm", text: "RZ" }),
+        el("div", { class: "body" }, el("small", {}, el("b", { text: "Rihards Zeila" }), S.platform === "x" ? " @rihardszeila" : ""), el("p", { class: "text", text: t }), i === 0 ? media() : null)))));
+      hint = `${parts.length === 1 ? "1 post" : parts.length + " posts, each"} under 280 characters (X's limit, used for Threads too).`;
+    }
+    feed.replaceChildren(...nodes);
+    $("feed-hint").textContent = hint;
+  }
+
+  // ---- wiring --------------------------------------------------------------
+  $("platforms").addEventListener("click", (e) => { const p = e.target.closest("button")?.dataset.p; if (p && leaveEdit()) { S.platform = p; S.expanded = false; store.set("desk.platform", p); render(); } });
+  $("langs").addEventListener("click", (e) => { const l = e.target.closest("button")?.dataset.l; if (l && l !== S.lang && leaveEdit()) { S.lang = l; S.expanded = false; render(); } });
+  $("plan-toggle").onclick = () => showView(S.view === "plan" ? "desk" : "plan");
+  $("edit-text").onclick = startEdit;
+  $("editor").addEventListener("submit", saveEdit);
+  $("ed-cancel").onclick = () => { S.edit = null; render(); };
+  $("ed-post").addEventListener("input", () => { const r = cur(); if (r) renderEditor(r); });
+  $("editor").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("editor").requestSubmit(); } });
+  $("approve").onclick = $("dock-approve").onclick = () => approve(true);
+  $("unapprove").onclick = () => approve(false);
+  $("prev").onclick = () => go(S.queue[idx() - 1]?.url);
+  $("next").onclick = $("dock-next").onclick = () => go(S.queue[idx() + 1]?.url);
+  $("move-save").onclick = moveDate;
+  $("earlier").onclick = () => swapWith(-1);
+  $("later").onclick = () => swapWith(1);
+  $("remove").onclick = (e) => removePost(cur(), e.currentTarget);
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "ArrowRight") go(S.queue[idx() + 1]?.url);
+    if (e.key === "ArrowLeft") go(S.queue[idx() - 1]?.url);
+  });
+
+  // ---- boot ----------------------------------------------------------------
+  refresh();
+})();
+</script>
+
+</body>
+</html>
