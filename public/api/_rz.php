@@ -5,7 +5,8 @@
 declare(strict_types=1);
 
 const RZ_TO = 'rihards.zeila@gmail.com';
-const RZ_FROM = 'rihardszeila.com <forms@rihardszeila.com>';
+const RZ_SENDER = 'forms@rihardszeila.com';
+const RZ_FROM = 'Rihards Zeila site <' . RZ_SENDER . '>';
 const RZ_SENDER_GROUP = 'dN2qwz'; // Sender group "Rihards Zeila (EN)"
 const RZ_SPEND = ['under-10k', '10k-20k', '20k-50k', '50k-plus'];
 const RZ_SOURCES = ['linkedin-post', 'linkedin-profile', 'blog', 'newsletter', 'google', 'referral', 'other'];
@@ -139,18 +140,28 @@ function rz_h(string $s): string {
   return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 }
 
-/** Mail Rihards an HTML table of label => value rows. Returns false when SiteGround's mail() refuses. */
+/**
+ * Mail Rihards a table of label => value rows, as HTML and as plain text. Returns false when SiteGround's mail() refuses.
+ * -f names our own domain as the sender on the envelope too. Without it that is the server's own name, SPF does not
+ * match the From line, and Gmail put the mail in spam (seen 23 Dec 2026).
+ */
 function rz_mail(string $subject, string $heading, array $rows, string $replyTo, string $footer = ''): bool {
-  $table = '';
+  $table = ''; $plain = '';
   foreach ($rows as $label => $value) {
     if ($value === '' || $value === null) continue;
     $table .= '<tr><td style="padding:4px 12px 4px 0;vertical-align:top"><strong>' . rz_h((string) $label) . '</strong></td><td style="padding:4px 0">'
       . nl2br(rz_h((string) $value)) . '</td></tr>';
+    $plain .= "$label: $value\n";
   }
   $html = '<h2>' . rz_h($heading) . '</h2><table>' . $table . '</table>' . ($footer !== '' ? '<p>' . rz_h($footer) . '</p>' : '');
+  $cut = 'rz-' . bin2hex(random_bytes(12));
+  $body = '';
+  foreach (['plain' => "$heading\n\n$plain" . ($footer !== '' ? "\n$footer\n" : ''), 'html' => $html] as $kind => $part)
+    $body .= "--$cut\r\nContent-Type: text/$kind; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($part));
+  $body .= "--$cut--\r\n";
   $headers = [
     'MIME-Version: 1.0',
-    'Content-Type: text/html; charset=UTF-8',
+    "Content-Type: multipart/alternative; boundary=\"$cut\"",
     'From: ' . RZ_FROM,
     'Reply-To: ' . rz_header_safe($replyTo),
   ];
@@ -158,7 +169,7 @@ function rz_mail(string $subject, string $heading, array $rows, string $replyTo,
   if (is_string($log) && $log !== '') {
     return file_put_contents($log, "Subject: $subject\n" . implode("\n", $headers) . "\n\n$html\n\n", FILE_APPEND) !== false;
   }
-  return mail(RZ_TO, mb_encode_mimeheader(rz_header_safe($subject), 'UTF-8'), $html, implode("\r\n", $headers));
+  return mail(RZ_TO, mb_encode_mimeheader(rz_header_safe($subject), 'UTF-8'), $body, implode("\r\n", $headers), '-f' . RZ_SENDER);
 }
 
 /** Read the JSON body of a POST, or answer 405/400 and stop. */

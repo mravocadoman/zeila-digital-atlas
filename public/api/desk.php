@@ -74,7 +74,7 @@ if ($do === 'code') {
     });
     if ($code === '') rz_reply(429, ['error' => 'Five codes went out this hour already. Use the newest one, or try again later.']);
     $nice = substr($code, 0, 4) . ' ' . substr($code, 4);
-    if (!rz_mail("Your Claude OS code: $nice", 'Sign in to Claude OS', ['Code' => $nice, 'Works for' => '10 minutes'], RZ_TO, 'Not you? Ignore this email. Nobody gets in without the code.')) rz_reply(502, ['error' => 'The email could not be sent. Try again in a minute.']);
+    if (!rz_mail("$nice is your sign-in code", 'Your sign-in code for rihardszeila.com/tools', ['Code' => $nice, 'Works for' => '10 minutes'], RZ_SENDER, 'If you did not ask for it, you can ignore this email.')) rz_reply(502, ['error' => 'The email could not be sent. Try again in a minute.']);
   }
   rz_reply(200, ['ok' => true]);
 }
