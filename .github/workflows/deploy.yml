@@ -116,7 +116,7 @@ jobs:
           get() { curl -sk --max-time 20 --resolve "rihardszeila.com:443:$ip" -o /tmp/page -w '%{http_code}' "https://rihardszeila.com$1"; }
           fail=0
           # The HTML is the app shell, so check the <title>s: each preview page carries its own.
-          for check in "/|AI Marketing Teams" "/about|AI Marketing Teams" "/blog|Blog | Rihards Zeila" \
+          for check in "/|Agentic marketer" "/about|Agentic marketer" "/blog|Blog | Rihards Zeila" \
                        "/blog/meta-ads-seven-rules|seven rules" "/retreats|The Season Residency" \
                        "/tools|Internal tools" "/tools/invoices|stonksms.lovable.app" "/tools/video|motorportraits.art/admin/video"; do
             path=${check%%|*}; want=${check#*|}; code=$(get "$path")
