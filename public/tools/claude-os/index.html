@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Desk</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%2308090a'/><circle cx='8' cy='8' r='5.2' fill='none' stroke='%2322d3ee' stroke-width='1.4'/><circle cx='8' cy='8' r='2' fill='%2322d3ee'/></svg>">
+<style>
+:root{color-scheme:dark;--bg:#08090a;--panel:#0d0f10e6;--up:#15181a;--ink:#f2f2f2;--soft:#a3a3a3;--line:#25292c;--accent:#22d3ee;--red:#ff7059;--violet:#a78bfa;
+--mono:ui-monospace,"SF Mono",Menlo,monospace;--cond:"DIN Condensed","Avenir Next Condensed",Impact,sans-serif;--out:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;min-height:100dvh;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;overflow-wrap:anywhere;
+background:radial-gradient(60vmax 46vmax at 50% 42%,#06303a55,transparent 70%),radial-gradient(#ffffff0d 1px,transparent 1.2px) 0 0/22px 22px}
+h1,h2,p{margin:0}a{color:inherit;text-decoration:none}
+.m{font:12px/1.5 var(--mono);color:var(--soft)}.bad{color:var(--red)!important}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--n,2);overflow:hidden}
+button,.btn{font:600 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);background:var(--up);border:1px solid var(--line);border-radius:5px;min-height:34px;padding:0 13px;cursor:pointer;display:inline-flex;flex:none;align-items:center;white-space:nowrap;transition:transform .14s var(--out),border-color .15s ease,background-color .15s ease}
+button:active,.btn:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.go{background:var(--accent);border-color:var(--accent);color:#04181c}.go[aria-disabled=true]{background:none;border-color:var(--line);color:var(--soft);pointer-events:none}
+input[type=text],input[type=search]{font:13px/1 var(--mono);color:var(--ink);background:#0008;border:1px solid var(--line);border-radius:5px;min-height:34px;padding:0 12px;width:100%}
+::placeholder{color:var(--soft);opacity:1}
+@media(hover:hover){button:hover,.btn:hover{border-color:var(--soft)}.go:hover{background:#67e8f9;border-color:#67e8f9}a.name:hover{color:var(--accent)}}
+
+.app{display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr) minmax(290px,360px);grid-template-rows:auto minmax(0,1.35fr) minmax(0,1fr) auto;gap:12px;height:100dvh;padding:12px 16px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:36px;padding:2px 2px 4px}
+h1{font:34px/.9 var(--cond);letter-spacing:.09em;padding-top:5px}
+.vital{display:grid;grid-template-columns:auto 84px;column-gap:14px;align-items:end}.vital b{font:26px/1 var(--cond);letter-spacing:.03em}.vital .m{grid-column:1/-1;line-height:1.3}
+.vital svg{width:84px;height:22px;overflow:visible}
+.clock{margin-left:auto;text-align:right;font:32px/1 var(--cond);letter-spacing:.05em}.clock i{font-style:normal;font-size:20px;color:var(--accent)}.clock .m :is(a,button){font:inherit;color:inherit;background:none;border:0;padding:0;min-height:0;margin-left:14px;text-decoration:underline;text-underline-offset:3px}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:7px;display:flex;flex-direction:column;overflow:hidden}
+.p>div:last-child{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a3f43 transparent;flex:1}
+.hd{display:flex;align-items:center;gap:16px;padding:10px 14px;border-bottom:1px solid var(--line)}
+h2,.tab{font:600 12px/1.4 var(--mono);letter-spacing:.04em;color:var(--ink)}.hd .m{margin-left:auto}
+.tab{background:none;border:0;padding:0;min-height:18px;color:var(--soft)}.tab[aria-selected=true]{color:var(--ink);text-decoration:underline var(--accent) 2px;text-underline-offset:6px}
+#waitp{grid-area:2/1}#leftp{grid-area:3/1}#routp{grid-area:2/3}#ideap{grid-area:3/3}.stage{grid-area:2/2/4/3}
+
+.q{display:grid;grid-template-columns:26px 1fr;gap:0 8px;width:100%;min-height:0;padding:10px 14px;text-align:left;white-space:normal;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:400;font-size:14px;line-height:1.4;align-items:start}
+.q:active{transform:none}.q:focus-visible{outline-offset:-2px}.q>b{font:19px/1.15 var(--cond);color:var(--accent)}.q.old>b{color:var(--soft)}.q .m{grid-column:2}
+.q[aria-current=true]{background:#22d3ee1c}
+@media(hover:hover){.q:hover{background:#ffffff0a}.q[aria-current=true]:hover{background:#22d3ee26}}
+.rows>article,.rows>p,.rows>div>article{padding:9px 14px;border-bottom:1px solid var(--line)}
+.r{display:grid;grid-template-columns:52px 1fr auto;gap:0 10px;align-items:baseline}.r p{grid-column:2/-1}
+.slot{font:18px/1 var(--cond);letter-spacing:.03em;text-align:center;padding:5px 0 2px;border-radius:3px;background:var(--up);color:var(--soft)}.slot.nx{background:var(--accent);color:#04181c}
+.sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.mix{display:flex;gap:2px;height:8px;margin:12px 14px 4px}.mix i{border-radius:2px}
+.i{display:grid;grid-template-columns:18px 1fr auto;gap:0 10px}.i input{accent-color:var(--accent);width:16px;height:16px;margin:2px 0 0;cursor:pointer}.i label{cursor:pointer}
+.i .how{display:none;grid-column:2/-1;padding-top:4px;color:var(--soft)}.i:has(:checked) .how{display:block}.i:has(:checked) label{color:var(--accent)}
+.s{display:grid;grid-template-columns:1fr auto;gap:0 10px}.i button,.s button{min-height:24px;padding:0 8px;font-size:12px;font-weight:400;color:var(--soft);background:none;align-self:start}
+
+.stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:4px}
+.orb{position:relative;width:100%;height:100%;container-type:size}
+.orb>*{--r:calc(min(50cqw,50cqh) - 20px)}
+.orb::before{content:"";position:absolute;left:50%;top:50%;width:min(96cqw,96cqh);height:min(96cqw,96cqh);translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#22d3ee33,#0e7f9422 48%,#0a4a5812 72%,transparent)}
+canvas{position:absolute;inset:0;width:100%;height:100%;animation:fade .9s var(--out) both}
+.dial{position:absolute;left:50%;top:50%;width:calc(var(--r)*2);height:calc(var(--r)*2);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;border:1px solid #22d3ee38}
+.dial::before{content:"";position:absolute;inset:7px;border-radius:50%;background:repeating-conic-gradient(from -.25deg,#f2f2f270 0 .5deg,transparent 0 6deg);mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
+.node{position:absolute;left:calc(50cqw + cos(var(--a))*var(--r));top:calc(50cqh + sin(var(--a))*var(--r));translate:-50% -50%;width:32px;height:32px;min-height:0;padding:3px 0 0;justify-content:center;border-radius:50%;font:17px/1 var(--cond);background:#06161a;border-color:var(--accent);color:var(--accent)}
+.node.old{background:#101213;border-color:#4b4f50;color:var(--soft)}.node[aria-current=true]{background:var(--accent);border-color:var(--accent);color:#04181c;box-shadow:0 0 26px #22d3ee80}
+.count{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;text-shadow:0 0 22px #08090a,0 0 44px #08090a,0 0 8px #08090a}
+.count b{font:clamp(74px,30cqmin,190px)/.8 var(--cond);padding-top:.1em}.count span{font:600 13px/1.4 var(--mono);max-width:32ch}
+.count #heard{color:var(--accent);font-weight:400;margin:6px auto 0;--n:3}.count #heard:empty{display:none}
+.orb[data-voice=listen]::before{animation:breathe 1.6s ease-in-out infinite alternate}.orb[data-voice=speak]::before{scale:1.1}.orb[data-voice] .dial{border-color:var(--accent)}
+#voice[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.card{position:relative;width:min(100%,620px);min-height:176px;padding:14px 18px;background:#0d0f10f2;border:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+.card::before,.card::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--accent);pointer-events:none}.card::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.card::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.card .ask{font-size:18px;line-height:1.32;font-weight:600;text-wrap:pretty}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;padding:4px}.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:currentColor}
+
+footer{grid-column:1/-1;display:flex;gap:10px;align-items:center}footer form{flex:1;display:flex;gap:8px;max-width:720px}#voice{margin-left:auto}
+#undo{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#111;padding:8px 8px 8px 16px;border-radius:6px;display:flex;gap:14px;align-items:center;z-index:3;transition:transform .2s var(--out),opacity .2s var(--out)}#undo button{background:#111}
+@starting-style{#undo{opacity:0;transform:translate(-50%,-10px)}}
+@keyframes breathe{from{opacity:.55}to{scale:1.12}}@keyframes fade{from{opacity:0}}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.p,.card,header{animation:rise .4s var(--out) backwards}#waitp,.card{animation-delay:60ms}#routp{animation-delay:110ms}#leftp{animation-delay:160ms}#ideap{animation-delay:210ms}
+
+@media(max-width:1100px){.app{display:flex;flex-direction:column;height:auto}header{flex-wrap:wrap;gap:14px 26px}.stage{width:100%;order:1}.orb{height:min(96vw,460px)}#waitp{order:2}#ideap{order:3}#routp{order:4}#leftp{order:5}.p{max-height:560px;flex:none}
+footer{order:6;position:sticky;bottom:0;background:var(--bg);padding:10px 0;flex-wrap:wrap;z-index:2}footer form{flex-basis:100%;max-width:none}#voice{margin:0}footer .btn{flex:1 0 auto;justify-content:center}
+button,.btn,input[type=text],input[type=search]{min-height:42px}.node,.q{min-height:0}.i button,.s button{min-height:32px}.tab{min-height:28px}}
+@media(max-width:600px){.vital svg{display:none}.vital{grid-template-columns:auto}.clock{font-size:26px}.clock i{display:none}.clock .m :is(a,button){padding:8px 0}header{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}.clock{grid-area:1/2/2/4}.node{width:30px;height:30px}input[type=text],input[type=search]{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}}
+</style></head><body><div class="app">
+<header><h1>DESK</h1><div class="vital" id="v0"></div><div class="vital" id="v1"></div><div class="vital" id="v2"></div><div class="clock"><span id="clock"></span><div class="m"><span id="date"></span><span id="sync"></span><span id="links" style="white-space:nowrap" hidden><a href="/tools">Tools</a><button type="button" id="out" title="Signs out every device">Sign out</button></span></div></div></header>
+<section class="p" id="waitp"><div class="hd"><h2>Waiting on you</h2><span class="m" id="nw"></span></div><div id="waiting"></div></section>
+<section class="stage" aria-label="Selected question"><div class="legend m" id="legend"></div>
+<div class="orb"><canvas id="gl" aria-hidden="true"></canvas><div class="dial"></div><div class="count"><b id="num"></b><span id="msg">Loading your desk</span><span id="heard" class="clamp"></span></div><div id="ring" aria-hidden="true"></div></div>
+<div class="card" id="card" aria-live="polite"></div></section>
+<section class="p" id="routp"><div class="hd"><h2>Routines</h2><span class="m">last 7 days</span></div><div id="routines" class="rows"></div></section>
+<section class="p" id="leftp"><div class="hd" role="tablist"><button type="button" class="tab" role="tab" id="t0" aria-selected="true" aria-controls="side">Where you left off</button><button type="button" class="tab" role="tab" id="t1" aria-selected="false" aria-controls="side">Pages</button><button type="button" class="tab" role="tab" id="t2" aria-selected="false" aria-controls="side">Clean up</button></div><div id="side" role="tabpanel" class="rows"></div></section>
+<section class="p" id="ideap"><div class="hd"><h2>Ideas to build</h2><span class="m" id="ni"></span></div><div id="ideas" class="rows"></div></section>
+<footer><form id="park"><input type="text" id="note" aria-label="Park an idea" placeholder="Park an idea for later" maxlength="2000" autocomplete="off"><button>Park it</button></form><button type="button" id="voice" aria-pressed="false" title="Press V">Voice</button><button type="button" id="motion"></button><a class="btn" id="arch" hidden></a><a class="btn go" id="go" aria-disabled="true">Start a session with 0 ideas</a></footer>
+</div><div id="undo" role="status" hidden><span></span><button type="button">Undo</button></div>
+<script>{
+const $=(i)=>document.getElementById(i), picked=new Map(); let D, sel, timer, last, back, spin=.12, tab=0, query='';
+// The same file runs on the Mac (at /) and online (rihardszeila.com/tools/claude-os), where the data is the Mac's last copy
+// and every change waits in a queue until the Mac picks it up.
+const ONLINE=location.pathname!=='/',MAC=!ONLINE||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints<2;
+// Everything shown comes from sessions and pages, so it is always set as text, never as markup.
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids.filter((k)=>k!=null&&k!==''&&k!==false&&k!==0));return n};
+const ago=(t,now=D.now)=>{if(!t)return'never';const m=(now-t)/6e4,d=Math.round(m/1440);return m<60?Math.max(1,Math.round(m))+' min ago':m<1440?Math.round(m/60)+' h ago':d+(d===1?' day ago':' days ago')};
+// Only this Mac has the app's own link. Elsewhere a session opens on claude.ai, if it was ever shared there.
+const open=(s)=>MAC?'claude://claude.ai/epitaxy/'+encodeURIComponent(s.id):s.web?'https://claude.ai/code/'+s.web:'';
+const link=(s)=>{const href=s.id&&open(s);return href?{href}:{}};
+const big=(n)=>n>=1e6?(n/1e6).toFixed(n<1e7?1:0)+'M':n>=1e3?Math.round(n/1e3)+'k':String(n);
+const name=(t)=>t.replace(/^\[|\]$/g,'');
+const n=(c,one,many)=>c+' '+(c===1?one:many);
+const p=(textContent,cls='',lines=0)=>el('p',{className:cls+(lines?' clamp':''),style:lines?'--n:'+lines:'',title:lines?textContent:'',textContent});
+const post=async(u,b)=>{const r=await fetch(ONLINE?'/api/desk.php':u,{method:'POST',body:JSON.stringify(ONLINE?{do:u.slice(1),...b}:b)}),j=await r.json().catch(()=>({}));
+  if(ONLINE&&r.status===401){location.replace('/tools/claude-os/login');return new Promise(()=>{})}
+  if(r.status!==200)throw new Error(j.error||'no answer, '+r.status);return j};
+// Online: the Mac's last copy with the changes it has not picked up yet laid on top, so a tap shows at once.
+function merge({at,data:d},queue){const last=new Map(),notes=[];
+  for(const a of queue)if(a.do==='note')notes.unshift({key:'note:'+a.id,from:'note',at:a.at,text:a.text,how:'',min:0,effort:''});else for(const k of a.key)last.set(k,a.days);
+  const off=(k)=>!!last.get(k),gone=(s)=>off('gone:'+s.id),all=new Map([...d.waiting,...d.left,...d.old].map((s)=>[s.id,s]));
+  return{...d,now:Date.now(),at,waiting:d.waiting.filter((w)=>!off(w.key)&&!gone(w)),left:d.left.filter((s)=>!gone(s)),old:d.old.filter((s)=>!gone(s)),ideas:[...notes,...d.ideas].filter((i)=>!off(i.key)),
+    queue:[...d.queue.filter((s)=>last.get('gone:'+s.id)!==0),...[...all.values()].filter((s)=>gone(s)&&!d.queue.some((q)=>q.id===s.id))]}}
+async function get(){if(!ONLINE){const r=await fetch('/data'),j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+  const j=await post('/data',{});if(!j.mac)throw new Error('Your Mac has not sent anything yet');return merge(j.mac,j.queue)}
+function stamp(x){const s=$('sync'),t=ONLINE?x.at:x.online?.at,e=!ONLINE&&x.online?.error;s.textContent=ONLINE?' · Mac '+ago(t,Date.now()):e?' · Online copy failed':t?' · Online '+ago(t,Date.now()):'';
+  s.title=e||(ONLINE?'When your Mac last sent its data':'When the online copy was last updated');s.classList.toggle('bad',!!e||ONLINE&&Date.now()-t>9e5)}
+const fill=(id,list,make,empty)=>$(id).replaceChildren(...(list.length?list.map(make):[p(empty,'m')]));
+const btn=(t,f)=>el('button',{type:'button',textContent:t,onclick:f});
+async function hide(key,days,label){const was=sel;await post('/hide',{key,days});picked.delete(key);await load(); // key: one, or a list
+  const u=$('undo');u.hidden=false;u.firstChild.textContent=label;u.lastElementChild.onclick=back=async()=>{back=null;await post('/hide',{key,days:0});sel=was;u.hidden=true;return load()};clearTimeout(timer);timer=setTimeout(()=>u.hidden=true,7000)}
+
+const archive=(...ids)=>hide(ids.map((x)=>'gone:'+x),-1,ids.length>1?ids.length+' sessions archived on Desk':'Archived on Desk');
+
+// Questions: the list, the ring and the card all show the same selection.
+const isOld=(w)=>D.now-w.at>=14*864e5;
+function pick(key,scroll){sel=key;const i=D.waiting.findIndex((w)=>w.key===key),w=D.waiting[i];
+  for(const b of document.querySelectorAll('.q,.node')){const on=b.dataset.key===key;b.setAttribute('aria-current',on);if(on&&scroll&&b.matches('.q')&&innerWidth>1100)b.scrollIntoView({block:'nearest'})}
+  $('card').replaceChildren(...(w?[p((i+1)+' of '+D.waiting.length+' · '+name(w.title)+' · '+ago(w.at)+(w.routine?' · routine':''),'m'),p(w.text,'ask',3),...(w.recap?[p(w.recap,'m',2)]:[]),
+    el('div',{className:'acts'},open(w)&&el('a',{className:'btn go',href:open(w),textContent:'Open session'}),btn('Done',()=>hide(w.key,-1,'Cleared')),btn('Tomorrow',()=>hide(w.key,1,'Back tomorrow')),btn('Next week',()=>hide(w.key,7,'Back next week')),Object.assign(btn('Archive',()=>archive(w.id)),{title:'The whole session is no longer needed'}))]
+    :[p(D.found?'All clear.':'Desk cannot see your sessions.','ask'),p(D.found?'New questions show up here when a session needs you.':'The Claude app may have moved its files. Ask Claude to fix Desk.','m')]))}
+function step(d){const L=D?.waiting;if(L?.length)pick(L[(L.findIndex((w)=>w.key===sel)+d+L.length)%L.length].key,true)}
+const question=(w,i)=>{const b=el('button',{type:'button',className:'q'+(isOld(w)?' old':''),onclick:()=>pick(w.key)},el('b',{textContent:i+1}),el('span',{className:'clamp',textContent:w.text}),el('span',{className:'m',textContent:name(w.title)+' · '+ago(w.at)}));b.dataset.key=w.key;return b};
+const node=(w,i,all)=>{const b=el('button',{type:'button',className:'node'+(isOld(w)?' old':''),tabIndex:-1,title:w.text,textContent:i+1,style:`--a:${i*360/all.length-90}deg`,onclick:()=>pick(w.key,true)});b.dataset.key=w.key;return b};
+
+const idea=(i)=>{const id='i-'+i.key,b=el('input',{type:'checkbox',id,checked:picked.has(i.key),onchange:()=>{b.checked?picked.set(i.key,i):picked.delete(i.key);cart()}});
+  return el('article',{className:'i'},b,el('div',{},el('label',{textContent:i.text,htmlFor:id}),p([i.from==='note'?'Parked by you':'Digest',ago(i.at),i.min&&i.min+' min a day',i.effort&&'effort '+i.effort].filter(Boolean).join(' · '),'m')),
+    Object.assign(btn(i.from==='note'?'Done':'Skip',()=>hide(i.key,-1,'Cleared')),{ariaLabel:'Clear: '+i.text}),i.how&&p(i.how,'how'))};
+function cart(){const c=picked.size,g=$('go');g.hidden=!MAC;g.textContent='Start a session with '+n(c,'idea','ideas');g.setAttribute('aria-disabled',!c);
+  if(!c)return g.removeAttribute('href');
+  g.href='claude://code/new?q='+encodeURIComponent('Build these for me, one at a time. Check first what already exists, skip any that is already done, and say so.\n\n'+[...picked.values()].map((i,k)=>(k+1)+'. '+i.text+(i.how?'\n   How: '+i.how:'')).join('\n'))}
+
+const SHADES=['#22d3ee','#a78bfa','#e58b4a','#8fb573','#e6a0c4','#8b8f91'];
+function routines(){
+  const cost=D.routines.filter((r)=>r.tokens).sort((a,b)=>b.tokens-a.tokens),shade=new Map(cost.map((r,i)=>[r,SHADES[Math.min(i,5)]]));
+  const due=(r)=>r.next||9e15,list=[...D.routines].sort((a,b)=>b.failed-a.failed||due(a)-due(b)),soon=Math.min(...D.routines.map(due));
+  const when=(t)=>!t?'–':t-D.now<864e5?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  fill('routines',list,(r)=>el('article',{className:'r'},el('span',{className:'slot'+(r.next&&r.next===soon?' nx':''),textContent:when(r.next),title:'Next run'}),
+    el(link(r).href?'a':'span',{className:'name clamp',style:'--n:1',title:r.name,textContent:r.name,...link(r)}),
+    el('span',{className:'m',title:'Tokens this week'},r.tokens&&el('i',{className:'sw',style:'background:'+shade.get(r)}),r.tokens&&big(r.tokens)),
+    r.at&&p((r.failed?'Failed: ':'')+(r.line||'No summary'),r.failed?'m bad':'m',2),
+    p(r.runs?n(r.runs,'run','runs')+(r.quiet?' · '+r.quiet+' empty':'')+(r.failures?' · '+r.failures+' failed':''):r.at?'No run this week':'No run on record','m')),'No routines are switched on.');
+  if(cost.length)$('routines').prepend(el('div',{className:'mix',ariaHidden:'true'},...cost.map((r)=>el('i',{style:`flex:${r.tokens};background:${shade.get(r)}`,title:r.name}))))}
+
+const row=(s,t,f)=>el('article',{className:'s'},el('div',{},el(link(s).href?'a':'span',{className:'name',textContent:name(s.title),...link(s)}),el('span',{className:'m',textContent:'  '+ago(s.at)}),s.recap&&p(s.recap,'m',2)),Object.assign(btn(t,f),{ariaLabel:t+': '+name(s.title)}));
+// Only the Claude app can archive for real, so a Claude session gets the list and uses the app's own archive tool.
+// ponytail: 40 per go keeps the link short, the rest stays in the queue for the next click.
+function archiveLink(){const L=D.queue.slice(0,40),a=$('arch');a.hidden=!L.length||!MAC;a.textContent='Archive '+L.length+' in Claude';
+  a.href='claude://code/new?q='+encodeURIComponent('Archive these Claude sessions, I marked each one on Desk as no longer needed. Use the archive_session tool, one session at a time. Never delete a session. Leave out any that is still working, pinned, or has a worktree with uncommitted or unpushed work, and tell me which ones you left and why.\n\n'+L.map((s)=>'- '+name(s.title).replace(/\s+/g,' ')+' ('+s.id+')').join('\n'))}
+function side(){for(const i of[0,1,2])$('t'+i).setAttribute('aria-selected',i===tab);
+  if(!tab)return fill('side',D.left,(s)=>row(s,'Archive',()=>archive(s.id)),'No sessions yet.');
+  if(tab===2)return $('side').replaceChildren(...(D.queue.length?[el('p',{className:'m',textContent:n(D.queue.length,'session','sessions')+' marked. "Archive in Claude" at the bottom '+(MAC?'finishes the job.':'of Desk on your Mac finishes the job.')}),...D.queue.map((s)=>row(s,'Keep',()=>hide('gone:'+s.id,0,'Kept')))]:[]),
+    ...(D.old.length?[el('article',{className:'s'},p(n(D.old.length,'session','sessions')+' not used for two weeks or more','m'),btn('Archive all',()=>archive(...D.old.map((s)=>s.id)))),...D.old.map((s)=>row(s,'Archive',()=>archive(s.id)))]:[p('Nothing old left to clean up.','m')]));
+  const list=el('div'),draw=()=>{const L=D.pages.filter((x)=>x.title.toLowerCase().includes(query.toLowerCase()));list.replaceChildren(...L.map((x)=>el('article',{},el('a',{className:'name',href:x.url,target:'_blank',rel:'noopener',textContent:x.title}),el('span',{className:'m',textContent:'  '+ago(x.at)}))),...(L.length?[]:[el('article',{className:'m',textContent:'No page with that title.'})]))};
+  $('side').replaceChildren(el('article',{},el('input',{type:'search',ariaLabel:'Search pages',placeholder:'Search pages by title',value:query,oninput:(e)=>{query=e.target.value;draw()}})),list);draw()}
+
+function vital(i,value,label,data,color){const top=Math.max(1,...data),pts=data.map((v,k)=>[(k*84/(data.length-1)).toFixed(1),(20-18*v/top).toFixed(1)]),[x,y]=pts.at(-1);
+  const S=(t,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);return e},s=S('svg',{viewBox:'0 0 84 22','aria-hidden':'true'});
+  s.append(S('polyline',{points:pts.join(' '),fill:'none',stroke:color,'stroke-width':1.5,'stroke-linejoin':'round'}),S('circle',{cx:x,cy:y,r:2.5,fill:color}));$('v'+i).replaceChildren(el('b',{textContent:value}),s,el('span',{className:'m',textContent:label}))}
+
+async function load(){let raw;
+  try{raw=await get()}catch(e){last='';$('num').textContent='';$('msg').textContent=(ONLINE?'Desk could not load. (':'Desk is not running. Open the Desk app to start it. (')+e.message+')';return}
+  stamp(raw);
+  // Skip the redraw when nothing changed, so keyboard focus and scrolling stay where they are.
+  const sig=JSON.stringify({...raw,now:Math.floor(raw.now/6e5),at:0,online:0});if(sig===last)return;last=sig;
+  const at=D?Math.max(0,D.waiting.findIndex((w)=>w.key===sel)):0;D=raw;
+  const W=D.waiting,bad=D.routines.filter((r)=>r.failed).length,kind=(x)=>D.dots.filter((d)=>d[2]===x).length;
+  $('num').textContent=D.found?W.length:'?';$('msg').textContent=!D.found?'No sessions found':W.length===1?'waits on you':'waiting on you';if(bad)$('msg').append(el('div',{className:'bad',textContent:n(bad,'routine is','routines are')+' failing'}));
+  document.title=W.length?'('+W.length+') Desk':'Desk';$('nw').textContent=W.filter((w)=>!isOld(w)).length+' new · '+W.filter(isOld).length+' old';
+  fill('waiting',W,question,'Nothing is waiting.');
+  // ponytail: the ring has room for 36 questions, the list shows all of them.
+  $('ring').replaceChildren(...W.slice(0,36).map(node));
+  pick((W.find((w)=>w.key===sel)||W[Math.min(at,W.length-1)])?.key);
+  $('legend').replaceChildren(...[['accent','waiting',3],['ink','your sessions',0],['violet','routine runs',1],['red','failed',2]].map(([c,t,x])=>el('span',{},el('i',{style:`color:var(--${c})`}),(x===3?W.length:kind(x))+' '+t)));
+  const d7=D.days.slice(7),sum=(f)=>d7.reduce((a,d)=>a+d[f],0);
+  vital(0,sum('sessions'),'sessions, 7 days',D.days.map((d)=>d.sessions),'#f2f2f2');vital(1,big(sum('tokens')),'routine tokens, 7 days',d7.map((d)=>d.tokens),'#22d3ee');vital(2,sum('failed'),'failed runs, 7 days',D.days.map((d)=>d.failed),'#ff7059');
+  routines();for(const x of picked.keys())if(!D.ideas.some((i)=>i.key===x))picked.delete(x);
+  const mine=D.ideas.filter((i)=>i.from==='note').length;$('ni').textContent=mine+' parked · '+(D.ideas.length-mine)+' from digests';fill('ideas',D.ideas,idea,'No ideas parked.');cart();archiveLink();side();globe.set(D.dots)}
+
+// The sphere: every inner dot is one real session. Same project = same cluster, newer = closer to the middle.
+// Positions sit on the graphics card and only the angle changes per frame, so it costs next to no CPU.
+let still=localStorage.still?localStorage.still==='1':matchMedia('(prefers-reduced-motion:reduce)').matches;
+const globe=(()=>{const c=$('gl'),g=c.getContext('webgl'),none={set(){},go(){}};if(!g)return none;
+  const prog=g.createProgram();
+  for(const[type,src]of[[g.VERTEX_SHADER,`attribute vec3 pos;attribute vec4 dot;uniform vec4 u;uniform vec3 v;varying vec4 k;void main(){
+    float a=u.x,b=u.y;vec3 q=vec3(pos.x*cos(a)+pos.z*sin(a),pos.y,pos.z*cos(a)-pos.x*sin(a));q=vec3(q.x,q.y*cos(b)-q.z*sin(b),q.y*sin(b)+q.z*cos(b));
+    float s=1./(1.35-q.z*.35);gl_Position=vec4(q.xy*s*v.xy,0.,1.);
+    float pulse=dot.a>20.?1.+.25*sin(u.z*2.2+pos.x*9.):1.;gl_PointSize=dot.a*pulse*s*v.z;k=vec4(dot.rgb,(.25+.75*smoothstep(-1.,.9,q.z))*(u.w>.5?.3:1.));}`],
+    [g.FRAGMENT_SHADER,`precision mediump float;varying vec4 k;uniform float line;void main(){float a=1.;
+    if(line<.5){float d=length(gl_PointCoord-.5)*2.;a=pow(max(0.,1.-d),2.)*.8+smoothstep(.36,.2,d);}gl_FragColor=vec4(k.rgb,1.)*k.a*a;}`]]){
+    const s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);g.attachShader(prog,s)}
+  g.linkProgram(prog);if(!g.getProgramParameter(prog,g.LINK_STATUS)){console.error('Sphere: '+g.getProgramInfoLog(prog));return none}
+  g.useProgram(prog);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);
+  const U=(x)=>g.getUniformLocation(prog,x),u=U('u'),v=U('v'),line=U('line'),A=['pos','dot'].map((x)=>g.getAttribLocation(prog,x));A.forEach((x)=>g.enableVertexAttribArray(x));
+  const bufs=[g.createBuffer(),g.createBuffer()],count=[0,0];let key='',angle=0,tilt=.3,aim=[0,0],lean=[0,0],then=0,raf=0;
+  function draw(ts){raf=0;if(document.hidden||!count[0])return;const dt=Math.min(.05,(ts-then)/1e3);then=ts;
+    if(!still){angle+=dt*spin;lean=lean.map((x,i)=>x+(aim[i]-x)*Math.min(1,dt*4))}
+    const w=c.width,h=c.height,dpr=devicePixelRatio||1,r=(Math.min(w,h)/2-20*dpr)*1.12;g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.uniform3f(v,r*2/w,r*2/h,dpr*Math.max(.7,Math.min(1.3,r/dpr/230)));
+    for(const i of[1,0]){g.bindBuffer(g.ARRAY_BUFFER,bufs[i]);g.vertexAttribPointer(A[0],3,g.FLOAT,false,28,0);g.vertexAttribPointer(A[1],4,g.FLOAT,false,28,12);g.uniform4f(u,angle+lean[0],tilt+lean[1],still?0:ts/1e3,i);g.uniform1f(line,i);g.drawArrays(i?g.LINES:g.POINTS,0,count[i])}
+    if(!still)go()}
+  const go=()=>{raf||=requestAnimationFrame(draw)};
+  new ResizeObserver(()=>{const d=devicePixelRatio||1;c.width=c.clientWidth*d;c.height=c.clientHeight*d;go()}).observe(c);
+  addEventListener('visibilitychange',go);c.addEventListener('webglcontextlost',(e)=>e.preventDefault());c.addEventListener('webglcontextrestored',()=>location.reload());
+  addEventListener('pointermove',(e)=>{aim=[(e.clientX/innerWidth-.5)*.5,(e.clientY/innerHeight-.5)*.4]});
+  return{go,set(dots){const now=JSON.stringify(dots);if(now===key)return go();key=now;
+    let s=7;const rnd=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}; // seeded: the same sessions always sit in the same place
+    const dir=()=>{const z=rnd()*2-1,a=rnd()*6.283,q=Math.sqrt(1-z*z);return[q*Math.cos(a),z,q*Math.sin(a)]},homes=[],size=[];for(const[x]of dots)size[x]=(size[x]||0)+1;
+    Object.keys(size).sort((a,b)=>size[b]-size[a]).forEach((x,i,all)=>{const y=1-2*((i*7%all.length)+.5)/all.length,q=Math.sqrt(1-y*y),a=i*2.39996;homes[x]=[q*Math.cos(a),y*.8,q*Math.sin(a)]});
+    const look=[[.88,.95,1,11],[.62,.5,.98,9],[1,.36,.26,12],[.13,.83,.93,30]];
+    const P=dots.map(([group,age,kind])=>{const o=dir(),d=homes[group].map((x,i)=>x*.62+o[i]),len=Math.hypot(...d)||1,r=.42+.5*Math.min(1,Math.sqrt(age/50))+rnd()*.06;return[...d.map((x)=>x/len*r),...look[kind]]});
+    const L=[];P.forEach((a,i)=>{const near=P.map((b,j)=>[(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2,j]).sort((x,y)=>x[0]-y[0]).slice(1,5);for(const[,j]of near)L.push(...a,...P[j])});
+    for(let i=0;i<1500;i++){const y=1-2*(i+.5)/1500,q=Math.sqrt(1-y*y),a=i*2.39996;P.push([q*Math.cos(a),y,q*Math.sin(a),.28,.5,.58,4.4])}
+    [P.flat(),L].forEach((data,i)=>{g.bindBuffer(g.ARRAY_BUFFER,bufs[i]);g.bufferData(g.ARRAY_BUFFER,new Float32Array(data),g.STATIC_DRAW);count[i]=data.length/7});go()}}})();
+const label=()=>{$('motion').textContent=still?'Resume motion':'Pause motion'};label();
+$('motion').onclick=()=>{still=!still;localStorage.still=still?1:0;label();globe.go()};
+
+// Voice mode, turn by turn so Desk never hears itself: it reads, then listens, then acts on what it heard.
+// It speaks with a voice stored on this Mac. Listening stays on this Mac too where the browser can do that.
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,tts=window.speechSynthesis,orb=document.querySelector('.orb'); let on=false,turn=0,quiet=0,local=false,rec,words;
+const mood=(m,t='')=>{m?orb.dataset.voice=m:delete orb.dataset.voice;$('heard').textContent=t;spin=m==='speak'?.45:.12};
+const rank=(v)=>/premium/i.test(v.voiceURI+v.name)?0:/enhanced/i.test(v.voiceURI+v.name)?1:/^(Samantha|Daniel)\b/.test(v.name)?2:v.default?3:4;
+const speak=(t)=>new Promise((ok)=>{tts.cancel();const u=new SpeechSynthesisUtterance(words.plain(t));u.lang='en-US';u.voice=tts.getVoices().filter((v)=>v.localService&&/^en/i.test(v.lang)).sort((a,b)=>rank(a)-rank(b))[0]||null;
+  u.onend=u.onerror=ok;u.onboundary=()=>still||document.querySelector('.dial').animate([{scale:1.03},{scale:1}],{duration:240,easing:'ease-out'});mood('speak','Click the sphere to skip ahead');tts.speak(u)});
+async function say(t){const my=++turn;rec?.abort();await speak(t);if(on&&my===turn)listen()}
+function off(t){on=false;turn++;rec?.abort();tts.cancel();mood('',t);$('voice').setAttribute('aria-pressed',false);$('voice').textContent='Voice'}
+function listen(hint){const my=turn;let got='';mood('listen',hint||(local?'Listening.':'Listening through the browser\u2019s speech service.')+' Say \u201chelp\u201d for the commands.');
+  rec=new SR();rec.lang='en-US';rec.interimResults=true;if(local)rec.processLocally=true;
+  rec.onresult=(e)=>{if(my!==turn)return;const r=[...e.results];$('heard').textContent=r.map((x)=>x[0].transcript).join('');if(r.at(-1).isFinal)got=$('heard').textContent};
+  rec.onerror=(e)=>{if(my!==turn)return;if(/not-allowed|audio-capture/.test(e.error))off('The microphone is blocked. Allow it for this page in the browser, then press Voice again.');else if(!/no-speech|aborted/.test(e.error))off('This browser could not listen ('+e.error+'). Try Desk in Chrome.')};
+  rec.onend=()=>{if(!on||my!==turn)return;if(got){quiet=0;act(got)}else if(++quiet<8)listen(hint);else off('Voice went off after a quiet minute.')};rec.start()}
+const here=()=>D.waiting.find((w)=>w.key===sel),need=(f)=>here()?f(here()):ask();
+const ask=(lead='')=>{const w=here(),W=D.waiting;return say(lead+(w?(W.indexOf(w)+1)+' of '+W.length+'. '+name(w.title)+', '+ago(w.at)+'. '+w.text:'Nothing is waiting on you.'))};
+const clear=(days,label,said)=>()=>need(async(w)=>{await hide(w.key,days,label);return ask(said)});
+// Online there is no app to open, so what he says is parked for later on the Mac.
+const launch=async(t,b)=>{if(ONLINE)return b.text?DO.park((b.id?'Answer for '+name(here().title)+': ':'Ask Claude: ')+b.text):say('I can only open a session from the button on the page.');const my=++turn;rec?.abort();await speak(t);if(!on||my!==turn)return;off();await post('/open',b)};
+const bad=()=>{const f=D.routines.filter((r)=>r.failed);return f.length?n(f.length,'routine is','routines are')+' failing: '+f.map((r)=>r.name).join(', ')+'. ':''};
+const DO={next(){step(1);return ask()},back(){step(-1);return ask()},repeat:()=>ask(),number(i){const w=D.waiting[i-1];if(!w)return say('There is no number '+i+'.');pick(w.key,true);return ask()},
+  more:()=>need((w)=>say(w.recap||'There is nothing more on this one.')),done:clear(-1,'Cleared','Cleared. '),tomorrow:clear(1,'Back tomorrow','Back tomorrow. '),week:clear(7,'Back next week','Back next week. '),
+  archive:()=>need(async(w)=>{await archive(w.id);return ask('Archived. ')}),undo:async()=>back?(await back(),ask('Put back. ')):say('There is nothing to undo.'),
+  open:()=>need((w)=>launch('Opening it.',{id:w.id})),answer:(t)=>need((w)=>launch('Opening it. Your answer is copied, paste it in.',{id:w.id,text:t})),ask:(t)=>launch('Starting a session.',{text:t}),
+  async park(t){await post('/note',{text:t});await load();return say('Parked. '+t)},
+  routines(){const r=D.routines.filter((x)=>x.next).sort((a,b)=>a.next-b.next)[0];return say((bad()||'All routines are fine. ')+(r?'Next is '+r.name+' at '+new Date(r.next).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'.':''))},
+  brief:()=>ask(D.waiting.length?n(D.waiting.length,'question waits','questions wait')+' on you. '+bad():bad()),stop:()=>off(),
+  help:()=>say('Say next, back, repeat, or more. Done, tomorrow, next week, archive, or undo. Open, or answer and then your answer. Park, and then an idea. Ask Claude, and then a task. Routines. Or stop.')};
+async function act(said){const[c,x]=words.command(said);if(!c)return listen('Heard \u201c'+said+'\u201d. Say \u201chelp\u201d for the commands.');
+  try{await DO[c](x)}catch(e){if(on)say('That did not work. '+e.message);else mood('','That did not work: '+e.message)}}
+async function voice(){if(on)return off();if(!D)return;if(SR&&tts)tts.speak(new SpeechSynthesisUtterance(''));if(!SR||!tts)return mood('','This browser has no voice support. Open Desk in Chrome or Safari.');
+  on=true;quiet=0;const my=++turn;$('voice').setAttribute('aria-pressed',true);$('voice').textContent='Stop voice';mood('listen','Getting ready');
+  try{const o={langs:['en-US'],processLocally:true};let a=await SR.available?.(o);if(/^download/.test(a)){mood('listen','Getting the speech pack for this browser, only this once');await Promise.race([SR.install(o),new Promise((r)=>setTimeout(r,9e4))]);a=await SR.available(o)}local=a==='available'}catch{local=false}
+  try{words||=await import(ONLINE?'/tools/claude-os/voice.js':'/voice.mjs')}catch{return off('Voice could not load. Reload the page and try again.')}
+  if(on&&my===turn)DO.brief()}
+$('voice').onclick=voice;orb.onclick=()=>on&&tts.cancel();tts?.getVoices();addEventListener('visibilitychange',()=>document.hidden&&on&&off('Voice went off because Desk was hidden.'));
+
+if(ONLINE){$('links').hidden=false;$('out').onclick=async()=>{await post('/logout',{});location.replace('/tools/claude-os/login')}}
+function clock(){const d=new Date(),t=(o)=>d.toLocaleTimeString('en-GB',o),hm={hour:'2-digit',minute:'2-digit'},riga=t({...hm,timeZone:'Europe/Riga'});
+  $('clock').replaceChildren(t(hm),el('i',{textContent:' '+String(d.getSeconds()).padStart(2,'0')}));
+  const line=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+(riga!==t(hm)?' · Riga '+riga:'');if($('date').textContent!==line)$('date').textContent=line}
+clock();setInterval(()=>document.hidden||clock(),1000);
+for(const i of[0,1,2])$('t'+i).onclick=()=>{tab=i;if(D)side()};
+$('park').onsubmit=async(e)=>{e.preventDefault();const i=$('note');if(!i.value.trim())return;try{await post('/note',{text:i.value});i.value='';load()}catch(x){alert('Not parked: '+x.message)}};
+addEventListener('keydown',(e)=>{if(!e.metaKey&&!e.altKey&&!e.ctrlKey&&!e.repeat&&!e.target.closest('input')){if(e.key==='v')voice();else if(e.key==='Escape'&&on)off()}
+  const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&!e.target.closest('input,[role=tab]')){e.preventDefault();step(d)}});
+addEventListener('focus',load);setInterval(()=>document.hidden||load(),12e4);load();
+}</script></body></html>

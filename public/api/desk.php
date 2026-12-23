@@ -1,0 +1,129 @@
+<?php
+// Claude OS online (Desk): the private copy of the page that runs on Rihards' Mac, for his phone. POST only.
+//   The Mac   signs every upload with its own key; only the public half is here, so this repo holds no secret.
+//   Rihards   signs in with a one-time code mailed to RZ_TO, then a cookie keeps him in for 90 days.
+// What he does online waits in a queue until the Mac picks it up. Nothing here can run anything on the Mac.
+// Files live in rz-desk/ above the web root, which the web cannot reach and the deploy never touches.
+// Tested by tests/desk.test.mjs.
+declare(strict_types=1);
+require __DIR__ . '/_rz.php';
+
+const DESK_KEY = "-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEJqtD1y/wyu/aie7X3aj3E6xbh51a
+XmiBGrtSAEaOWdszxpCrW67w5s7itf/J3tnHsGLvtCgmY38Gw3TLtgnrew==
+-----END PUBLIC KEY-----"; // `node server.mjs pair` in the Desk folder prints it
+const DESK_COOKIE = '__Host-desk';
+const DESK_STAY = 90 * 86400;
+
+umask(0077);
+$dir = getenv('DESK_STORE') ?: dirname(__DIR__, 2) . '/rz-desk'; // the two getenv() are for the test only
+if (!is_dir($dir)) mkdir($dir);
+
+/** Read the state file, let $f change it, write it back. One request at a time. */
+function desk_state(callable $f) {
+  global $dir;
+  $h = fopen("$dir/state.json", 'c+');
+  flock($h, LOCK_EX);
+  $s = json_decode((string) stream_get_contents($h), true) ?: [];
+  $out = $f($s);
+  rewind($h); ftruncate($h, 0); fwrite($h, json_encode($s)); fclose($h);
+  return $out;
+}
+function desk_text($v, int $max): string {
+  return is_string($v) ? trim(mb_substr($v, 0, $max)) : '';
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') rz_reply(405, ['error' => 'POST only']);
+$raw = (string) file_get_contents('php://input', false, null, 0, 3000001);
+
+// --- the Mac ---
+if (isset($_SERVER['HTTP_X_DESK_SIG'])) {
+  $sig = (string) base64_decode((string) $_SERVER['HTTP_X_DESK_SIG'], true);
+  if (strlen($raw) > 3000000 || openssl_verify($raw, $sig, getenv('DESK_PUBLIC_KEY') ?: DESK_KEY, OPENSSL_ALGO_SHA256) !== 1) rz_reply(403, ['error' => 'not signed by the Mac']);
+  $d = json_decode($raw, true);
+  if (!is_int($d['at'] ?? null) || !is_array($d['ack'] ?? null) || !is_array($d['data'] ?? null)) rz_reply(400, ['error' => 'Invalid copy']);
+  $queue = desk_state(function (array &$s) use ($d, $raw, $dir) {
+    // A recorded upload cannot be sent again: each one must be newer than the last, and from now.
+    if (abs(microtime(true) * 1000 - $d['at']) > 600000 || $d['at'] <= ($s['at'] ?? 0)) return null;
+    $s['at'] = $d['at'];
+    $s['queue'] = array_values(array_filter($s['queue'] ?? [], fn($a) => !in_array($a['id'], $d['ack'], true)));
+    file_put_contents("$dir/mac.tmp", $raw); rename("$dir/mac.tmp", "$dir/mac.json");
+    return $s['queue'];
+  });
+  $queue === null ? rz_reply(409, ['error' => 'an old copy, or the clock on the Mac is wrong']) : rz_reply(200, ['queue' => $queue]);
+}
+
+// --- the page ---
+// SameSite=Strict already keeps other sites out; the Origin check says it twice.
+$from = parse_url((string) ($_SERVER['HTTP_ORIGIN'] ?? ''));
+if (($from['host'] ?? '') . (isset($from['port']) ? ':' . $from['port'] : '') !== ($_SERVER['HTTP_HOST'] ?? '-')) rz_reply(403, ['error' => 'wrong site']);
+$d = strlen($raw) <= 200000 ? json_decode($raw, true) : null;
+if (!is_array($d)) rz_reply(400, ['error' => 'Invalid JSON']);
+$do = $d['do'] ?? '';
+
+if ($do === 'code') {
+  // ponytail: someone who knows the address can use up the 5 codes an hour. Add a limit per visitor if that ever happens.
+  if (hash_equals(RZ_TO, strtolower(rz_str($d, 'email')))) {
+    $code = desk_state(function (array &$s) {
+      $s['sent'] = array_values(array_filter($s['sent'] ?? [], fn($t) => $t > time() - 3600));
+      if (count($s['sent']) >= 5) return '';
+      $s['sent'][] = time();
+      $code = sprintf('%08d', random_int(0, 99999999));
+      $s['code'] = ['hash' => hash('sha256', $code), 'until' => time() + 600, 'tries' => 0];
+      return $code;
+    });
+    if ($code === '') rz_reply(429, ['error' => 'Five codes went out this hour already. Use the newest one, or try again later.']);
+    $nice = substr($code, 0, 4) . ' ' . substr($code, 4);
+    if (!rz_mail("Your Claude OS code: $nice", 'Sign in to Claude OS', ['Code' => $nice, 'Works for' => '10 minutes'], RZ_TO, 'Not you? Ignore this email. Nobody gets in without the code.')) rz_reply(502, ['error' => 'The email could not be sent. Try again in a minute.']);
+  }
+  rz_reply(200, ['ok' => true]);
+}
+
+if ($do === 'login') {
+  $code = (string) preg_replace('/\D/', '', rz_str($d, 'code'));
+  $token = desk_state(function (array &$s) use ($code) {
+    $c = $s['code'] ?? null;
+    if (!$c || $c['until'] < time() || $c['tries'] >= 5) return '';
+    $s['code']['tries']++;
+    if (!hash_equals($c['hash'], hash('sha256', $code))) return '';
+    unset($s['code']);
+    $token = bin2hex(random_bytes(32));
+    $s['in'] = array_filter($s['in'] ?? [], fn($until) => $until > time()) + [hash('sha256', $token) => time() + DESK_STAY];
+    return $token;
+  });
+  if ($token === '') rz_reply(401, ['error' => 'That code is wrong or too old. Ask for a new one.']);
+  setcookie(DESK_COOKIE, $token, ['expires' => time() + DESK_STAY, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Strict']);
+  rz_reply(200, ['ok' => true]);
+}
+
+$me = hash('sha256', (string) ($_COOKIE[DESK_COOKIE] ?? ''));
+if (!desk_state(fn(array &$s) => ($s['in'][$me] ?? 0) > time())) rz_reply(401, ['error' => 'Sign in first']);
+
+if ($do === 'data') {
+  $queue = desk_state(fn(array &$s) => $s['queue'] ?? []);
+  $mac = is_file("$dir/mac.json") ? file_get_contents("$dir/mac.json") : 'null';
+  header('Content-Type: application/json; charset=utf-8');
+  header('Cache-Control: no-store');
+  echo '{"queue":', json_encode($queue), ',"mac":', $mac, '}';
+  exit;
+}
+
+if ($do === 'logout') { // every device, so a lost phone is one tap from any other one
+  desk_state(function (array &$s) { $s['in'] = []; });
+  setcookie(DESK_COOKIE, '', ['expires' => 1, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Strict']);
+  rz_reply(200, ['ok' => true]);
+}
+
+$act = null;
+if ($do === 'note' && ($text = desk_text($d['text'] ?? '', 2000)) !== '') $act = ['text' => $text];
+if ($do === 'hide' && in_array($d['days'] ?? null, [-1, 0, 1, 7], true)) {
+  $keys = array_values((array) ($d['key'] ?? []));
+  if ($keys && count($keys) <= 500 && !array_filter($keys, fn($k) => !is_string($k) || strlen($k) > 400 || !preg_match('/^(ask|note|digest|gone):/', $k))) $act = ['key' => $keys, 'days' => $d['days']];
+}
+if (!$act) rz_reply(400, ['error' => 'Invalid action']);
+$ok = desk_state(function (array &$s) use ($do, $act) {
+  if (count($s['queue'] ?? []) >= 500) return false;
+  $s['queue'][] = ['id' => bin2hex(random_bytes(16)), 'at' => (int) (microtime(true) * 1000), 'do' => $do] + $act;
+  return true;
+});
+$ok ? rz_reply(200, ['ok' => true]) : rz_reply(429, ['error' => 'Too much is waiting for the Mac. Open Desk there first.']);

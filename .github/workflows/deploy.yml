@@ -49,6 +49,7 @@ jobs:
           node src/lib/builds-core.test.ts
           node src/lib/apply-core.test.ts
           php tests/api.test.php
+          node tests/desk.test.mjs
           node scripts/check-articles.mjs
           npm run build
           test -f dist/.htaccess && test -f dist/blog/meta-ads-seven-rules/index.html
@@ -118,7 +119,8 @@ jobs:
           # The HTML is the app shell, so check the <title>s: each preview page carries its own.
           for check in "/|Agentic marketer" "/about|Agentic marketer" "/blog|Blog | Rihards Zeila" \
                        "/blog/meta-ads-seven-rules|seven rules" "/retreats|The Season Residency" \
-                       "/tools|Internal tools" "/tools/invoices|stonksms.lovable.app" "/tools/video|motorportraits.art/admin/video"; do
+                       "/tools|Internal tools" "/tools/invoices|stonksms.lovable.app" "/tools/video|motorportraits.art/admin/video" \
+                       "/tools/claude-os|<title>Desk" "/tools/claude-os/login|Email me a code"; do
             path=${check%%|*}; want=${check#*|}; code=$(get "$path")
             if [ "$code" = "202" ]; then echo "::warning::SiteGround's bot challenge answered $path; check it from a normal network."; continue; fi
             if [ "$code" = "200" ] && grep -qF "$want" /tmp/page; then echo "ok $path"; else echo "::error::$path returned $code without \"$want\""; fail=1; fi
@@ -143,6 +145,9 @@ jobs:
           esac
           helper=$(curl -sk --max-time 20 --resolve "rihardszeila.com:443:$ip" -o /dev/null -w '%{http_code}' https://rihardszeila.com/api/_rz.php)
           case "$helper" in 403|404) echo "ok /api/_rz.php is not served ($helper)";; 202) echo "::warning::bot challenge on /api/_rz.php";; *) echo "::error::/api/_rz.php gave $helper"; fail=1;; esac
+          # Claude OS: without a sign-in the data endpoint must answer 401, whatever else happens.
+          desk=$(curl -sk --max-time 20 --resolve "rihardszeila.com:443:$ip" -o /dev/null -w '%{http_code}' -H 'Origin: https://rihardszeila.com' -d '{"do":"data"}' https://rihardszeila.com/api/desk.php)
+          case "$desk" in 401) echo "ok /api/desk.php is locked";; 202) echo "::warning::bot challenge on /api/desk.php";; *) echo "::error::/api/desk.php gave $desk without a sign-in"; fail=1;; esac
           # The Latvian mirror was removed (21 Nov 2026): old /lv links must 301 to the English page.
           lv=$(curl -sk --max-time 20 --resolve "rihardszeila.com:443:$ip" -o /dev/null -w '%{http_code} %{redirect_url}' https://rihardszeila.com/lv/about)
           case "$lv" in

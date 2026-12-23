@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sign in | Claude OS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/tools/tools.css" />
+    <style>
+      .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:100dvh}
+      .side{display:flex;flex-direction:column;justify-content:center;padding:48px max(24px,8vw)}
+      .side>*{width:100%;max-width:384px}
+      .side .rule{width:48px}.side svg{width:40px;height:40px;margin-bottom:28px}
+      h1{font-size:32px}.rule{margin:16px 0}
+      form{margin-top:28px;display:grid;gap:8px}[hidden]{display:none!important}
+      label{color:#fff;font-size:14px}
+      input{height:48px;padding:0 14px;border:1px solid #2a2a36;border-radius:6px;background:#0c0c12;color:#fff;font:400 16px Poppins,system-ui,sans-serif}
+      #code{font-size:22px;letter-spacing:.14em;font-variant-numeric:tabular-nums}
+      button{height:48px;margin-top:12px;border:0;border-radius:6px;background:#fff;color:#060609;font:700 15px Poppins,system-ui,sans-serif;cursor:pointer;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+      button:active{transform:scale(.98)}button:disabled{opacity:.55;cursor:default}
+      button.plain{justify-self:start;height:44px;margin:0;padding:0;background:none;color:#a3a3a3;font-weight:400;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+      p{margin:0;color:#a3a3a3}#say{min-height:26px;margin-top:14px;font-size:14px}#say.bad{color:#ff8a75}
+      .art{display:grid;place-items:center;background:#0c0c12;border-left:1px solid #23232e;overflow:hidden}
+      .art svg{width:min(76%,560px)}
+      @media(hover:hover){button:hover:enabled:not(.plain){background:#e5e5e5}.plain:hover{color:#fff}}
+      @media(max-width:860px){.in{grid-template-columns:1fr}.art{display:none}.side{justify-content:start;padding-top:72px}.side>*{max-width:none}}
+    </style>
+  </head>
+  <body>
+    <div class="in">
+      <main class="side" style="margin:0;max-width:none">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x=".5" y=".5" width="39" height="39" rx="7.5" fill="#0c0c12" stroke="#2a2a36" /><circle cx="20" cy="20" r="10.5" stroke="#22d3ee" stroke-width="1.5" /><circle cx="20" cy="20" r="3.5" fill="#22d3ee" /></svg>
+        <h1>Claude OS</h1>
+        <span class="rule" aria-hidden="true"></span>
+        <p>What waits on me, from any device.</p>
+        <form id="f1"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required autofocus /><button>Email me a code</button></form>
+        <form id="f2" hidden><label for="code">Code from the email</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="9" required /><button>Sign in</button><button type="button" class="plain" id="again">Use another email or get a new code</button></form>
+        <p id="say" role="status"></p>
+      </main>
+      <div class="art" aria-hidden="true"><svg id="art" viewBox="0 0 400 400" fill="none"></svg></div>
+    </div>
+    <script>
+      const $ = (i) => document.getElementById(i);
+      const say = (t, bad) => { $('say').textContent = t; $('say').className = bad ? 'bad' : ''; };
+      const post = async (b) => {
+        const r = await fetch('/api/desk.php', { method: 'POST', body: JSON.stringify(b) }), j = await r.json().catch(() => ({}));
+        if (r.status !== 200) throw new Error(j.error || 'The site did not answer (' + r.status + '). Try again in a minute.');
+      };
+      const send = (form, work) => form.onsubmit = async (e) => {
+        e.preventDefault(); const b = form.querySelector('button'); b.disabled = true; say('');
+        try { await work(); } catch (x) { say(x.message, true); } finally { b.disabled = false; }
+      };
+      const show = (second) => { $('f1').hidden = second; $('f2').hidden = !second; $(second ? 'code' : 'email').focus(); };
+      send($('f1'), async () => { await post({ do: 'code', email: $('email').value }); show(true); say('If that is the owner’s address, a code is in the inbox now. It works for 10 minutes.'); });
+      send($('f2'), async () => { await post({ do: 'login', code: $('code').value }); location.replace('/tools/claude-os'); });
+      $('again').onclick = () => { $('code').value = ''; say(''); show(false); };
+      // Already signed in: straight through.
+      post({ do: 'data' }).then(() => location.replace('/tools/claude-os'), () => {});
+      // The dial from the page itself: 60 ticks, twelve questions, one of them next.
+      const add = (t, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); $('art').append(e); };
+      const at = (deg, r) => [200 + Math.cos(deg * Math.PI / 180) * r, 200 + Math.sin(deg * Math.PI / 180) * r];
+      add('circle', { cx: 200, cy: 200, r: 170, stroke: '#2a2a36' });
+      for (let i = 0; i < 60; i++) { const [x1, y1] = at(i * 6, 158), [x2, y2] = at(i * 6, 150); add('line', { x1, y1, x2, y2, stroke: '#3a3a48' }); }
+      for (let i = 0; i < 160; i++) { const [cx, cy] = at(i * 137.508, 9.5 * Math.sqrt(i + 4)); add('circle', { cx, cy, r: i % 9 ? 1.5 : 2.6, fill: i % 9 ? '#4a4a5a' : '#fff' }); }
+      for (let i = 0; i < 12; i++) { const [cx, cy] = at(i * 30 - 90, 170); add('circle', { cx, cy, r: 11, fill: i ? '#0c0c12' : '#22d3ee', stroke: i ? '#4a4a5a' : '#22d3ee', 'stroke-width': 1.5 }); }
+    </script>
+  </body>
+</html>
