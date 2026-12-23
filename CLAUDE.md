@@ -108,6 +108,12 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
     updates as the same screenshot cards the build log uses (`BuildCard` in `BuildParts.tsx`), lazy-loaded in its
     own chunk. Keep it to three.
   - The daily scheduled task `build-log-daily` (21:45) writes new entries in the vault, syncs, pushes, republishes the private "Build backlog" artifact and adds Notion idea rows.
+- `/tools`, `/tools/invoices`, `/tools/video`: added 2026-12-23, the owner's list of internal tools. Plain files in
+  `public/tools/`, outside the React app, so the public bundle never mentions them. **Unlisted**: noindex, not in the nav or
+  sitemap. The two tool pages show an app in a full-screen frame; each app keeps its own server and sign-in: Invoices is
+  `stonksms.lovable.app` (repo Invoices), the video tool is the store platform's `/admin/video`, which names this domain in
+  its `frame-ancestors` (`netlify.toml` there). To add a tool: a line in
+  `tools/index.html` and, for a frame, a copy of `tools/invoices/index.html`.
 - `src/components/ui/` is stock shadcn — don't hand-edit, regenerate.
 
 ## Languages
