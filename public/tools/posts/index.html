@@ -349,9 +349,9 @@
   }
 
   const READ_FIX = {
-    not_connected: ["Notion isn't connected", "The site has no working Notion key. Set the NOTION_TOKEN secret and run the deploy again; the steps are under /tools/posts in the site's CLAUDE.md."],
-    not_found: ["The site's Notion key can't see the calendar", "In Notion, open the Notes & Documents database, then ••• → Connections, and add the same integration the key belongs to."],
-    refused: ["Notion refused to show the calendar", "The integration needs the Read content and Update content capabilities."],
+    not_connected: ["Notion isn't connected", "The Notion key is missing or has expired. Make a new personal access token in Notion, then ask Claude for the command that saves it."],
+    not_found: ["The site's Notion key can't see the calendar", "The key has to belong to someone who can open the Notes & Documents database in Notion."],
+    refused: ["Notion refused to show the calendar", "The key needs permission to read and update content."],
   };
 
   function onReadError(e) {

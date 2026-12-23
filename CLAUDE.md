@@ -129,9 +129,9 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   - `public/api/posts.php` talks to Notion: `list`, `page`, `props` (Approved, Post Ready, Archived, the date, the name) and
     `text`. The calendar is a view of his whole notes database, so every call first checks that the row has a Day Type.
   - Sign-in is Claude OS's: `posts.php` only reads `rz-desk/state.json`, and the login page sends him back with `?to=posts`.
-  - **Notion key:** the repo secret `NOTION_TOKEN`, an internal integration that can see "Notes & Documents" (Read and Update
-    content). He copies it from notion.so/profile/integrations and runs `gh secret set NOTION_TOKEN`, then
-    `gh workflow run deploy.yml`. Never paste it in chat.
+  - **Notion key:** the repo secret `NOTION_TOKEN`, since 2026-12-23 his Notion personal access token. **It expires** (at most a
+    year after it was made); the page then says "Notion isn't connected". He makes a new one, copies it and runs
+    `pbpaste | tr -d '[:space:]' | gh secret set NOTION_TOKEN && gh workflow run deploy.yml`. Never paste it in chat.
   - Approving an English row also sends its Latvian text (n8n `LUPj14M7Vs1zOEOr`), unless the row is marked EN only.
   - Tests: `node tests/post-desk.test.mjs` (core.js), `node tests/posts.test.mjs` (the endpoint, against the stand-in
     Notion in `tests/fake-notion.mjs`; needs php).
