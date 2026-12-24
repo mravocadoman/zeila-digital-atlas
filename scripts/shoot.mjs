@@ -11,6 +11,7 @@ const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chro
   "--headless=new", "--remote-debugging-port=9333", "--hide-scrollbars", "--disable-gpu",
   `--user-data-dir=${mkdtempSync(join(tmpdir(), "shoot-"))}`, "about:blank",
 ], { stdio: "ignore" });
+process.on("exit", () => chrome.kill()); // never leave Chrome running if the script fails
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let ws;
