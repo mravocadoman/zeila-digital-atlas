@@ -56,6 +56,7 @@ try {
   // Claude's first request has no token: the 401 leads it to who signs it in, and every address it is given matches the next.
   const first = await rpc('initialize', {}, { authorization: '' });
   assert.equal(first.status, 401); assert.doesNotMatch(first.headers.get('www-authenticate'), /invalid_token/);
+  assert.doesNotMatch(first.headers.get('www-authenticate'), /\.php"/); // SiteGround answers 403 to anything .php under /.well-known
   const meta = await ask(new URL(/resource_metadata="([^"]+)"/.exec(first.headers.get('www-authenticate'))[1]).pathname);
   assert.deepEqual([meta.json.resource, meta.json.authorization_servers], [RESOURCE, [site]]);
   const as = (await ask('/.well-known/oauth-authorization-server')).json;

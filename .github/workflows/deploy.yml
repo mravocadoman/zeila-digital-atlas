@@ -157,8 +157,10 @@ jobs:
             case "$code" in 401) echo "ok $api is locked";; 202) echo "::warning::bot challenge on $api";; *) echo "::error::$api gave $code without a sign-in"; fail=1;; esac
           done
           # The Post Desk connector: Claude finds its sign-in, and a made-up token is refused as one (so the header reaches PHP).
-          code=$(curl -sk --max-time 20 --resolve "rihardszeila.com:443:$ip" -o /tmp/page -w '%{http_code}' https://rihardszeila.com/.well-known/oauth-authorization-server)
-          case "$code" in 200) grep -q '"issuer"' /tmp/page && echo "ok the connector's sign-in is found" || { echo "::error::/.well-known/oauth-authorization-server is not the connector's"; fail=1; };; 202) echo "::warning::bot challenge on /.well-known";; *) echo "::error::/.well-known/oauth-authorization-server gave $code"; fail=1;; esac
+          for check in 'oauth-protected-resource|"resource"' 'oauth-authorization-server|"issuer"'; do
+            at=/.well-known/${check%%|*}; code=$(get "$at")
+            case "$code" in 200) grep -qF "${check#*|}" /tmp/page && echo "ok $at" || { echo "::error::$at is not the connector's"; fail=1; };; 202) echo "::warning::bot challenge on $at";; *) echo "::error::$at gave $code"; fail=1;; esac
+          done
           code=$(curl -sk --max-time 20 --resolve "rihardszeila.com:443:$ip" -o /dev/null -D /tmp/head -w '%{http_code}' -H 'Authorization: Bearer made-up' -d '{}' https://rihardszeila.com/api/mcp.php)
           case "$code" in 401) grep -qi 'invalid_token' /tmp/head && echo "ok /api/mcp.php is locked" || { echo "::error::/api/mcp.php never saw the Authorization header"; fail=1; };; 202) echo "::warning::bot challenge on /api/mcp.php: Claude's servers may meet it too";; *) echo "::error::/api/mcp.php gave $code for a made-up token"; fail=1;; esac
           # The Latvian mirror was removed (21 Nov 2026): old /lv links must 301 to the English page.

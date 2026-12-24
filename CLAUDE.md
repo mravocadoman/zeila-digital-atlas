@@ -162,7 +162,8 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
       name. Only the owner's devices can say yes. Hashes of what was given out are in `rz-desk/connect.json`; an hour for an
       access token, 90 days since the last use for the connection. "Sign out everywhere" does not end it, "Disconnect Claude" does.
     - `_posts.php` repeats `core.js`'s text rules in PHP. `node tests/connect.test.mjs` fails when the two differ, so change both.
-    - `.htaccess` maps the two `/.well-known/oauth-*` addresses and passes the `Authorization` header to PHP.
+    - `.htaccess` maps the two `/.well-known/oauth-*` addresses and passes the `Authorization` header to PHP. SiteGround refuses
+      any address under `/.well-known` that ends in `.php`, so the lookup address carries no path.
     - If Claude suddenly cannot reach it, suspect SiteGround's bot challenge (a 202): it met GitHub's servers on 2 of 11 deploys.
   - Tests: `node tests/post-desk.test.mjs` (core.js), `node tests/posts.test.mjs` (the endpoint, against the stand-in
     Notion in `tests/fake-notion.mjs`; needs php).

@@ -113,7 +113,7 @@ $site = getenv('RZ_SITE') ?: 'https://rihardszeila.com'; // the getenv() is for 
 if (!in_array($_SERVER['HTTP_ORIGIN'] ?? '', ['', $site, 'https://claude.ai', 'https://claude.com'], true)) rz_reply(403, ['error' => 'wrong site']);
 $bearer = preg_match('/^Bearer (\S+)$/i', (string) ($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? ''), $m) ? $m[1] : '';
 if ($bearer === '' || !mcp_let_in($bearer)) {
-  header("WWW-Authenticate: Bearer resource_metadata=\"$site/.well-known/oauth-protected-resource/api/mcp.php\"" . ($bearer === '' ? '' : ', error="invalid_token"'));
+  header("WWW-Authenticate: Bearer resource_metadata=\"$site/.well-known/oauth-protected-resource\"" . ($bearer === '' ? '' : ', error="invalid_token"'));
   rz_reply(401, ['error' => 'unauthorized']);
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { header('Allow: POST'); rz_reply(405, ['error' => 'POST only']); }
