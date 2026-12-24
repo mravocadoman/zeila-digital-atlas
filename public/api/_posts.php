@@ -299,7 +299,7 @@ function zernio(string $method, string $path, ?array $body = null, string $once 
   return [$status, is_array($j) ? $j : []];
 }
 function posts_words(int $status, array $j): string {
-  if (($j['code'] ?? '') === 'INBOX_REQUIRED') return "Zernio's plan has no Inbox, which answering comments needs.";
+  if (($j['code'] ?? '') === 'INBOX_REQUIRED') return "Zernio's plan does not include answering comments (its Inbox). Switch the plan at zernio.com/dashboard/billing, or take the keyword out.";
   if ($status === 401 || $status === 403) return 'Zernio did not accept the key.';
   if ($status === 0 || $status === 429 || $status >= 500 || ($j['code'] ?? '') === 'idempotency_conflict') return 'Zernio did not answer.';
   return 'Zernio said: ' . mb_substr(is_string($j['error'] ?? null) ? $j['error'] : "error $status", 0, 300);
@@ -454,6 +454,12 @@ function posts_sync(string $id, bool $on = true, bool $again = false, bool $look
 }
 function posts_approve(string $id, int $rev): array {
   if (posts_key() === '') throw new PostsError(503, 'no_zernio');
+  // A text that promises a guide goes nowhere while Zernio refuses to send guides. No answer at all is no refusal: that is tried again later.
+  $p = posts_get($id);
+  if (posts_answer($p, 'facebook') && !posts_problems($p)) {
+    [$st, $j] = zernio('GET', '/comment-automations?profileId=' . POSTS_PROFILE);
+    if ($st >= 400 && $st < 500 && $st !== 429) throw new PostsError(409, 'not_ready', ['problems' => [posts_words($st, $j)]]);
+  }
   posts_store(function (array &$s) use ($id, $rev) {
     $p = &$s['posts'][posts_at($s, $id)];
     if ($p['trashed']) throw new PostsError(409, 'trashed');

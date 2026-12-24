@@ -9,7 +9,7 @@ import http from 'node:http';
 const ACCOUNTS = { facebook: '6aea59096a9b93d45b932f73', instagram: '6aea5a7f4852e070c49e3d09', linkedin: '6aea59d52f4c6a11c0bc9821' }; // Mārketinga Skola's
 
 export function fakeZernio(key = 'test-key') {
-  const log = [], posts = new Map(), dms = new Map(), keys = new Map(), state = { fail: 0, failOn: '', failAt: '', loseDm: false, rejectDm: '', lose: false, losePut: false, reject: '', loose: false };
+  const log = [], posts = new Map(), dms = new Map(), keys = new Map(), state = { fail: 0, failOn: '', failAt: '', loseDm: false, rejectDm: '', noInbox: false, lose: false, losePut: false, reject: '', loose: false };
   let n = 0;
   const print = (b) => JSON.stringify([b.platforms[0].accountId, b.content, b.mediaItems ?? []]);
   const show = (id) => { const p = posts.get(id); return { _id: id, content: p.body.content, status: p.status, scheduledFor: p.body.scheduledFor,
@@ -23,6 +23,7 @@ export function fakeZernio(key = 'test-key') {
     if (req.headers.authorization !== 'Bearer ' + key) return send(401, { error: 'Unauthorized' });
     if (state.fail && (!state.failOn || state.failOn === req.method) && (!state.failAt || state.failAt === what)) return send(state.fail, { error: 'down' });
     if (what === 'comment-automations') {
+      if (state.noInbox) return send(403, { error: 'Inbox access required. Switch to pay-per-account billing', code: 'INBOX_REQUIRED', trialAvailable: false }); // the real answer on 2026-12-24
       if (req.method === 'GET') return send(200, { success: true, automations: [...dms].map(([k, a]) => ({ id: k, ...a })) });
       if (id && !dms.has(id)) return send(404, { error: 'Automation not found' });
       if (req.method === 'DELETE') { dms.delete(id); return send(200, { success: true }); }
