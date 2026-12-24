@@ -110,16 +110,29 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   - The daily scheduled task `build-log-daily` (21:45) writes new entries in the vault, syncs, pushes, republishes the private "Build backlog" artifact and adds Notion idea rows.
 - `/tools`, `/tools/invoices`, `/tools/video`: added 2026-12-23, the owner's list of internal tools. Plain files in
   `public/tools/`, outside the React app, so the public bundle never mentions them. **Unlisted**: noindex, not in the nav or
-  sitemap. The two tool pages show an app in a full-screen frame; each app keeps its own server and sign-in: Invoices is
+  sitemap. The two tool pages show an app in a full-screen frame, each on its own server: Invoices is
   `stonksms.lovable.app` (repo Invoices), the video tool is the store platform's `/admin/video`, which names this domain in
-  its `frame-ancestors` (`netlify.toml` there). To add a tool: a line in
-  `tools/index.html` and, for a frame, a copy of `tools/invoices/index.html`.
+  its `frame-ancestors` (`netlify.toml` there).
+- **One sign-in for all of them** (2026-12-24, he asked: "unified login for me as admin in all portals", "remember the
+  device", and one editor with the video tool only). `/tools/claude-os/login?to=<tool>` takes the email and password of the
+  portrait stores' staff login; `desk.php` checks them with that Supabase project and keeps nothing of them. `DESK_EMAIL` is
+  the owner and gets everything; any other staff member gets `/tools/video` and never sees the rest. A code by email is the
+  owner's way in without the password. A device stays signed in for 90 days after its last use.
+  - `tools.js` runs on the list and the framed tools: sends people without a sign-in to the login, shows staff only their
+    tool, and signs the framed app in. The app asks for it by `postMessage`; `desk.php` (`pass`) then sends the app's server a
+    request signed with `rz-desk/pass.pem` and gets a one-time token back. That key was made on the server and never left it;
+    `{"do":"key"}` prints the public half, which is written into `staff-pass` in the store platform and `src/lib/tools-pass.ts`
+    in Invoices. If `rz-desk/` is ever lost, a new key is made: put its public half in both.
+  - Devices are in `rz-desk/state.json`: `in` is the owner's (`posts.php` reads it), `staff` everyone else's. Never put a
+    staff device in `in`.
+  - To add a tool: a line in `tools/index.html` with its name in the login page's list, and, for a frame, a copy of
+    `tools/invoices/index.html`, an entry in `DESK_PASS` and the two halves in the app (`tools-session.ts`, `staff-pass`).
 - `/tools/claude-os` (added 2026-12-23, he chose to have it online): Desk, the page that runs on his Mac at
   `http://localhost:47620` (`~/Claude code repos/Desk`). `index.html` and `voice.js` here are **copies**; edit them in the Desk
   folder and run `cp index.html ../"Rihards Zeila"/public/tools/claude-os/ && cp voice.mjs ../"Rihards Zeila"/public/tools/claude-os/voice.js`.
   The page files are public and hold no data. The data goes through `public/api/desk.php`: the Mac uploads a signed copy every
-  two minutes and takes back what he did online; he signs in with a one-time code mailed to `DESK_EMAIL` in `desk.php`
-  (rihards@marketingaskola.lv, as on his other tools; the forms still mail `RZ_TO`). It is stored in `rz-desk/`
+  two minutes and takes back what he did online; he signs in as above (`DESK_EMAIL` in `desk.php` is
+  rihards@marketingaskola.lv; the forms still mail `RZ_TO`). It is stored in `rz-desk/`
   above the web root. Never put session data in this repo or in `public/`. Test: `node tests/desk.test.mjs` (needs php).
 - `/tools/posts` (added 2026-12-23, moved here from a claude.ai artifact): Post Desk, where he reads, edits, approves and
   dates the LinkedIn and Mārketinga Skola posts. The posts live in the Notion Content Calendar; nothing is stored here, and
