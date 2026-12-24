@@ -55,9 +55,11 @@ function import_plain(string $s): string {
 }
 function import_post(array $set, array $more = []): array { return array_replace(posts_new($set), $more); }
 
+function posts_moved(): bool { return posts_store(fn(array &$s) => !empty($s['moved'])); }
+
 function posts_import(): int {
   set_time_limit(280);
-  if (is_file(posts_dir() . '/posts.json')) throw new PostsError(409, 'moved_already');
+  if (posts_moved()) throw new PostsError(409, 'moved_already');
   if (posts_key() === '') throw new PostsError(503, 'no_zernio');
   $all = [];
   foreach (import_rows(IMPORT_POSTS, ['filter' => ['and' => [['property' => 'Day Type', 'select' => ['is_not_empty' => true]], ['property' => 'Archived', 'checkbox' => ['equals' => false]]]]]) as $r) {
@@ -77,10 +79,16 @@ function posts_import(): int {
       if ($st === 404) continue; // sent or deleted by hand meanwhile
       if ($st !== 200) throw new PostsError(503, 'zernio');
       $p['zernio'][$net] = $e = posts_stand(['id' => $id, 'status' => '', 'try' => 1], $j['post']);
+      if ($e['status'] === 'scheduled') { // by hand, so that day counts
+        $on = (new DateTimeImmutable($j['post']['scheduledFor']))->setTimezone(new DateTimeZone('Europe/Riga'));
+        $p = array_replace($p, ['approved' => true, 'date' => $on->format('Y-m-d'), 'time' => $on->format('H:i')]);
+      }
       $parts = array_column($j['post']['platforms'][0]['platformSpecificData']['threadItems'] ?? [], 'content');
-      $p = array_replace($p, $net === 'linkedin' ? ['text' => $j['post']['content'], 'media' => array_column($j['post']['mediaItems'], 'url')] : [$net => $parts], $e['status'] === 'scheduled' ? ['approved' => true] : [], $e['status'] === 'published' ? ['sent' => true, 'approved' => true] : []);
+      $p = array_replace($p, $net === 'linkedin' ? ['text' => $j['post']['content'], 'media' => array_column($j['post']['mediaItems'], 'url')] : [$net => $parts], $e['status'] === 'published' ? ['sent' => true, 'approved' => true] : []);
     }
     if ($p['zernio']) $p['networks'] = array_keys($p['zernio']);
+    // Still only drafts there is as it should be. If some were scheduled, the others say they will not go out, and wait for "Try again".
+    foreach ($p['zernio'] as $net => $e) if ($p['approved']) $p['zernio'][$net]['hash'] = posts_hash($p, $net); else unset($p['zernio'][$net]['error']);
     $all[] = $p;
     if (!$sent && empty($r['EN only']) && empty($r['LV Posted']) && $lv['text'] !== '') $all[] = import_post($lv); // its Latvian version is a post of its own now
   }
@@ -88,6 +96,6 @@ function posts_import(): int {
     if (!in_array($r['Status'] ?? '', ['Idea', 'Needs you', 'Drafting'], true)) continue;
     $all[] = import_post(['kind' => 'idea', 'title' => mb_substr($r['Idea'], 0, 300), 'notes' => trim(implode("\n\n", array_filter([$r['Notes'] ?? '', $r['Verdict'] ?? '', $r['Your words'] ?? ''])))]);
   }
-  posts_store(function (array &$s) use ($all) { if ($s['posts']) throw new PostsError(409, 'moved_already'); $s['posts'] = $all; });
+  posts_store(function (array &$s) use ($all) { if (!empty($s['moved'])) throw new PostsError(409, 'moved_already'); $s = ['posts' => [...$all, ...$s['posts']], 'moved' => true]; });
   return count($all);
 }

@@ -241,6 +241,9 @@ function posts_payload(array $p, string $net): array {
   ];
 }
 
+/** What was last sent is kept as this, so a change that did not arrive shows. */
+function posts_hash(array $p, string $net): string { return hash('sha256', json_encode(posts_payload($p, $net))); }
+
 // --- Zernio ---
 
 function posts_key(): string { $k = getenv('RZ_ZERNIO_KEY'); return $k === false ? rz_secret('ZERNIO_API_KEY') : $k; }
@@ -249,7 +252,7 @@ function posts_key(): string { $k = getenv('RZ_ZERNIO_KEY'); return $k === false
 function zernio(string $method, string $path, ?array $body = null, string $once = ''): array {
   $ch = curl_init((getenv('RZ_ZERNIO_URL') ?: 'https://zernio.com/api') . "/v1/posts$path");
   curl_setopt_array($ch, [
-    CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30,
+    CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => isset($body['publishNow']) || str_ends_with($path, '/retry') ? 90 : 30, // sending it out now takes longer
     CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . posts_key(), 'Content-Type: application/json', ...($once ? ["Idempotency-Key: $once"] : [])],
   ]);
   if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
@@ -264,55 +267,71 @@ function posts_words(int $status, array $j): string {
   if ($status === 0 || $status === 429 || $status >= 500 || ($j['code'] ?? '') === 'idempotency_conflict') return 'Zernio did not answer.';
   return 'Zernio said: ' . mb_substr(is_string($j['error'] ?? null) ? $j['error'] : "error $status", 0, 300);
 }
-/** Where a post stands on its network, from Zernio's answer. */
+/** Zernio no longer has the post. Its other 404s are about the account. */
+function posts_gone(int $status, array $j): bool { return $status === 404 && !in_array($j['code'] ?? '', ['account_not_found', 'user_not_found'], true); }
+/** Where a post stands on its network, from Zernio's answer. Anything but on its way or out is an error: Zernio stops a post when an account comes loose. */
 function posts_stand(array $e, array $post): array {
   $on = $post['platforms'][0] ?? [];
   unset($e['error'], $e['url'], $e['unsure']);
   $e['id'] = $post['_id'] ?? $e['id'];
   $e['status'] = $post['status'] ?? $e['status'];
+  $e['extra'] = array_values(array_intersect(['threadItems', 'firstComment', 'documentTitle'], array_keys(array_filter($on['platformSpecificData'] ?? []))));
   if ($e['status'] === 'published') $e['url'] = (string) ($on['platformPostUrl'] ?? '');
-  if ($e['status'] === 'failed') $e['error'] = mb_substr((string) ($on['errorMessage'] ?? 'The network refused it.'), 0, 300);
+  elseif ($e['status'] === 'failed') $e['error'] = mb_substr((string) ($on['errorMessage'] ?? 'The network refused it.'), 0, 300);
+  elseif (!in_array($e['status'], ['scheduled', 'publishing'], true)) $e['error'] = "Zernio stopped it ($e[status]), so it will not go out. Check that the account is still connected there.";
   return $e;
 }
 function posts_look(array $e): array {
   [$st, $j] = zernio('GET', "/$e[id]");
-  if ($st === 404) return ['status' => '', 'try' => $e['try'] + 1, 'error' => 'It is no longer in Zernio.'];
+  if (posts_gone($st, $j)) return ['status' => '', 'try' => $e['try'] + 1, 'error' => 'It is no longer in Zernio.'] + array_intersect_key($e, ['hash' => 1]);
   return $st === 200 ? posts_stand($e, $j['post'] ?? []) : ['error' => posts_words($st, $j)] + $e;
 }
-/** Makes one network's post in Zernio what it is here. $e is what is known of it there: id, status, hash of what was sent, error. */
-function posts_send(array $p, string $net, array $e): array {
+/**
+ * Makes one network's post in Zernio what it is here. $e is what is known of it there: id, status, hash of what was sent, error.
+ * $again: "Try again" was pressed. Only then is one that failed or was stopped sent once more, as it may be out already.
+ * $look: ask Zernio how it stands even when nothing changed.
+ */
+function posts_send(array $p, string $net, array $e, bool $again, bool $look): array {
   if ($problem = posts_problem($p, $net)) return ['error' => $problem] + $e;
-  $body = posts_payload($p, $net); $hash = hash('sha256', json_encode($body));
+  $body = posts_payload($p, $net); $hash = posts_hash($p, $net); $same = ($e['hash'] ?? '') === $hash;
+  $went = fn(array $e): array => $e['status'] === 'published' && !$same ? ['old' => true] + $e : $e; // what went out is not what is written here
   if (posts_slot($p) <= posts_now()) {
-    // Its time has passed. Only one that Zernio tried and could not deliver is sent again, never one that may be out already.
     if (!isset($e['id'])) return ['error' => 'Its time passed and Zernio never confirmed it. Look at the network first, then take the approval back and pick a new day.'] + $e;
-    if ($e['status'] !== 'failed') return posts_look($e);
-    if (($e['hash'] ?? '') !== $hash) {
-      [$st, $j] = zernio('PUT', "/$e[id]", array_diff_key($body, ['isDraft' => 1, 'scheduledFor' => 1, 'timezone' => 1]));
-      if ($st !== 200) return ['error' => posts_words($st, $j)] + $e;
-      $e['hash'] = $hash;
+    if ($e['status'] !== 'failed') return $went(posts_look($e));
+    if (!$again) return $e;
+    if ($same) {
+      [$st, $j] = zernio('POST', "/$e[id]/retry");
+      return $st >= 200 && $st < 300 && isset($j['post']) ? posts_stand($e, $j['post']) : ['error' => posts_words($st, $j)] + $e;
     }
-    [$st, $j] = zernio('POST', "/$e[id]/retry");
-    return $st >= 200 && $st < 300 && isset($j['post']) ? posts_stand($e, $j['post']) : ['error' => posts_words($st, $j)] + $e;
-  }
-  if (isset($e['id']) && ($e['hash'] ?? '') === $hash && empty($e['error'])) return $e;
-  $put = function (array $e) use ($body, $hash): array {
+    $e = posts_unsend($p, $net, $e);
+    if (isset($e['id'])) return $went($e);
+    $body = ['publishNow' => true] + array_diff_key($body, ['isDraft' => 1, 'scheduledFor' => 1]);
+  } elseif ($same && (!$again || $e['status'] === 'scheduled')) return isset($e['id']) && ($look || isset($e['error'])) ? posts_look($e) : $e;
+  $before = fn(array $e): array => isset($e['error']) ? ['error' => rtrim($e['error'], '.') . '. What Zernio has is from before this change.'] + $e : $e;
+  $put = function (array $e) use ($body, $hash, $before): array {
     [$st, $j] = zernio('PUT', "/$e[id]", $body);
-    return $st === 404 ? ['status' => '', 'try' => $e['try'] + 1] : ($st === 200 ? ['hash' => $hash] + posts_stand($e, $j['post'] ?? []) : ['error' => posts_words($st, $j)] + $e);
+    if (posts_gone($st, $j)) return ['status' => '', 'try' => $e['try'] + 1];
+    if ($st === 0 || $st >= 500) unset($e['hash']); // it may have arrived: what is there is not known
+    return $st === 200 ? ['hash' => $hash] + posts_stand($e, $j['post'] ?? []) : $before(['error' => posts_words($st, $j)] + $e);
   };
-  if (isset($e['id'])) { $e = $put($e); if (isset($e['id'])) return $e; }
+  if (isset($e['id'])) {
+    // A thread or a first comment that is no longer there might survive an update, so then the old one goes and a new one is made.
+    $e = array_diff($e['extra'] ?? [], array_keys($body['platforms'][0]['platformSpecificData'] ?? [])) ? $went($before(posts_unsend($p, $net, $e))) : $put($e);
+    if (isset($e['id'])) return $e;
+  }
   // Zernio answers the same key with the post it already made for a day, whatever the text, so a lost answer never makes two.
   if (($e['unsure'] ?? PHP_INT_MAX) < posts_now() - 82800) return ['error' => 'Zernio never confirmed it. Look there first, then take the approval back.'] + $e;
+  unset($e['hash']);
   [$st, $j] = zernio('POST', '', $body, "postdesk-$p[id]-$net-$e[try]");
   if ($st >= 200 && $st < 300 && isset($j['post']['_id'])) {
-    $e = ['hash' => $hash] + posts_stand($e, $j['post']);
-    return $st === 200 ? $put($e) : $e; // 200: the one from before, so bring it up to date
+    $e = posts_stand($e, $j['post']);
+    return $st === 200 ? $put($e) : ['hash' => $hash] + $e; // 200: the one from before, so bring it up to date
   }
   if ($there = $j['details']['existingPostId'] ?? $j['existingPostId'] ?? '') return ['error' => 'The same text is already going out on ' . POSTS_NAMES[$net] . ' within a day. Change the text or delete the other one.', 'try' => $e['try'] + 1] + $e;
   if ($st === 0 || $st === 409 || $st === 202 || $st >= 500) return ['error' => posts_words($st, $j), 'unsure' => $e['unsure'] ?? posts_now()] + $e;
   return ['error' => posts_words($st, $j), 'try' => $e['try'] + 1] + $e;
 }
-/** Takes one network's post out of Zernio. What comes back has an id only if it is still there. */
+/** Takes one network's post out of Zernio. What comes back has an id only if it is still there, or went out. */
 function posts_unsend(array $p, string $net, array $e): array {
   $none = ['status' => '', 'try' => $e['try'] + 1];
   if (!isset($e['id'])) {
@@ -322,28 +341,36 @@ function posts_unsend(array $p, string $net, array $e): array {
     if (!isset($j['post']['_id'])) return ['error' => posts_words($st, $j)] + $e;
     $e = ['id' => $j['post']['_id']] + $e;
   }
+  // Zernio accepts a delete while it is already sending, and the post still goes out. So look first.
+  [$st, $j] = zernio('GET', "/$e[id]");
+  if (posts_gone($st, $j)) return $none;
+  if ($st !== 200) return ['error' => posts_words($st, $j)] + $e;
+  $e = posts_stand($e, $j['post'] ?? []);
+  if ($e['status'] === 'published') return $e;
+  $left = (int) strtotime((string) ($j['post']['scheduledFor'] ?? '')) - posts_now();
+  if ($e['status'] === 'publishing' || $e['status'] === 'scheduled' && $left <= 60 && $left > -3600) return ['error' => 'It is going out right now. Look again in a minute.'] + $e;
   [$st, $j] = zernio('DELETE', "/$e[id]");
-  if ($st >= 200 && $st < 300 || $st === 404) return $none;
+  if ($st >= 200 && $st < 300 || posts_gone($st, $j)) return $none;
   return $st === 400 ? posts_look($e) : ['error' => posts_words($st, $j)] + $e;
 }
-/** Brings Zernio in line with a post: there while it is approved, gone once it is not. One at a time; each answer is kept at once. */
-function posts_sync(string $id, bool $on = true): array {
+/** Brings Zernio in line with a post: there while it is approved ($on), gone once it is not. One at a time; each answer is kept at once. */
+function posts_sync(string $id, bool $on = true, bool $again = false, bool $look = false): array {
   ignore_user_abort(true); // a closed tab must not leave it half done
   set_time_limit(300);
   $lock = fopen(posts_dir() . '/zernio.lock', 'c');
   flock($lock, LOCK_EX);
-  $p = posts_get($id); $left = false;
+  $p = posts_get($id); $why = '';
   $want = $on && $p['approved'] ? $p['networks'] : [];
   foreach (array_unique([...$want, ...array_keys($p['zernio'])]) as $net) {
     $e = ($p['zernio'][$net] ?? []) + ['status' => '', 'try' => 1];
     if ($e['status'] === 'published') continue;
-    $e = in_array($net, $want, true) ? posts_send($p, $net, $e) : posts_unsend($p, $net, $e);
-    if (!in_array($net, $want, true) && $e['status'] !== 'published' && (isset($e['id']) || isset($e['unsure']))) $left = true;
+    $e = in_array($net, $want, true) ? posts_send($p, $net, $e, $again, $look) : posts_unsend($p, $net, $e);
+    if (!in_array($net, $want, true) && $e['status'] !== 'published' && (isset($e['id']) || isset($e['unsure']))) $why = POSTS_NAMES[$net] . ': ' . ($e['error'] ?? 'it is still in Zernio.');
     posts_store(function (array &$s) use ($id, $net, $e) { $i = posts_at($s, $id); $s['posts'][$i]['zernio'][$net] = $e; if ($e['status'] === 'published') $s['posts'][$i]['sent'] = true; });
   }
-  if (!$on && !$left) posts_store(function (array &$s) use ($id) { $s['posts'][posts_at($s, $id)]['approved'] = false; });
+  if (!$on && $why === '') posts_store(function (array &$s) use ($id) { $s['posts'][posts_at($s, $id)]['approved'] = false; });
   fclose($lock);
-  if (!$on && $left) throw new PostsError(502, 'still_scheduled', ['post' => posts_view(posts_get($id))]);
+  if (!$on && $why !== '') throw new PostsError(502, 'still_scheduled', ['post' => posts_view(posts_get($id)), 'why' => $why]);
   return posts_get($id);
 }
 function posts_approve(string $id, int $rev): array {
@@ -364,15 +391,23 @@ function posts_trash(string $id): array {
   posts_sync($id, false);
   return posts_change($id, fn($p) => array_replace($p, ['trashed' => posts_now()]));
 }
-/** Asks Zernio how the posts whose time has come went, and settles the ones it never confirmed. */
-function posts_refresh(): array {
-  $due = array_filter(posts_list(), fn($p) => $p['approved'] && !$p['trashed'] && array_filter($p['zernio'], fn($e) => isset($e['unsure']) || isset($e['id']) && !in_array($e['status'], ['published', 'failed'], true) && posts_slot($p) <= posts_now()));
-  return array_map(fn($p) => posts_sync($p['id']), array_values(array_slice($due, 0, 10)));
+/** Whether one network of an approved post needs a look: it never got to Zernio, a change did not, it should be gone, or its time has come. */
+function posts_due(array $p, string $net, bool $all): bool {
+  $e = $p['zernio'][$net] ?? []; $status = $e['status'] ?? '';
+  if ($status === 'published') return false;
+  if (!in_array($net, $p['networks'], true)) return isset($e['id']) || isset($e['unsure']);
+  if (!isset($e['id'])) return isset($e['unsure']) || !isset($e['error']);
+  return in_array($status, ['scheduled', 'publishing'], true) && ($all || isset($e['error']) || posts_slot($p) <= posts_now() || ($e['hash'] ?? '') !== posts_hash($p, $net));
+}
+/** Asks Zernio how the posts whose time has come went, and brings over what did not arrive there before. $all: the ones still waiting too. */
+function posts_refresh(bool $all): array {
+  $due = array_filter(posts_list(), fn($p) => $p['approved'] && !$p['trashed'] && array_filter([...$p['networks'], ...array_keys($p['zernio'])], fn($n) => posts_due($p, $n, $all)));
+  return array_map(fn($p) => posts_sync($p['id'], look: $all), array_values(array_slice($due, 0, 20)));
 }
 
 /** A post as the page and Claude see it: with the threads it would become and what is missing. */
 function posts_view(array $p): array {
-  $p['zernio'] = (object) array_map(fn($e) => array_intersect_key($e, ['id' => 1, 'status' => 1, 'url' => 1, 'error' => 1]), array_filter($p['zernio'], fn($e) => isset($e['id']) || isset($e['error'])));
+  $p['zernio'] = (object) array_map(fn($e) => array_intersect_key($e, ['id' => 1, 'status' => 1, 'url' => 1, 'error' => 1, 'old' => 1]), array_filter($p['zernio'], fn($e) => isset($e['id']) || isset($e['error'])));
   return $p + ['auto' => ['x' => posts_split($p['text'], 280), 'threads' => posts_split($p['text'], 500)], 'problems' => posts_problems($p)];
 }
 

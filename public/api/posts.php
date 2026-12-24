@@ -20,15 +20,15 @@ $one = fn(array $p) => rz_reply(200, ['post' => posts_view($p)]);
 $many = fn(array $all, array $more = []) => rz_reply(200, ['posts' => array_map(posts_view(...), $all)] + $more);
 
 switch ($d['do'] ?? '') {
-  case 'list': $many(posts_list(), ['ready' => posts_key() !== '', 'fresh' => !is_file(posts_dir() . '/posts.json')]);
+  case 'list': $many(posts_list(), ['ready' => posts_key() !== '', 'fresh' => !posts_moved()]);
   case 'import': rz_reply(200, ['moved' => posts_import()]);
-  case 'refresh': $many(posts_refresh());
+  case 'refresh': $many(posts_refresh(!empty($d['all'])));
   case 'create': $one(posts_create(is_array($d['set'] ?? null) ? $d['set'] : []));
   case 'save': $one(posts_save($id, $rev, $d['set'] ?? null));
   case 'order': $many(posts_order($d['order'] ?? null, $d['dates'] ?? null));
   case 'approve': $one(posts_approve($id, $rev));
   case 'takeback': $one(posts_sync($id, false));
-  case 'sync': $one(posts_sync($id));
+  case 'sync': $one(posts_sync($id, again: true));
   case 'trash': $one(posts_trash($id));
   case 'restore': $one(posts_change($id, fn($p) => array_replace($p, ['trashed' => 0])));
 }

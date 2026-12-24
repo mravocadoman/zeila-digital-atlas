@@ -134,7 +134,7 @@
 <input type="file" id="file" accept="image/jpeg,image/png,image/gif,image/webp,application/pdf" multiple hidden>
 
 <!-- Change ?v= when either file changes: the server lets browsers keep them for an hour. -->
-<script src="/tools/posts/core.js?v=3"></script>
+<script src="/tools/posts/core.js?v=4"></script>
 <script src="/tools/posts/gate.js?v=1"></script>
 <script>
 (() => {
@@ -175,11 +175,11 @@
   // ---- the server ---------------------------------------------------------------
   const SAY = { past: "That moment has passed. Pick a later one.", approved: "Take the approval back first.", sent: "It is already out, so only the notes can change.", trashed: "It is in Deleted. Bring it back first.", idea: "Turn it into a post first.",
     no_zernio: "Zernio is not connected yet, so nothing can be scheduled.", still_scheduled: "Zernio still has it, so it is still going out. Try again in a minute.", notion: "Notion did not answer, so nothing was brought over yet.", notion_key: "Notion's key has expired, so nothing was brought over yet.", zernio: "Zernio did not answer, so nothing was brought over yet.", storage: "The server could not keep that. Nothing was changed.", not_found: "That post is gone. Reload the page.", "Invalid file": "That file is not a picture or a PDF." };
-  const say = (e) => toast(e.problems?.join(" ") || SAY[e.code] || "The server did not answer. Try again in a minute.");
+  const say = (e) => toast(e.problems?.join(" ") || (e.why && `${e.why} It was not taken out.`) || SAY[e.code] || "The server did not answer. Try again in a minute.");
   async function api(body, keepalive) {
     let r, j;
     try { r = await fetch("/api/posts.php", { method: "POST", body: body instanceof FormData ? body : JSON.stringify(body), keepalive }); j = await r.json(); } catch { throw { code: "offline" }; }
-    if (r.status === 401) { if (!Object.keys(S.edits).length) location.replace("/tools/claude-os/login?to=posts"); throw { code: "signed_out" }; }
+    if (r.status === 401) { if (!Object.keys({ ...S.edits, ...S.going }).length) location.replace("/tools/claude-os/login?to=posts"); throw { code: "signed_out" }; }
     if (r.status !== 200) throw { ...j, code: j.error };
     return j;
   }
@@ -189,10 +189,23 @@
     let redraw = false;
     for (const p of posts) {
       const was = shown ?? get(p.id), i = S.posts.findIndex((x) => x.id === p.id);
+      if (i >= 0 && p.rev < S.posts[i].rev) continue; // a slow answer from before a later save
       if (i < 0) S.posts.push(p); else S.posts[i] = p;
       if (p.id === S.id && was && FIELDS.some((k) => !same(was[k], get(p.id)[k]))) redraw = true;
     }
     drawList(); if (redraw) drawPost(); else touch();
+  }
+  /** The newest of everything. A post being typed in keeps the version it was typed on, so a change from elsewhere still shows as a clash. */
+  async function fresh() {
+    const r = await api({ do: "list" }), was = get(S.id), old = S.posts; S.ready = r.ready;
+    S.posts = r.posts.map((p) => { const o = old.find((x) => x.id === p.id); return o && (o.rev > p.rev || (unsaved(p.id) && o.rev !== p.rev)) ? o : p; });
+    S.posts.push(...old.filter((o) => !r.posts.some((p) => p.id === o.id))); // made while this was on its way
+    drawList(); const now = get(S.id); if (!was !== !now || (was && FIELDS.some((k) => !same(was[k], now[k])))) drawPost(); else touch();
+  }
+  /** No answer came, but it may have worked: ask until it is known how things stand. */
+  async function settle() {
+    toast("The connection dropped. Checking what came of it…");
+    for (;;) { try { await fresh(); return toast("This is how it stands now."); } catch (e) { if (e.code !== "offline") return say(e); await new Promise((ok) => setTimeout(ok, 3000)); } }
   }
 
   // ---- typing saves by itself -----------------------------------------------------
@@ -204,7 +217,7 @@
   }
   async function save(id, keepalive) {
     clearTimeout(S.timers[id]);
-    if (S.busy[id]) { await S.busy[id]; return S.edits[id] ? save(id) : undefined; }
+    if (S.busy[id]) { await S.busy[id]; return S.edits[id] ? save(id, keepalive) : undefined; }
     if (!S.edits[id]) return;
     const set = S.going[id] = S.edits[id], base = S.posts.find((p) => p.id === id); delete S.edits[id];
     const work = (async () => {
@@ -220,7 +233,11 @@
           take([e.post]); S.timers[id] = setTimeout(() => save(id), 50);
         } else if (e.code === "offline" || e.code === "signed_out" || e.code === "storage" || !SAY[e.code]) {
           S.edits[id] = { ...set, ...S.edits[id] }; S.stuck[id] = { code: e.code }; touch(); S.timers[id] = setTimeout(() => save(id), 6000);
-        } else { say(e); drawList(); if (S.id === id) drawPost(); } // refused: show what it really is
+        } else { // refused: show what it really is. A day that cannot be does not take the words down with it.
+          const { date, time, ...rest } = set; if (e.code === "past" && Object.keys(rest).length) { S.edits[id] = { ...rest, ...S.edits[id] }; S.timers[id] = setTimeout(() => save(id), 50); }
+          if (date === "") toast(SAY.approved); else say(e);
+          drawList(); if (S.id === id) drawPost();
+        }
       }
     })();
     S.busy[id] = work; touch(); await work; delete S.busy[id]; touch();
@@ -229,32 +246,33 @@
   const saveAll = (keepalive) => Promise.all(Object.keys(S.edits).filter((id) => !S.stuck[id]?.other).map((id) => save(id, keepalive)));
   addEventListener("pagehide", () => saveAll(true));
   document.addEventListener("visibilitychange", () => { if (document.hidden) saveAll(true); });
-  addEventListener("beforeunload", (e) => { if (S.posts.some((p) => S.stuck[p.id])) e.preventDefault(); });
+  addEventListener("beforeunload", (e) => { if (Object.keys(S.edits).some((id) => S.stuck[id] || S.busy[id])) e.preventDefault(); });
 
   /** One button's work: everything typed is saved first, and it cannot be pressed twice. */
   async function act(id, body, done) {
     await save(id); if (unsaved(id)) return;
     S.busy[id + "!"] = true; touch();
     try { const p = S.posts.find((x) => x.id === id), { post } = await api({ id, rev: p.rev, ...body }); delete S.busy[id + "!"]; take([post]); drawPost(); done?.(post); }
-    catch (e) { delete S.busy[id + "!"]; if (e.post) take([e.post]); if (e.code === "changed") { drawPost(); toast("It changed somewhere else meanwhile. This is the newest version."); } else say(e); touch(); }
+    catch (e) { if (e.code === "offline") { await settle(); delete S.busy[id + "!"]; drawPost(); return; } delete S.busy[id + "!"]; if (e.post) take([e.post]); if (e.code === "changed") { drawPost(); toast("It changed somewhere else meanwhile. This is the newest version."); } else say(e); touch(); }
   }
   const approve = (id) => !get(id).date ? (toast("Pick a day first."), document.querySelector(".set input").focus()) : act(id, { do: "approve" }, (p) => { if (status(p) === "approved") toast(`Scheduled for ${when(p)}.`); });
+  const outOn = (p) => Object.keys(p.zernio).filter((n) => p.zernio[n].status === "published"), names = (list) => list.map((n) => NAMES[n]).join(", ");
   async function remove(id) {
     const p = get(id), was = p.approved && status(p) !== "published";
-    await act(id, { do: "trash" }, () => { if (S.id === id) go(null); toast(was ? "Deleted, and taken out of Zernio." : "Deleted.", "Undo", () => act(id, { do: "restore" })); });
+    await act(id, { do: "trash" }, (now) => { if (S.id === id) go(null); toast(outOn(now).length ? `Deleted here only: it is already out on ${names(outOn(now))}.` : was ? "Deleted, and taken out of Zernio." : "Deleted.", "Undo", () => act(id, { do: "restore" })); });
   }
   async function create(set) {
-    try { const { post } = await api({ do: "create", set }); take([post]); go(post.id); document.querySelector(".body")?.focus(); } catch (e) { say(e); }
+    try { const { post } = await api({ do: "create", set }); take([post]); go(post.id); document.querySelector(".body")?.focus(); } catch (e) { if (e.code === "offline") settle(); else say(e); }
   }
   async function reorder(id, before) {
     if (before == null || S.moving) return;
     const m = D.move(all(), id, before, riga()); if (!m.order.length && !Object.keys(m.dates).length) return;
     S.moving = true; await Promise.all([id, ...Object.keys(m.dates)].map((x) => save(x)));
-    // Shown at once; put back if the server says no.
-    const was = S.posts; S.posts = S.posts.map((p) => (m.dates[p.id] ? { ...p, ...m.dates[p.id] } : p));
+    // Shown at once; the server's own answer comes after.
+    S.posts = S.posts.map((p) => (m.dates[p.id] ? { ...p, ...m.dates[p.id] } : p));
     if (m.order.length) { const line = m.order.map((x) => S.posts.find((p) => p.id === x)); let i = 0; S.posts = S.posts.map((p) => (m.order.includes(p.id) ? line[i++] : p)); }
     drawList(); if (m.dates[S.id]) drawPost();
-    try { take((await api({ do: "order", ...m })).posts); } catch (e) { S.posts = was; drawList(); drawPost(); if (e.code === "past" && m.dates[id]?.date === "") toast(SAY.approved); else say(e); }
+    try { take((await api({ do: "order", ...m })).posts); } catch (e) { if (e.code === "offline") await settle(); else { if (e.code === "past" && m.dates[id]?.date === "") toast(SAY.approved); else say(e); await fresh().catch(settle); } }
     S.moving = false;
   }
 
@@ -340,13 +358,14 @@
   function drawParts() {
     const box = $("parts"), p = get(S.id); if (!box) return;
     const net = S.net, id = p.id, own = p[net].length > 0, parts = own ? p[net] : p.auto[net], max = net === "x" ? 280 : 500, dis = p.trashed || status(p) === "published" ? true : null;
-    const set = (list) => edit(id, { [net]: list });
+    // From what is drawn here, never from a newer split that is not on screen yet.
+    const set = (list) => edit(id, { [net]: list }), drawn = () => { const now = get(id)[net]; return [...(now.length ? now : parts)]; };
     box.replaceChildren(...parts.map((text, i) => {
       const count = el("small"), show = (v) => { const n = D.weight(v); count.textContent = `${n} of ${max}`; count.className = n > max ? "over" : ""; };
       show(text);
-      return el("div", { class: "part" }, area({ "aria-label": `Part ${i + 1}`, disabled: dis }, text, (v) => { const now = get(id), list = [...(now[net].length ? now[net] : now.auto[net])]; list[i] = v; set(list); show(v); }), count,
-        parts.length > 1 && !dis && btn("×", () => { const now = get(id), list = [...(now[net].length ? now[net] : now.auto[net])]; list.splice(i, 1); set(list); drawPost(); }, { "aria-label": `Remove part ${i + 1}`, title: "Remove this part" }));
-    }), dis ? "" : btn("Add a part", () => { set([...parts, ""]); drawPost(); [...document.querySelectorAll("#parts textarea")].at(-1)?.focus(); }, { class: "card-link" }));
+      return el("div", { class: "part" }, area({ "aria-label": `Part ${i + 1}`, disabled: dis }, text, (v) => { const list = drawn(); list[i] = v; set(list); show(v); }), count,
+        parts.length > 1 && !dis && btn("×", () => { const list = drawn(); list.splice(i, 1); set(list); drawPost(); }, { "aria-label": `Remove part ${i + 1}`, title: "Remove this part" }));
+    }), dis ? "" : btn("Add a part", () => { set([...drawn(), ""]); drawPost(); [...document.querySelectorAll("#parts textarea")].at(-1)?.focus(); }, { class: "card-link" }));
     box.dataset.was = JSON.stringify(own ? null : parts);
   }
 
@@ -388,7 +407,7 @@
     $("saved").className = "saved" + (stuck ? " bad" : "");
     const main = p.trashed ? btn("Bring it back", () => act(id, { do: "restore" }), { class: "btn main" })
       : p.kind === "idea" ? btn("Turn into a post", () => { edit(id, { kind: "post" }); S.tab = "up"; drawList(); drawPost(); }, { class: "btn main" })
-      : st === "published" ? "" : p.approved ? btn(acting ? "Working…" : "Take back", () => act(id, { do: "takeback" }, () => toast("Taken back. It will not go out.")), { class: "btn", style: "margin-left:auto", disabled: acting })
+      : st === "published" ? "" : p.approved ? btn(acting ? "Working…" : "Take back", () => act(id, { do: "takeback" }, (now) => toast(outOn(now).length ? `Too late for ${names(outOn(now))}: it is already out there.` : "Taken back. It will not go out.")), { class: "btn", style: "margin-left:auto", disabled: acting })
       : btn(acting ? "Scheduling…" : "Approve and schedule", () => approve(id), { class: "btn main", disabled: acting || !S.ready });
     if (!$("do").contains(document.activeElement) || $("do").textContent !== (main.textContent ?? "")) $("do").replaceChildren(main);
 
@@ -396,11 +415,13 @@
     if (stuck?.other) add("red", "This post was changed somewhere else while you were typing.", btn("Keep what I typed", () => { const e = S.edits[id]; delete S.stuck[id]; S.edits[id] = undefined; delete S.edits[id]; take([stuck.other]); S.edits[id] = e; drawPost(); save(id); }, { class: "link" }), btn("Use the other version", () => { delete S.stuck[id]; delete S.edits[id]; take([stuck.other]); drawPost(); }, { class: "link" }));
     if (stuck?.code === "signed_out") add("red", el("a", { href: "/tools/claude-os/login?to=posts", target: "_blank" }, "Sign in again"), "Your changes stay here and are saved as soon as you are back.");
     if (!S.ready && p.kind === "post" && !p.trashed) add("", "Zernio is not connected yet, so posts cannot be scheduled from here. Everything else works.");
+    const sent = p.trashed ? [] : outOn(p), late = sent.filter((n) => p.zernio[n].old);
+    if (sent.length) add("ok", el("span", {}, "Out on ", ...sent.flatMap((n, i) => [i ? ", " : "", p.zernio[n].url ? el("a", { href: p.zernio[n].url, target: "_blank", rel: "noopener" }, NAMES[n]) : NAMES[n]]), "."));
+    if (late.length) add("red", `Your last change may not have reached ${names(late)} in time. Check what went out there.`);
     if (p.approved && !p.trashed) {
-      const bad = p.networks.filter((n) => p.zernio[n]?.error || !p.zernio[n]), good = p.networks.filter((n) => !bad.includes(n));
-      if (st === "published" || p.sent) add("ok", el("span", {}, "Out on ", ...good.filter((n) => p.zernio[n].status === "published").flatMap((n, i) => [i ? ", " : "", p.zernio[n].url ? el("a", { href: p.zernio[n].url, target: "_blank", rel: "noopener" }, NAMES[n]) : NAMES[n]]), "."));
-      else if (good.length) add("ok", `Goes out ${when(p)} (Riga) on ${good.map((n) => NAMES[n]).join(", ")}. What you change here changes there too.`);
-      if (bad.length) add("red", ...bad.map((n) => el("span", {}, `${NAMES[n]}: ${p.zernio[n]?.error || "not in Zernio yet."}`)), btn(acting ? "Working…" : "Try again", () => act(id, { do: "sync" }), { class: "link", disabled: acting }));
+      const nets = D.nets(p), bad = nets.filter((n) => p.zernio[n]?.error || !p.zernio[n]?.status), good = nets.filter((n) => !bad.includes(n) && !sent.includes(n));
+      if (good.length) add("ok", D.past(p, riga()) ? `Being sent to ${names(good)} now.` : `Goes out ${when(p)} (Riga) on ${good.map((n) => NAMES[n]).join(", ")}. What you change here changes there too.`);
+      if (bad.length) add("red", ...bad.map((n) => el("span", {}, `${NAMES[n]}${p.networks.includes(n) ? "" : " is switched off here but still goes out"}: ${p.zernio[n]?.error || "not in Zernio yet."}`)), btn(acting ? "Working…" : "Try again", () => act(id, { do: "sync" }), { class: "link", disabled: acting }));
     } else if (p.kind === "post" && !p.trashed && !p.sent) {
       if (st === "missed") add("red", `${when(p)} has passed and it was not approved. Pick a new day.`);
       const twin = p.date && all().filter((x) => x.id !== id && x.date === p.date && x.account === p.account && tabOf(x) === "up"); if (twin?.length) add("", `Same day as “${name(twin[0])}”.`);
@@ -429,10 +450,12 @@
   (async () => {
     try { await load(); } catch (e) { if (e.code !== "signed_out") $("list").replaceChildren(el("li", { class: "empty" }, SAY[e.code] || "The server did not answer.", " ", btn("Try again", () => location.reload(), { class: "link" }))); return; }
     drawList(); const id = location.hash.slice(1); if (get(id)) { S.tab = tabOf(get(id)); drawList(); go(id); } else if (matchMedia("(min-width: 901px)").matches && all().find((p) => tabOf(p) === "up")) { const first = all().find((p) => tabOf(p) === "up"); S.id = first.id; drawList(); drawPost(); } else drawPost();
-    const news = async () => { if (!document.hidden && S.posts.some((p) => p.approved)) try { take((await api({ do: "refresh" })).posts); } catch {} };
+    const idle = () => !S.moving && !Object.keys({ ...S.edits, ...S.going, ...S.busy }).length;
+    // How the scheduled ones stand in Zernio: all of them when the page opens, then every minute the ones that matter.
+    let all = true;
+    const news = async () => { if (document.hidden || !S.posts.some((p) => p.approved)) return; try { take((await api({ do: "refresh", all })).posts); all = false; if (idle()) await fresh(); } catch {} };
     news(); setInterval(news, 60000);
-    // Back to this tab: what Claude changed meanwhile.
-    addEventListener("focus", async () => { if (S.moving || Object.keys(S.edits).length || Object.keys(S.busy).length) return; try { const r = await api({ do: "list" }); if (Object.keys(S.edits).length) return; const gone = S.posts.length !== r.posts.length; S.ready = r.ready; const was = S.posts; S.posts = r.posts; drawList(); const a = was.find((p) => p.id === S.id), b = S.posts.find((p) => p.id === S.id); if (gone && !b || a && b && FIELDS.some((k) => !same(a[k], b[k]))) drawPost(); else touch(); } catch {} });
+    addEventListener("focus", () => { if (idle()) fresh().catch(() => {}); }); // back to this tab: what Claude changed meanwhile
   })();
 })();
 </script>

@@ -12,10 +12,12 @@
 
   // `now` is { iso, time } in Riga.
   const past = (p, now) => p.date && `${p.date} ${p.time}` <= `${now.iso} ${now.time}`;
+  // The networks that count: the chosen ones, and any switched off that Zernio still has.
+  const nets = (p) => [...p.networks, ...Object.keys(p.zernio).filter((n) => !p.networks.includes(n) && p.zernio[n].id && p.zernio[n].error)];
   function status(p, now) {
     if (p.trashed) return "trash";
     if (p.kind === "idea") return "idea";
-    const on = p.networks.map((n) => p.zernio[n] || {});
+    const on = nets(p).map((n) => p.zernio[n] || {});
     if (p.approved && on.some((z) => z.error || !z.status)) return "problem";
     if (p.sent) return "published";
     return p.approved ? "approved" : past(p, now) ? "missed" : "draft";
@@ -71,5 +73,5 @@
     return n + (c <= 4351 || (c >= 8192 && c <= 8205) || (c >= 8208 && c <= 8223) || (c >= 8242 && c <= 8247) ? 1 : 2); }, 0);
   const kind = (url) => { const x = /\.(\w+)(?:[?#]|$)/.exec(url)?.[1].toLowerCase(); return x === "pdf" ? "pdf" : ["mp4", "mov"].includes(x) ? "video" : "image"; };
 
-  root.Desk = { fmtDate, nextDay, status, lines, move, step, fold, weight, kind };
+  root.Desk = { fmtDate, nextDay, past, nets, status, lines, move, step, fold, weight, kind };
 })(window);
