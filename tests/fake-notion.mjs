@@ -1,8 +1,8 @@
-// A stand-in for the four Notion API calls public/api/posts.php makes (docs read 2026-12-23, version 2026-12-01).
-// rows: [{ id, source, props: { Name, "Day Type", ... }, text }]. For tests and for trying /tools/posts without Notion.
+// A stand-in for the Notion API calls public/api/_import.php makes (docs read 2026-12-23, version 2026-12-01).
+// rows: [{ id, source, props: { Name, "Day Type", ... }, text }].
 import http from 'node:http';
 
-const TYPES = { Name: 'title', Date: 'date', 'Day Type': 'select', Goal: 'select', Format: 'select', 'Hook type': 'select', CTA: 'select', 'Jev score': 'number', 'Topic Angle': 'rich_text', 'Jev notes': 'rich_text' };
+const TYPES = { Name: 'title', Date: 'date', 'Day Type': 'select', Goal: 'select', Format: 'select', 'Hook type': 'select', CTA: 'select', 'Jev score': 'number', 'Topic Angle': 'rich_text', 'Jev notes': 'rich_text', Idea: 'title', Status: 'select', Notes: 'rich_text', Verdict: 'rich_text', 'Your words': 'rich_text' };
 const typeOf = (k) => TYPES[k] || 'checkbox';
 function prop(k, v) {
   const type = typeOf(k);
@@ -28,10 +28,10 @@ export function fakeNotion(rows, token = 'test-token') {
     if (req.headers['notion-version'] !== '2026-12-01') return bad(400, 'missing_version');
     if (req.method === 'POST' && /^\/v1\/data_sources\/[^/]+\/query$/.test(u.pathname)) {
       const source = u.pathname.split('/')[3], only = u.searchParams.getAll('filter_properties');
-      const pass = (r) => body.filter.and.every((f) => (f.select ? !!r.props[f.property] : !!r.props[f.property] === f.checkbox.equals));
+      const pass = (r) => (body.filter?.and ?? []).every((f) => (f.select ? !!r.props[f.property] : !!r.props[f.property] === f.checkbox.equals));
       const all = rows.filter((r) => r.source === source && pass(r)).sort((a, b) => (a.props.Date || '9').localeCompare(b.props.Date || '9'));
       const from = Number(body.start_cursor || 0), to = from + body.page_size;
-      return send(200, { object: 'list', results: all.slice(from, to).map((r) => show(r, only.length ? only : ['Name'])), has_more: to < all.length, next_cursor: to < all.length ? String(to) : null });
+      return send(200, { object: 'list', results: all.slice(from, to).map((r) => show(r, only.length ? only : undefined)), has_more: to < all.length, next_cursor: to < all.length ? String(to) : null });
     }
     const [, , , id, tail] = u.pathname.split('/');
     const r = rows.find((x) => x.id.replaceAll('-', '') === (id || '').replaceAll('-', ''));

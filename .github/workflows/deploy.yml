@@ -53,6 +53,7 @@ jobs:
           node tests/post-desk.test.mjs
           node tests/posts.test.mjs
           node tests/connect.test.mjs
+          node tests/import.test.mjs
           node scripts/check-articles.mjs
           npm run build
           test -f dist/.htaccess && test -f dist/blog/meta-ads-seven-rules/index.html
@@ -80,12 +81,14 @@ jobs:
         env:
           SENDER_API_TOKEN: ${{ secrets.SENDER_API_TOKEN }}
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
         run: |
           # newsletter.php and posts.php read rz-secrets.json from the folder above the web root, which the
           # web cannot serve and rsync --delete never touches. The tokens live only in this repo's secrets.
           [ -n "$SENDER_API_TOKEN" ] || echo "::warning::No SENDER_API_TOKEN secret: newsletter signups will answer 502."
-          [ -n "$NOTION_TOKEN" ] || echo "::warning::No NOTION_TOKEN secret: Post Desk (/tools/posts) can't reach Notion."
-          jq -n '{SENDER_API_TOKEN: env.SENDER_API_TOKEN, NOTION_TOKEN: env.NOTION_TOKEN}' | \
+          [ -n "$NOTION_TOKEN" ] || echo "::warning::No NOTION_TOKEN secret: Post Desk (/tools/posts) can't bring its posts over from Notion."
+          [ -n "$ZERNIO_API_KEY" ] || echo "::warning::No ZERNIO_API_KEY secret: Post Desk (/tools/posts) can't schedule posts."
+          jq -n '{SENDER_API_TOKEN: env.SENDER_API_TOKEN, NOTION_TOKEN: env.NOTION_TOKEN, ZERNIO_API_KEY: env.ZERNIO_API_KEY}' | \
             ssh -i ~/.ssh/deploy_key -p "$SG_PORT" "$SG_USER@$SG_HOST" \
             "umask 077 && cat > \"\$(dirname '$SG_PATH')/rz-secrets.json\""
 

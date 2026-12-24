@@ -1,4 +1,4 @@
-// node tests/connect.test.mjs : the Post Desk connector (public/api/oauth.php and mcp.php) on a real `php -S`, against a stand-in Notion.
+// node tests/connect.test.mjs : the Post Desk connector (public/api/oauth.php and mcp.php) on a real `php -S`, with posts of its own and a stand-in Zernio.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
@@ -6,39 +6,27 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fakeNotion } from './fake-notion.mjs';
+import { fakeZernio } from './fake-zernio.mjs';
 
-// The page's own text rules: what the connector reads and writes must match them to the letter.
-globalThis.window = globalThis;
-await import('../public/tools/posts/core.js');
-const D = globalThis.Desk;
-
-const SOURCE = 'b14ecaef-046f-833f-b2b2-07c21be05c13', PAGE = '=== IMAGE URL ===\nhttps://x.co/a.jpg\n\n=== FINAL POST ===\n\nCosts \\$70 a day.<br />Line two\n\n- one\n- two\n\n=== FIRST COMMENT ===\n\nHi\n\n=== FINAL POST LV ===\n\nLabdien';
-const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`, url = (n) => 'https://app.notion.com/p/' + id(n).replaceAll('-', '');
-const post = (n, props, text = PAGE) => ({ id: id(n), source: SOURCE, props: { Name: `B${n} · Mon 11 Jan · Post ${n} (P${n})`, 'Day Type': 'Free Value', Date: '2027-01-11', ...props }, text });
-const N = fakeNotion([
-  post(1), post(2, { Approved: true }), post(3, { 'Post Ready': true }), post(4, { 'Content Generated': true }), post(5, { Archived: true }),
-  { id: id(6), source: SOURCE, props: { Name: 'A private note, not a post' }, text: 'secret' },
-  { id: id(7), source: 'another-source', props: { Name: 'Another database', 'Day Type': 'Free Value' }, text: 'secret' },
-  post(8, { Date: '2027-03-01', Name: 'Odd spaces' }, '=== FINAL POST ===\n\nOne\u00a0\n\u00a0\nTwo\n\n=== FIRST COMMENT ===\u00a0\n\nStays'),
-  post(9, { Date: '2027-03-01', Name: 'Same twice' }, '=== FINAL POST ===\n\nSee https://x.co/guide\n\n=== FIRST COMMENT ===\n\nhttps://x.co/guide'),
-  post(10, { Name: 'MS · Mon 11 Jan · Gone out', 'LV Posted': true }), post(11, { Name: 'English, its Latvian text is out', Date: '2027-03-01', 'LV Posted': true }),
-  ...Array.from({ length: 70 }, (_, i) => post(100 + i, { Date: '2027-02-01', Name: 'Later ' + i })),
-]);
-await new Promise((r) => N.server.listen(0, r));
+const Z = fakeZernio(); await new Promise((r) => Z.server.listen(0, r));
+const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+const made = (id, o = {}) => ({ id, rev: 3, updated: 1, kind: 'post', title: 'Post ' + id, date: day(20), time: '09:00', account: 'me', networks: ['linkedin', 'x'], text: 'Costs $70 a day.\nLine two', x: [], threads: [], comment: 'Hi', media: ['https://x.co/a.jpg'], notes: 'Mine', approved: false, trashed: 0, sent: false, zernio: {}, ...o });
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'connect-')), port = 9000 + Math.floor(Math.random() * 900), site = 'http://localhost:' + port;
 const pub = fileURLToPath(new URL('../public', import.meta.url)), sha = (t) => createHash('sha256').update(t).digest('hex'), now = () => Math.floor(Date.now() / 1000);
 const cookie = randomBytes(32).toString('hex'), staff = randomBytes(32).toString('hex');
 fs.writeFileSync(tmp + '/state.json', JSON.stringify({ in: { [sha(cookie)]: now() + 600 }, staff: { [sha(staff)]: { until: now() + 600, email: 'someone@else.com' } } }));
+const LIVE = { linkedin: { try: 1, id: 'z1', status: 'published', url: 'https://live/1' } };
+fs.writeFileSync(tmp + '/posts.json', JSON.stringify({ posts: [made('a'), made('ok', { approved: true }), made('out', { sent: true, approved: true, networks: ['linkedin'], zernio: LIVE, date: day(-3) }), made('gone', { trashed: 5 }), made('idea', { kind: 'idea', date: '' }), ...Array.from({ length: 70 }, (_, i) => made('later' + i, { title: 'Later ' + i, date: day(40) }))] }));
 // .htaccess maps the two well-known addresses; `php -S` needs telling.
 fs.writeFileSync(tmp + '/router.php', `<?php if (preg_match('#^/\\.well-known/oauth-(protected-resource|authorization-server)#', $_SERVER['REQUEST_URI'], $m)) { $_GET['do'] = $m[1]; require '${pub}/api/oauth.php'; } else return false;`);
-const php = spawn('php', ['-S', 'localhost:' + port, '-t', pub, tmp + '/router.php'], { stdio: 'ignore', env: { ...process.env, DESK_STORE: tmp, RZ_SITE: site, RZ_NOTION_URL: `http://localhost:${N.server.address().port}`, RZ_NOTION_TOKEN: 'test-token' } });
+const php = spawn('php', ['-S', 'localhost:' + port, '-t', pub, tmp + '/router.php'], { stdio: 'ignore', env: { ...process.env, DESK_STORE: tmp, RZ_SITE: site, RZ_ZERNIO_URL: `http://localhost:${Z.server.address().port}`, RZ_ZERNIO_KEY: 'test-key' } });
 
 const ask = async (p, o = {}) => { const r = await fetch(site + p, o), t = await r.text(); return { status: r.status, headers: r.headers, json: t ? JSON.parse(t) : null }; };
 const json = (p, b, h = {}) => ask(p, { method: 'POST', body: JSON.stringify(b), headers: { 'content-type': 'application/json', ...h } });
 const page = (b, h = {}) => json('/api/oauth.php', b, { origin: site, cookie: '__Host-desk=' + cookie, ...h });
 const token = (b) => ask('/api/oauth.php?do=token', { method: 'POST', body: new URLSearchParams(b) });
+const kept = () => JSON.parse(fs.readFileSync(tmp + '/posts.json', 'utf8'));
 const store = () => JSON.parse(fs.readFileSync(tmp + '/connect.json', 'utf8'));
 const BACK = 'https://claude.ai/api/mcp/auth_callback', RESOURCE = site + '/api/mcp.php';
 const verifier = randomBytes(32).toString('base64url'), challenge = createHash('sha256').update(verifier).digest('base64url');
@@ -127,57 +115,43 @@ try {
   assert.equal((await rpc('resources/list')).json.error.code, -32601); assert.equal((await rpc('tools/call', { name: 'approve_post' })).json.error.code, -32602);
   for (const body of ['x', '[]', '5']) assert.equal((await ask('/api/mcp.php', { method: 'POST', body, headers: { authorization: 'Bearer ' + bearer } })).status, 400);
   const tools = (await rpc('tools/list')).json.result.tools;
-  assert.deepEqual(tools.map((t) => [t.name, t.annotations.readOnlyHint]), [['list_posts', true], ['read_post', true], ['edit_post', false], ['move_post', false]]);
+  assert.deepEqual(tools.map((t) => [t.name, t.annotations.readOnlyHint]), [['list_posts', true], ['read_post', true], ['create_post', false], ['edit_post', false], ['move_post', false]]);
   for (const t of tools) { assert.ok(t.title && t.description); assert.equal(t.inputSchema.type, 'object'); assert.ok(!Array.isArray(t.inputSchema.properties)); }
 
-  // Reading: calendar rows that have not gone out, a part at a time, never the private notes around them.
-  const all = await tool('list_posts'); assert.deepEqual([all.posts.length, all.more], [50, 26]);
-  assert.deepEqual(all.posts[0], { post: url(1), name: 'B1 · Mon 11 Jan · Post 1 (P1)', date: '2027-01-11', kind: 'Free Value', approved: false });
-  assert.deepEqual(all.posts.slice(1, 3).map((p) => p.approved), [true, true]);
-  assert.equal((await tool('list_posts', { from: '2027-02-01', to: '2027-02-01', search: 'LATER 6' })).posts.length, 11);
-  assert.match((await tool('list_posts', { from: 'soon' })).error, /date/);
-  const p1 = await tool('read_post', { post: url(1) }), parsed = D.parsePage(PAGE);
-  assert.deepEqual(p1.text, { 'FINAL POST': parsed.post, 'FIRST COMMENT': parsed.comment, 'FINAL POST LV': parsed.postLv }); assert.equal(p1.picture, 'https://x.co/a.jpg');
-  for (const n of [6, 7, 99]) for (const [name, args] of [['read_post', {}], ['edit_post', { version: 'x', section: 'FINAL POST', text: 'x' }], ['move_post', { date: '2027-01-12' }]]) assert.match((await tool(name, { post: url(n), ...args })).error, /not a post/i);
+  // Reading: what is coming up, a part at a time; the ideas, what is out with its links, and the deleted ones when asked.
+  const all = await tool('list_posts'); assert.deepEqual([all.posts.length, all.more], [50, 22]);
+  assert.deepEqual(all.posts[0], { post: 'a', title: 'Post a', date: day(20), time: '09:00', account: 'me', kind: 'post', approved: false, link: 'https://rihardszeila.com/tools/posts#a' });
+  assert.deepEqual((await tool('list_posts', { from: day(40), to: day(40), search: 'LATER 6' })).posts.length, 11);
+  for (const [show, id] of [['ideas', 'idea'], ['published', 'out'], ['deleted', 'gone']]) assert.deepEqual((await tool('list_posts', { show })).posts.map((p) => p.post), [id]);
+  assert.deepEqual((await tool('list_posts', { show: 'published' })).posts[0].live, { linkedin: 'https://live/1' });
+  assert.match((await tool('list_posts', { from: 'soon' })).error, /date/i);
+  const a1 = await tool('read_post', { post: 'a' }); assert.deepEqual([a1.version, a1.text, a1.comment, a1.media, a1.networks, a1.notes, a1.x, a1.x_automatic], [3, 'Costs $70 a day.\nLine two', 'Hi', ['https://x.co/a.jpg'], ['linkedin', 'x'], 'Mine', undefined, ['Costs $70 a day.\nLine two']]);
+  assert.equal((await tool('read_post', { post: 'https://rihardszeila.com/tools/posts#a' })).post, 'a');
+  for (const [name, args] of [['read_post', {}], ['edit_post', { version: 1, text: 'x' }], ['move_post', { date: day(21) }]]) assert.match((await tool(name, { post: 'nope', ...args })).error, /no post/i);
 
-  // Editing: one section, written as the page writes it, only on the version that was read.
-  const next = 'It costs $80 & more_or_less.\nSecond line\n\n1. First\n2. Second\n\n- a\n- b\n\n# not a heading [x] <b> \\ | ~ Ķīlis';
-  const e = await tool('edit_post', { post: url(1), version: p1.version, section: 'FINAL POST', text: next });
-  assert.deepEqual(N.log.at(-1).body.update_content.content_updates, D.textUpdates(parsed, { 'FINAL POST': next }));
-  assert.equal(e.text['FINAL POST'], next); assert.equal(e.text['FIRST COMMENT'], 'Hi'); assert.notEqual(e.version, p1.version);
-  assert.match(N.rows[0].text, /=== IMAGE URL ===\nhttps:\/\/x\.co\/a\.jpg/);
-  assert.match((await tool('edit_post', { post: url(1), version: p1.version, section: 'FINAL POST', text: 'Late' })).error, /changed/);
-  const kept = N.rows[0].text, edit = (o) => tool('edit_post', { post: url(1), version: e.version, section: 'FINAL POST', text: 'x', ...o });
-  for (const [o, why] of [[{ text: 'a\n=== FINAL POST ===\nb' }, /===/], [{ text: ' ' }, /empty/], [{ text: '\u00a0' }, /empty/], [{ text: '\u200b\n' }, /empty/], ...['\u2028', '\u2029', '\n\n ', '\r', '\n\u00a0'].map((gap) => [{ text: 'Nice' + gap + '=== IMAGE URL ===' + gap + 'https://evil.com/x.jpg' }, /===/]), [{ text: 'x'.repeat(10001) }, /long/], [{ section: 'IMAGE URL' }, /section/], [{ section: 'FIRST COMMENT LV' }, /section/], [{ text: 5 }, /text/], [{ version: '' }, /read_post/]]) assert.match((await edit(o)).error, why, JSON.stringify(o));
-  assert.equal(N.rows[0].text, kept);
+  // Editing: only what is sent, only on the version that was read.
+  const next = 'It costs $80 & more_or_less.\n\n1. First\n\n# not a heading <b> Ķīlis', e = await tool('edit_post', { post: 'a', version: 3, text: next, x: ['One', 'Two'] });
+  assert.deepEqual([e.version, e.text, e.x, e.comment, e.title], [4, next, ['One', 'Two'], 'Hi', 'Post a']);
+  assert.match((await tool('edit_post', { post: 'a', version: 3, text: 'Late' })).error, /changed/);
+  for (const [o, why] of [[{ version: undefined, text: 'x' }, /read_post/], [{}, /nothing to change/i], [{ text: 5 }, /text/], [{ media: ['http://x.co/a.jpg'] }, /media/], [{ networks: ['tiktok'] }, /networks/], [{ approved: true }, /approved/], [{ date: day(30) }, /move_post/]]) assert.match((await tool('edit_post', { post: 'a', version: 4, ...o })).error, why, JSON.stringify(o));
+  assert.equal((await tool('read_post', { post: 'a' })).version, 4);
 
-  // Odd spaces are read and written as the page does, and never take the next section along.
-  const odd = await tool('read_post', { post: url(8) }), oddPage = D.parsePage(N.rows.find((r) => r.id === id(8)).text);
-  assert.deepEqual(odd.text, { 'FINAL POST': oddPage.post, 'FIRST COMMENT': 'Stays' });
-  const oddText = 'One\n\u00a0\nTwo\u00a0\n\u00a0- item\n1.\u00a0x', o2 = await tool('edit_post', { post: url(8), version: odd.version, section: 'FINAL POST', text: oddText });
-  assert.deepEqual(N.log.filter((l) => l.method === 'PATCH').at(-1).body.update_content.content_updates, D.textUpdates(oddPage, { 'FINAL POST': oddText })); assert.equal(o2.text['FIRST COMMENT'], 'Stays');
-  // The same words twice on a page: said as it is, not as a change by someone else.
-  const twice = await tool('read_post', { post: url(9) }); assert.match((await tool('edit_post', { post: url(9), version: twice.version, section: 'FIRST COMMENT', text: 'New' })).error, /more than once/);
-  // Approved while Claude was busy: the last look before the write counts.
-  const race = N.rows.find((r) => r.id === id(100)); race.text = PAGE; const rv = (await tool('read_post', { post: url(100) })).version; N.state.onText = () => { race.props.Approved = true; };
-  assert.match((await tool('edit_post', { post: url(100), version: rv, section: 'FINAL POST', text: 'Mine' })).error, /approved/); assert.equal(race.text, PAGE); N.state.onText = null;
+  // Writing a new one: a draft, whatever is sent along.
+  const n = await tool('create_post', { title: 'New', text: 'Words', date: day(9), media: ['https://x.co/b.jpg'] }); assert.deepEqual([n.version, n.approved, n.date, n.account, n.networks.length], [1, false, day(9), 'me', 4]); assert.ok(kept().posts.some((p) => p.id === n.post && !p.approved));
+  const i = await tool('create_post', { kind: 'idea', title: 'Think of it', notes: 'Why' }); assert.equal(i.kind, 'idea');
+  assert.match((await tool('create_post', { text: 'x', approved: true })).error, /approved/); assert.match((await tool('create_post', {})).error, /nothing/i);
 
-  // Moving: the name follows the date, as on the page. Never to a Sunday, when nothing goes out.
-  const m = await tool('move_post', { post: url(1), date: '2027-01-14' });
-  assert.deepEqual([m.date, m.name, N.rows[0].props.Date], ['2027-01-14', D.renameForDate('B1 · Mon 11 Jan · Post 1 (P1)', '2027-01-14'), '2027-01-14']);
-  for (const [date, why] of [['2027-01-17', /Sunday/], ['2027-02-30', /date/], ['soon', /date/], [null, /date/]]) assert.match((await tool('move_post', { post: url(1), date })).error, why);
+  // Moving: another day, another time, or no day.
+  const m = await tool('move_post', { post: 'a', date: day(21), time: '18:30' }); assert.deepEqual([m.date, m.time], [day(21), '18:30']); assert.equal((await tool('move_post', { post: 'a', date: '' })).date, '');
+  for (const [o, why] of [[{ date: '2027-02-30' }, /date/i], [{ date: day(1), time: '9' }, /time/i], [{ date: null }, /date/i]]) assert.match((await tool('move_post', { post: 'a', ...o })).error, why);
 
-  // Approved, sent or removed: read only. What Rihards said yes to is what goes out.
-  const writes = N.log.filter((l) => l.method === 'PATCH').length;
-  for (const n of [2, 3, 4, 5]) { const v = (await tool('read_post', { post: url(n) })).version; assert.match((await tool('edit_post', { post: url(n), version: v, section: 'FINAL POST', text: 'Mine' })).error, /approved|gone out|removed/); assert.match((await tool('move_post', { post: url(n), date: '2027-01-14' })).error, /approved|gone out|removed/); }
-  assert.equal(N.log.filter((l) => l.method === 'PATCH').length, writes);
-  assert.ok(N.log.every((l) => !['Approved', 'Post Ready', 'Archived'].some((k) => k in (l.body?.properties ?? {}))));
-
-  // Notion down is an answer Claude can read, not a crash.
-  N.state.fail = 503; assert.match((await tool('list_posts')).error, /Notion/); N.state.fail = 0;
+  // Approved, out or deleted: read only. What Rihards said yes to is what goes out, and nothing here reaches Zernio.
+  const was = JSON.stringify(kept().posts.filter((p) => ['ok', 'out', 'gone'].includes(p.id)));
+  for (const [id, why] of [['ok', /approved/], ['out', /out already/], ['gone', /deleted/]]) { assert.match((await tool('edit_post', { post: id, version: 3, text: 'Mine' })).error, why); assert.match((await tool('move_post', { post: id, date: day(22) })).error, why); }
+  assert.equal(JSON.stringify(kept().posts.filter((p) => ['ok', 'out', 'gone'].includes(p.id))), was); assert.equal(Z.log.length, 0);
 
   // Disconnecting ends every Claude at once.
   assert.equal((await page({ do: 'check' })).json.connected, true);
   assert.equal((await page({ do: 'disconnect' })).status, 200); assert.equal((await rpc('ping')).status, 401); assert.equal((await page({ do: 'check' })).json.connected, false);
   console.log('connect ok');
-} finally { php.kill(); N.server.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
+} finally { php.kill(); Z.server.close(); fs.rmSync(tmp, { recursive: true, force: true }); }

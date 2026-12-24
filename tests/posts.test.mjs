@@ -1,4 +1,4 @@
-// node tests/posts.test.mjs : public/api/posts.php on a real `php -S`, against a stand-in Notion.
+// node tests/posts.test.mjs : public/api/posts.php on a real `php -S`: the posts it keeps, and what it sends to a stand-in Zernio.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
@@ -6,62 +6,142 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fakeNotion } from './fake-notion.mjs';
+import { fakeZernio } from './fake-zernio.mjs';
 
-const SOURCE = 'b14ecaef-046f-833f-b2b2-07c21be05c13';
-const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`, url = (n) => 'https://app.notion.com/p/' + id(n).replaceAll('-', '');
-const N = fakeNotion([
-  { id: id(1), source: SOURCE, props: { Name: 'B1 · Mon 11 Jan · A post (ONE)', 'Day Type': 'Free Value', Date: '2027-01-11', 'Jev score': 75, Goal: 'Attention', 'Topic Angle': 'Notes' }, text: '=== FINAL POST ===\n\nOld text\n\n=== FIRST COMMENT ===\n\nHi' },
-  { id: id(2), source: SOURCE, props: { Name: 'Sent', 'Day Type': 'Free Value', Date: '2026-11-04', 'Content Generated': true }, text: '' },
-  { id: id(3), source: SOURCE, props: { Name: 'Gone', 'Day Type': 'Free Value', Archived: true }, text: '' },
-  { id: id(4), source: SOURCE, props: { Name: 'A private note, not a post' }, text: 'secret' },
-  { id: id(5), source: 'another-source', props: { Name: 'Another database', 'Day Type': 'Free Value' }, text: 'secret' },
-  ...Array.from({ length: 120 }, (_, i) => ({ id: id(100 + i), source: SOURCE, props: { Name: 'Later ' + i, 'Day Type': 'Lead Magnet', Date: '2027-02-01' }, text: '' })),
-]);
-await new Promise((r) => N.server.listen(0, r));
-
+const Z = fakeZernio(); await new Promise((r) => Z.server.listen(0, r));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'posts-api-')), port = 9000 + Math.floor(Math.random() * 900), site = 'http://localhost:' + port;
-const token = randomBytes(32).toString('hex'), old = randomBytes(32).toString('hex'), sha = (t) => createHash('sha256').update(t).digest('hex');
-fs.writeFileSync(tmp + '/state.json', JSON.stringify({ in: { [sha(token)]: Math.floor(Date.now() / 1000) + 60, [sha(old)]: 1000 } }));
-const run = (p, env) => spawn('php', ['-S', 'localhost:' + p, '-t', fileURLToPath(new URL('../public', import.meta.url))], { stdio: 'ignore', env: { ...process.env, DESK_STORE: tmp, RZ_NOTION_URL: `http://localhost:${N.server.address().port}`, ...env } });
-const php = run(port, { RZ_NOTION_TOKEN: 'test-token' }), wrong = run(port + 100, { RZ_NOTION_TOKEN: 'revoked' }), none = run(port + 200, { RZ_NOTION_TOKEN: '' });
-const req = async (b, h = {}, at = site) => { const r = await fetch(at + '/api/posts.php', { method: 'POST', body: JSON.stringify(b), headers: { origin: at, cookie: '__Host-desk=' + token, ...h } }); return { status: r.status, json: await r.json() }; };
+const token = randomBytes(32).toString('hex'), old = randomBytes(32).toString('hex'), staff = randomBytes(32).toString('hex'), sha = (t) => createHash('sha256').update(t).digest('hex'), now = Math.floor(Date.now() / 1000);
+fs.writeFileSync(tmp + '/state.json', JSON.stringify({ in: { [sha(token)]: now + 1e7, [sha(old)]: 1000 }, staff: { [sha(staff)]: { until: now + 1e7, email: 'a@b.c' } } }));
+const run = (p, env) => spawn('php', ['-d', 'upload_max_filesize=30M', '-d', 'post_max_size=32M', '-S', 'localhost:' + p, '-t', fileURLToPath(new URL('../public', import.meta.url))], { stdio: 'ignore', env: { ...process.env, DESK_STORE: tmp, RZ_ZERNIO_URL: `http://localhost:${Z.server.address().port}`, ...env } });
+const later = 'http://localhost:' + (port + 100), keyless = 'http://localhost:' + (port + 200);
+const servers = [run(port, { RZ_ZERNIO_KEY: 'test-key' }), run(port + 100, { RZ_ZERNIO_KEY: 'test-key', RZ_NOW: String(now + 30 * 86400) }), run(port + 200, { RZ_ZERNIO_KEY: '' })];
+
+const ask = async (b, h = {}, at = site) => { const r = await fetch(at + '/api/posts.php', { method: 'POST', body: b instanceof FormData ? b : JSON.stringify(b), headers: { origin: at, cookie: '__Host-desk=' + token, ...h } }); return { status: r.status, json: await r.json() }; };
+const ok = async (b, at) => { const r = await ask(b, {}, at); assert.equal(r.status, 200, JSON.stringify([b, r.json])); return r.json.post ?? r.json; };
+const no = async (b, status, error, at) => { const r = await ask(b, {}, at); assert.deepEqual([r.status, r.json.error], [status, error], JSON.stringify(b)); return r.json; };
+const day = (n) => new Date((now + n * 86400) * 1000).toISOString().slice(0, 10);
+const list = async (at) => (await ok({ do: 'list' }, at)).posts, get = async (id, at) => (await list(at)).find((p) => p.id === id);
+const inZernio = () => [...Z.posts.values()].map((p) => p.body.platforms[0].platform + ' ' + p.status).sort();
 
 try {
-  for (const at of [site, 'http://localhost:' + (port + 100), 'http://localhost:' + (port + 200)]) for (let i = 0; ; i++) { try { await fetch(at + '/robots.txt'); break; } catch (e) { if (i > 50) throw e; await new Promise((r) => setTimeout(r, 100)); } }
+  for (const at of [site, later, keyless]) for (let i = 0; ; i++) { try { await fetch(at + '/robots.txt'); break; } catch (e) { if (i > 50) throw e; await new Promise((r) => setTimeout(r, 100)); } }
 
-  // Locked: no cookie, a guessed one, an expired one, another site. Notion is never asked.
-  for (const cookie of ['', '__Host-desk=', '__Host-desk=' + '0'.repeat(64), '__Host-desk=' + old]) for (const b of [{ do: 'list' }, { do: 'page', url: url(1) }, { do: 'props', url: url(1), props: { Approved: '__YES__' } }]) assert.deepEqual([(await req(b, { cookie })).status, (await req(b, { cookie })).json.error], [401, 'signed_out']);
-  assert.equal((await req({ do: 'list' }, { origin: 'https://evil.com' })).status, 403);
-  assert.equal(N.log.length, 0);
+  // Locked: no sign-in, a guessed one, an expired one, staff, another site.
+  for (const cookie of ['', '__Host-desk=', '__Host-desk=' + '0'.repeat(64), '__Host-desk=' + old, '__Host-desk=' + staff]) for (const b of [{ do: 'list' }, { do: 'create', set: { text: 'x' } }]) assert.deepEqual(await ask(b, { cookie }), { status: 401, json: { error: 'signed_out' } });
+  assert.equal((await ask({ do: 'list' }, { origin: 'https://evil.com' })).status, 403); assert.equal((await fetch(site + '/api/posts.php')).status, 405);
+  assert.ok(!fs.existsSync(tmp + '/posts.json')); assert.deepEqual(await ok({ do: 'list' }), { posts: [], ready: true, fresh: true });
 
-  // The queue: only calendar rows that have not gone out, across Notion's pages of 100, in the shape core.js reads.
-  const list = (await req({ do: 'list' })).json.rows;
-  assert.equal(list.length, 121);
-  assert.deepEqual(list[0], { url: url(1), Name: 'B1 · Mon 11 Jan · A post (ONE)', 'date:Date:start': '2027-01-11', 'Day Type': 'Free Value', Approved: false, 'Post Ready': false, 'Content Generated': false, 'LV Posted': false, 'EN only': false, Archived: false, 'Jev score': 75, 'Jev notes': '', 'Topic Angle': 'Notes', Goal: 'Attention', Format: '', 'Hook type': '', CTA: '' });
+  // Writing: a new post, changed a piece at a time. What was not sent stays as it was.
+  const text = 'It costs $80 & more_or_less.\nĶīlis 🎸\n\n- one\n- two', a = await ok({ do: 'create', set: { title: 'First', text, date: day(5) } });
+  assert.deepEqual([a.title, a.text, a.date, a.time, a.account, a.networks, a.kind, a.approved, a.rev], ['First', text, day(5), '09:00', 'me', ['linkedin', 'facebook', 'x', 'threads'], 'post', false, 1]);
+  const a2 = await ok({ do: 'save', id: a.id, rev: 1, set: { text: 'New words' } }); assert.deepEqual([a2.text, a2.title, a2.rev], ['New words', 'First', 2]);
+  assert.equal((await ok({ do: 'save', id: a.id, rev: 2, set: { text: 'New words' } })).rev, 2); // nothing changed
+  // Two open windows, or Claude in between: the second save is refused and gets the newer post, nothing is overwritten.
+  const clash = await no({ do: 'save', id: a.id, rev: 1, set: { text: 'Old window' } }, 409, 'changed'); assert.equal(clash.post.text, 'New words');
+  for (const [k, v] of [['title', 5], ['text', 'x'.repeat(20001)], ['date', '2027-02-30'], ['date', 'soon'], ['time', '9'], ['time', '24:00'], ['account', 'you'], ['networks', ['tiktok']], ['networks', 'x'], ['x', ['a', 5]], ['x', 'a'], ['media', ['http://x.co/a.jpg']], ['media', ['javascript:alert(1)']], ['kind', 'z'], ['approved', true], ['zernio', {}], ['trashed', 1], ['id', 'x']]) { await no({ do: 'save', id: a.id, rev: 2, set: { [k]: v } }, 400, 'Invalid ' + k); await no({ do: 'create', set: { [k]: v } }, 400, 'Invalid ' + k); }
+  await no({ do: 'save', id: 'nope', rev: 1, set: { text: 'x' } }, 404, 'not_found'); await no({ do: 'nope' }, 400, 'Invalid action');
+  assert.equal((await ask('x')).status, 400); assert.equal((await ok({ do: 'save', id: a.id, rev: 2, set: { date: '' } })).date, '');
+  assert.equal(Z.log.length, 0); // a draft never leaves the desk
 
-  // A page: calendar rows only. The database also holds private notes, and the token may reach other databases.
-  assert.match((await req({ do: 'page', url: url(1) })).json.text, /Old text/);
-  for (const n of [4, 5, 99]) for (const b of [{ do: 'page' }, { do: 'props', props: { Archived: '__YES__' } }, { do: 'text', updates: [{ old_str: 'secret', new_str: 'x' }] }]) assert.deepEqual((await req({ ...b, url: url(n) })), { status: 404, json: { error: 'not_found' } });
-  assert.equal(N.rows[3].props.Archived, undefined); assert.equal(N.rows[3].text, 'secret');
+  // The threads for X and Threads: split from the text until they are written on their own.
+  const long = Array.from({ length: 6 }, (_, i) => `Paragraph ${i + 1} costs $3.50 a day, says it in two sentences. ` + 'And it keeps going for a while so that it fills some room in the thread. '.repeat(2).trim()).join('\n\n');
+  const t = await ok({ do: 'create', set: { title: 'Thread', text: long + '\n\n- Rihards', date: day(6) } });
+  assert.ok(t.auto.x.length >= 5 && t.auto.x.every((p, i) => p.startsWith(`${i + 1}/ `) && [...p].length <= 280)); assert.ok(t.auto.threads.length < t.auto.x.length);
+  assert.equal(t.auto.x.map((p) => p.replace(/^\d+\/ /, '')).join('\n\n'), long);
+  const one = 'A single paragraph. '.repeat(40).trim(), s1 = await ok({ do: 'create', set: { text: one } }); assert.equal(s1.auto.x.map((p) => p.replace(/^\d+\/ /, '')).join(' '), one);
+  assert.deepEqual((await ok({ do: 'create', set: { text: 'Short.' } })).auto, { x: ['Short.'], threads: ['Short.'] });
 
-  // Properties: the five Post Desk writes, nothing else, and the answer is what Notion saved.
-  const saved = await req({ do: 'props', url: url(1), props: { Approved: '__YES__', 'date:Date:start': '2027-01-12', 'date:Date:is_datetime': 0, Name: 'B1 · Tue 12 Jan · A post (ONE)' } });
-  assert.deepEqual([saved.status, saved.json.row.Approved, saved.json.row['date:Date:start'], saved.json.row.Name], [200, true, '2027-01-12', 'B1 · Tue 12 Jan · A post (ONE)']);
-  const before = N.log.length;
-  for (const props of [{}, { 'Content Generated': '__YES__' }, { Approved: 'yes' }, { 'date:Date:start': '2027-02-30' }, { 'date:Date:start': 'soon' }, { Name: ' ' }, { Name: ['x'] }, 'x', null]) assert.equal((await req({ do: 'props', url: url(1), props })).status, 400, JSON.stringify(props));
-  assert.equal(N.log.length, before);
+  // Order: dates move between posts, the ones without a date keep the order given.
+  const b = await ok({ do: 'create', set: { title: 'B', text: 'b' } }), c = await ok({ do: 'create', set: { title: 'C', text: 'c' } });
+  const o = await ok({ do: 'order', order: [c.id, b.id], dates: { [t.id]: { date: day(7), time: '10:30' } } });
+  assert.deepEqual(o.posts.map((p) => [p.id, p.date, p.time, p.rev]), [[t.id, day(7), '10:30', 2]]);
+  const at = (await list()).map((p) => p.id); assert.ok(at.indexOf(c.id) < at.indexOf(b.id));
+  await no({ do: 'order', order: [], dates: { [t.id]: { date: 'soon', time: '10:30' } } }, 400, 'Invalid date'); await no({ do: 'order', order: ['nope'], dates: {} }, 404, 'not_found');
 
-  // Text: replaced only where it still matches; changed meanwhile is a 409, half matched carries the warning.
-  const t = await req({ do: 'text', url: url(1), updates: [{ old_str: 'Old text', new_str: 'New text' }] });
-  assert.equal(t.status, 200); assert.match(t.json.text, /New text/); assert.equal(t.json.partial, false);
-  assert.deepEqual(await req({ do: 'text', url: url(1), updates: [{ old_str: 'Old text', new_str: 'Mine' }] }), { status: 409, json: { error: 'changed' } });
-  assert.equal((await req({ do: 'text', url: url(1), updates: [{ old_str: 'New text', new_str: 'Newer' }, { old_str: 'nope', new_str: 'x' }] })).json.partial, true);
-  for (const updates of [[], 'x', [{ old_str: '', new_str: 'x' }], [{ old_str: 'x' }], Array(9).fill({ old_str: 'a', new_str: 'b' })]) assert.equal((await req({ do: 'text', url: url(1), updates })).status, 400);
-  assert.equal((await req({ do: 'delete', url: url(1) })).status, 400); assert.equal((await req({ do: 'page', url: 'x' })).status, 400);
+  // Approve: one post per network in Zernio, at Riga's time, with what each network takes.
+  const pics = Array.from({ length: 6 }, (_, i) => `https://x.co/${i}.jpg`);
+  let p = await ok({ do: 'create', set: { title: 'Out', text: 'Hello there', x: ['1/ one', '2/ two'], comment: 'First!', media: pics, date: day(5), time: '08:15' } });
+  await no({ do: 'approve', id: p.id, rev: 9 }, 409, 'changed'); // he says yes to what he saw
+  p = await ok({ do: 'approve', id: p.id, rev: p.rev });
+  assert.ok(p.approved); assert.deepEqual(Object.entries(p.zernio).map(([k, z]) => [k, z.status, z.error ?? '']), [['linkedin', 'scheduled', ''], ['facebook', 'scheduled', ''], ['x', 'scheduled', ''], ['threads', 'scheduled', '']]);
+  const sent = Object.fromEntries(Z.log.map((l) => [l.body.platforms[0].platform, l.body])), li = sent.linkedin;
+  assert.equal(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Riga', dateStyle: 'short', timeStyle: 'short' }).format(new Date(li.scheduledFor)), day(5) + ' 08:15');
+  assert.deepEqual([li.content, li.isDraft, li.timezone, li.mediaItems.length, li.platforms[0].accountId, li.platforms[0].platformSpecificData], ['Hello there', false, 'Europe/Riga', 6, '69b3aa4df7920cff86be895f', { firstComment: 'First!' }]);
+  assert.deepEqual(sent.twitter.platforms[0].platformSpecificData.threadItems.map((i) => [i.content, i.mediaItems?.length ?? 0]), [['1/ one', 4], ['2/ two', 0]]);
+  assert.deepEqual([sent.threads.content, sent.threads.platforms[0].platformSpecificData ?? null, sent.threads.mediaItems[0]], ['Hello there', null, { type: 'image', url: pics[0] }]);
+  assert.equal(new Set(Z.log.map((l) => l.key)).size, 4);
 
-  // Notion down, a revoked token, no token yet: three different answers, and never the token.
-  N.state.fail = 503; assert.deepEqual(await req({ do: 'list' }), { status: 503, json: { error: 'busy' } }); N.state.fail = 0;
-  for (const p of [port + 100, port + 200]) assert.deepEqual(await req({ do: 'list' }, {}, 'http://localhost:' + p), { status: 503, json: { error: 'not_connected' } });
+  // Changing an approved post changes it in Zernio, and only where it differs.
+  let calls = Z.log.length; p = await ok({ do: 'save', id: p.id, rev: p.rev, set: { x: ['1/ uno', '2/ two'] } });
+  assert.deepEqual(Z.log.slice(calls).map((l) => [l.method, l.body.platforms[0].platform]), [['PUT', 'twitter']]);
+  calls = Z.log.length; p = await ok({ do: 'save', id: p.id, rev: p.rev, set: { notes: 'mine', title: 'Out now' } }); assert.equal(Z.log.length, calls);
+  p = (await ok({ do: 'order', order: [], dates: { [p.id]: { date: day(8), time: '09:00' } } })).posts[0]; assert.equal(Z.log.length, calls + 4);
+  assert.ok([...Z.posts.values()].every((z) => z.body.scheduledFor.startsWith(day(8))));
+  p = await ok({ do: 'save', id: p.id, rev: p.rev, set: { networks: ['linkedin', 'x'] } }); assert.deepEqual(inZernio(), ['linkedin scheduled', 'twitter scheduled']);
+  for (const set of [{ date: day(-1) }, { date: '' }]) await no({ do: 'save', id: p.id, rev: p.rev, set }, 409, 'past');
+  await no({ do: 'order', order: [], dates: { [p.id]: { date: day(-1), time: '09:00' } } }, 409, 'past'); await no({ do: 'save', id: p.id, rev: p.rev, set: { kind: 'idea' } }, 409, 'approved'); await no({ do: 'save', id: p.id, rev: p.rev, set: { account: 'ms' } }, 409, 'approved');
+
+  // Zernio is down: the words are safe here, the post says so, and "try again" finishes it.
+  Z.state.fail = 503; p = await ok({ do: 'save', id: p.id, rev: p.rev, set: { text: 'Hello again' } }); assert.equal(p.text, 'Hello again'); assert.match(p.zernio.linkedin.error, /did not answer/); assert.equal(p.zernio.x.error, undefined);
+  await no({ do: 'takeback', id: p.id }, 502, 'still_scheduled'); await no({ do: 'trash', id: p.id }, 502, 'still_scheduled'); assert.ok((await get(p.id)).approved && !(await get(p.id)).trashed);
+  Z.state.fail = 0; p = await ok({ do: 'sync', id: p.id }); assert.equal(p.zernio.linkedin.error, undefined); assert.equal([...Z.posts.values()].find((z) => z.body.platforms[0].platform === 'linkedin').body.content, 'Hello again');
+
+  // Take back, then approve again: gone from Zernio, then there once, not a copy of the deleted one.
+  p = await ok({ do: 'takeback', id: p.id }); assert.equal(p.approved, false); assert.deepEqual(inZernio(), []);
+  p = await ok({ do: 'approve', id: p.id, rev: p.rev }); assert.deepEqual(inZernio(), ['linkedin scheduled', 'twitter scheduled']);
+  // Delete takes it out of Zernio too; it can come back, unapproved.
+  p = await ok({ do: 'trash', id: p.id }); assert.ok(p.trashed && !p.approved); assert.deepEqual(inZernio(), []); await no({ do: 'save', id: p.id, rev: p.rev, set: { text: 'x' } }, 409, 'trashed'); await no({ do: 'approve', id: p.id, rev: p.rev }, 409, 'trashed');
+  p = await ok({ do: 'restore', id: p.id }); assert.ok(!p.trashed && !p.approved); assert.equal(p.text, 'Hello again');
+
+  // The answer got lost on the way: the post is there once, however often it is sent, and with the newest words.
+  p = await ok({ do: 'save', id: p.id, rev: p.rev, set: { networks: ['linkedin'] } }); Z.state.lose = true;
+  p = await ok({ do: 'approve', id: p.id, rev: p.rev }); assert.match(p.zernio.linkedin.error, /did not answer/); assert.equal(Z.posts.size, 1);
+  p = await ok({ do: 'save', id: p.id, rev: p.rev, set: { text: 'Newest words' } }); assert.equal(p.zernio.linkedin.error, undefined); assert.equal(Z.posts.size, 1); assert.equal([...Z.posts.values()][0].body.content, 'Newest words');
+  p = await ok({ do: 'takeback', id: p.id }); assert.equal(Z.posts.size, 0);
+  Z.state.lose = true; p = await ok({ do: 'approve', id: p.id, rev: p.rev }); assert.equal(Z.posts.size, 1); p = await ok({ do: 'takeback', id: p.id }); assert.equal(Z.posts.size, 0); // lost, then taken back
+  // Zernio says no: its own words, and the next try is a new one.
+  Z.state.reject = 'Image too small'; p = await ok({ do: 'approve', id: p.id, rev: p.rev }); assert.match(p.zernio.linkedin.error, /Image too small/); Z.state.reject = '';
+  p = await ok({ do: 'sync', id: p.id }); assert.equal(p.zernio.linkedin.error, undefined); assert.equal(Z.posts.size, 1);
+  // The same words in a second post: refused, never tied to the first one's place in Zernio.
+  let twin = await ok({ do: 'create', set: { text: p.text, media: p.media, comment: p.comment, date: p.date, networks: ['linkedin'] } }); twin = await ok({ do: 'approve', id: twin.id, rev: twin.rev }); assert.match(twin.zernio.linkedin.error, /same text/i); await ok({ do: 'trash', id: twin.id }); assert.equal(Z.posts.size, 1);
+  // Deleted by hand in Zernio: a change puts it back.
+  Z.posts.clear(); p = await ok({ do: 'save', id: p.id, rev: p.rev, set: { text: 'Back again' } }); assert.deepEqual(inZernio(), ['linkedin scheduled']);
+
+  // Not ready: said before anything is sent.
+  calls = Z.log.length;
+  for (const [set, why] of [[{ text: ' ', date: day(5) }, 'no text'], [{ text: 'x'.repeat(3001), date: day(5) }, '3,000'], [{ text: 'x', x: ['y'.repeat(281)], date: day(5) }, 'Part 1'], [{ text: 'x', threads: ['ok', 'y'.repeat(501)], date: day(5) }, 'Part 2'], [{ text: 'x', account: 'ms', date: day(5) }, 'picture'], [{ text: 'x', networks: [], date: day(5) }, 'network']]) { const q = await ok({ do: 'create', set }); assert.ok(q.problems.some((w) => w.includes(why)), JSON.stringify([why, q.problems])); const r = await no({ do: 'approve', id: q.id, rev: q.rev }, 409, 'not_ready'); assert.deepEqual(r.problems, q.problems); }
+  for (const date of [day(-1), '']) { const q = await ok({ do: 'create', set: { text: 'x', date } }); await no({ do: 'approve', id: q.id, rev: q.rev }, 409, 'past'); }
+  const idea = await ok({ do: 'create', set: { text: 'x', kind: 'idea', date: day(5) } }); await no({ do: 'approve', id: idea.id, rev: idea.rev }, 409, 'idea');
+  await no({ do: 'approve', id: t.id, rev: 2 }, 503, 'no_zernio', keyless); assert.equal((await ok({ do: 'list' }, keyless)).ready, false); assert.equal(Z.log.length, calls);
+  assert.ok((await ok({ do: 'create', set: { text: 'See https://example.com/' + 'a'.repeat(300), x: ['See https://example.com/' + 'a'.repeat(300)], networks: ['x'] } })).problems.length === 0); // X counts any link as 23
+
+  // Mārketinga Skola goes to its own pages; a PDF is a document on LinkedIn and its cover elsewhere.
+  let ms = await ok({ do: 'create', set: { title: 'MS', account: 'ms', text: 'Labdien', media: ['https://x.co/deck.pdf'], date: day(9) } }); assert.deepEqual(ms.networks, ['facebook', 'instagram', 'linkedin']); calls = Z.log.length;
+  ms = await ok({ do: 'approve', id: ms.id, rev: ms.rev }); const m = Object.fromEntries(Z.log.slice(calls).map((l) => [l.body.platforms[0].platform, l.body]));
+  assert.deepEqual([m.linkedin.mediaItems[0], m.linkedin.platforms[0], m.instagram.mediaItems[0], m.facebook.platforms[0].accountId], [{ type: 'document', url: 'https://x.co/deck.pdf' }, { platform: 'linkedin', accountId: '6aea59d52f4c6a11c0bc9821', platformSpecificData: { documentTitle: 'MS' } }, { type: 'image', url: 'https://x.co/deck-cover.jpg' }, '6aea59096a9b93d45b932f73']);
+
+  // The day has come: what went out is marked with its link, what failed says why and can be sent again. A month passes in `later`.
+  const z = (net) => Z.posts.get(ms.zernio[net].id);
+  Object.assign(z('linkedin'), { status: 'published', url: 'https://live/li' }); Object.assign(z('facebook'), { status: 'published', url: 'https://live/fb' }); Object.assign(z('instagram'), { status: 'failed', error: 'Token expired' });
+  await ok({ do: 'refresh' }, later); ms = await get(ms.id, later); assert.deepEqual([ms.zernio.linkedin.url, ms.zernio.instagram.status, ms.zernio.instagram.error, ms.sent], ['https://live/li', 'failed', 'Token expired', true]);
+  calls = Z.log.length; ms = await ok({ do: 'save', id: ms.id, rev: ms.rev, set: { text: 'Labrīt' } }, later);
+  assert.deepEqual(Z.log.slice(calls).map((l) => [l.method, l.tail ?? '', l.id]), [['PUT', '', ms.zernio.instagram.id], ['POST', 'retry', ms.zernio.instagram.id]]); assert.deepEqual([ms.zernio.instagram.status, ms.zernio.instagram.error], ['published', undefined]);
+  calls = Z.log.length; await no({ do: 'save', id: ms.id, rev: ms.rev, set: { text: 'Too late' } }, 409, 'sent', later); await ok({ do: 'save', id: ms.id, rev: ms.rev, set: { notes: 'did well' } }, later); await no({ do: 'order', order: [], dates: { [ms.id]: { date: day(60), time: '09:00' } } }, 409, 'sent', later); assert.equal(Z.log.length, calls);
+  // Its time passed while Zernio had never confirmed it: never sent late by itself.
+  let lost = await ok({ do: 'create', set: { text: 'Lost one', date: day(4), networks: ['linkedin'] } }); Z.state.fail = 503; lost = await ok({ do: 'approve', id: lost.id, rev: lost.rev }); Z.state.fail = 0; calls = Z.log.length;
+  await ok({ do: 'refresh' }, later); lost = await ok({ do: 'sync', id: lost.id }, later); assert.match(lost.zernio.linkedin.error, /never confirmed/); assert.ok(!Z.log.slice(calls).some((l) => l.method === 'POST')); assert.equal((await ok({ do: 'takeback', id: lost.id }, later)).approved, false);
+
+  // Pictures: a real picture gets a public address nobody can guess, without where and when it was taken. Anything else is refused.
+  const file = (bytes, name) => { const f = new FormData(); f.set('do', 'upload'); f.set('file', new Blob([bytes]), name); return f; };
+  const jpg = fs.readFileSync(new URL('../public/og-home.jpg', import.meta.url)), exif = Buffer.concat([jpg.subarray(0, 2), Buffer.from('ffe1000e', 'hex'), Buffer.from('Exif\0\0GPSGPS'), jpg.subarray(2)]);
+  const up = await ok(file(exif, 'a.jpg')); assert.match(up.url, /^https?:\/\/[^/]+\/api\/media\.php\/[0-9a-f]{32}\.jpg$/); const back = await fetch(up.url.replace(/^https?:\/\/[^/]+/, site)); assert.equal(back.headers.get('content-type'), 'image/jpeg'); const bytes = Buffer.from(await back.arrayBuffer()); assert.ok(bytes.length > 10000 && !bytes.includes('GPSGPS'));
+  assert.match((await ok(file('%PDF-1.7 x', 'a.pdf'))).url, /\.pdf$/);
+  for (const [bytes2, name] of [['<?php echo 1;', 'a.jpg'], ['<svg onload=alert(1)>', 'a.svg'], ['', 'a.jpg']]) assert.equal((await ask(file(bytes2, name))).status, 400, name);
+  assert.equal((await ask(file(jpg, 'a.jpg'), { cookie: '' })).status, 401);
+  for (const bad of ['posts.json', '../posts.json', '..%2Fposts.json', '0'.repeat(32) + '.jpg', '']) assert.equal((await fetch(site + '/api/media.php/' + bad)).status, 404, bad);
+
+  // Nothing is lost: a copy from before the first change of the day, and a broken file is never written over.
+  const copies = fs.readdirSync(tmp).filter((f) => /^posts-\d{4}-\d\d-\d\d\.json$/.test(f)); assert.ok(copies.length >= 1); assert.equal(fs.statSync(tmp + '/posts.json').mode & 0o077, 0);
+  fs.writeFileSync(tmp + '/posts.json', '{"posts":[{"id'); await no({ do: 'create', set: { text: 'x' } }, 500, 'storage'); assert.equal(fs.readFileSync(tmp + '/posts.json', 'utf8'), '{"posts":[{"id');
   console.log('posts ok');
-} finally { for (const p of [php, wrong, none]) p.kill(); N.server.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
+} finally { for (const p of servers) p.kill(); Z.server.close(); fs.rmSync(tmp, { recursive: true, force: true }); }

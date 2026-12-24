@@ -1,35 +1,35 @@
 <?php
-// Post Desk (/tools/posts): reads and edits the posting calendar in Notion. POST only, signed in only.
-// The sign-in is Claude OS's (desk.php). The Notion calls are in _posts.php. Tested by tests/posts.test.mjs.
+// Post Desk (/tools/posts): the posts, and sending them to Zernio. POST only, signed in only.
+// The sign-in is Claude OS's (desk.php). Everything it does is in _posts.php. Tested by tests/posts.test.mjs.
 declare(strict_types=1);
 require __DIR__ . '/_posts.php';
+require __DIR__ . '/_import.php';
 
-set_exception_handler(fn(Throwable $e) => $e instanceof PostsError ? rz_reply($e->status, ['error' => $e->getMessage()]) : throw $e);
+set_exception_handler(fn(Throwable $e) => $e instanceof PostsError ? rz_reply($e->status, ['error' => $e->getMessage()] + $e->more) : throw $e);
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') rz_reply(405, ['error' => 'POST only']);
 $from = parse_url((string) ($_SERVER['HTTP_ORIGIN'] ?? ''));
 if (($from['host'] ?? '') . (isset($from['port']) ? ':' . $from['port'] : '') !== ($_SERVER['HTTP_HOST'] ?? '-')) rz_reply(403, ['error' => 'wrong site']);
 if (!posts_signed_in()) rz_reply(401, ['error' => 'signed_out']);
-$d = json_decode((string) file_get_contents('php://input', false, null, 0, 200000), true);
+if (($_POST['do'] ?? '') === 'upload') rz_reply(200, ['url' => posts_upload($_FILES['file'] ?? [])]);
+
+$d = json_decode((string) file_get_contents('php://input', false, null, 0, 400000), true);
 if (!is_array($d)) rz_reply(400, ['error' => 'Invalid JSON']);
+$id = rz_str($d, 'id'); $rev = is_int($d['rev'] ?? null) ? $d['rev'] : 0;
+$one = fn(array $p) => rz_reply(200, ['post' => posts_view($p)]);
+$many = fn(array $all, array $more = []) => rz_reply(200, ['posts' => array_map(posts_view(...), $all)] + $more);
 
 switch ($d['do'] ?? '') {
-  case 'list':
-    rz_reply(200, ['rows' => posts_list()]);
-
-  case 'page':
-    $id = posts_id(posts_page_or_404(rz_str($d, 'url')));
-    rz_reply(200, ['text' => notion('GET', "/v1/pages/$id/markdown?markdown_version=v2")['markdown'] ?? '']);
-
-  case 'props':
-    $props = posts_props($d['props'] ?? null) ?? rz_reply(400, ['error' => 'Invalid props']);
-    $id = posts_id(posts_page_or_404(rz_str($d, 'url')));
-    rz_reply(200, ['row' => posts_row(notion('PATCH', "/v1/pages/$id", ['properties' => $props]))]);
-
-  case 'text':
-    $updates = posts_updates($d['updates'] ?? null) ?? rz_reply(400, ['error' => 'Invalid updates']);
-    $id = posts_id(posts_page_or_404(rz_str($d, 'url')));
-    $res = notion('PATCH', "/v1/pages/$id/markdown", ['markdown_version' => 'v2', 'type' => 'update_content', 'update_content' => ['content_updates' => $updates]]);
-    rz_reply(200, ['text' => $res['markdown'] ?? '', 'partial' => !empty($res['warnings'])]);
+  case 'list': $many(posts_list(), ['ready' => posts_key() !== '', 'fresh' => !is_file(posts_dir() . '/posts.json')]);
+  case 'import': rz_reply(200, ['moved' => posts_import()]);
+  case 'refresh': $many(posts_refresh());
+  case 'create': $one(posts_create(is_array($d['set'] ?? null) ? $d['set'] : []));
+  case 'save': $one(posts_save($id, $rev, $d['set'] ?? null));
+  case 'order': $many(posts_order($d['order'] ?? null, $d['dates'] ?? null));
+  case 'approve': $one(posts_approve($id, $rev));
+  case 'takeback': $one(posts_sync($id, false));
+  case 'sync': $one(posts_sync($id));
+  case 'trash': $one(posts_trash($id));
+  case 'restore': $one(posts_change($id, fn($p) => array_replace($p, ['trashed' => 0])));
 }
 rz_reply(400, ['error' => 'Invalid action']);

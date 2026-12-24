@@ -1,18 +1,30 @@
 <?php
-// The posting calendar in Notion, for Post Desk (posts.php) and its connector for Claude (mcp.php).
-// NOTION_TOKEN is a GitHub Actions secret that the deploy writes to rz-secrets.json.
-// .htaccess refuses to serve anything under /api/_, so this file is never a page.
+// The posts of Post Desk: kept here, sent to the networks through Zernio (Rihards, 2026-12-24: "just build everything in the post desk").
+// Used by posts.php (the page) and mcp.php (Claude). ZERNIO_API_KEY is a GitHub Actions secret that the deploy writes to rz-secrets.json.
+// .htaccess refuses to serve anything under /api/_, so this file is never a page. Tested by tests/posts.test.mjs.
 declare(strict_types=1);
 require __DIR__ . '/_rz.php';
 
-// The calendar is a view of the whole "Notes & Documents" database: its rows with a Day Type. The rest of that
-// database is private notes, so every read and write checks the row first (posts_page_or_404).
-const POSTS_SOURCE = 'b14ecaef-046f-833f-b2b2-07c21be05c13';
-const POSTS_FIELDS = ['Name', 'Date', 'Day Type', 'Approved', 'Post Ready', 'Content Generated', 'LV Posted', 'EN only', 'Archived',
-  'Jev score', 'Jev notes', 'Topic Angle', 'Goal', 'Format', 'Hook type', 'CTA'];
+// Zernio's ids of the connected accounts. Rihards' own posts go to the first set, Mārketinga Skola's to the second.
+const POSTS_ACCOUNTS = [
+  'me' => ['linkedin' => '69b3aa4df7920cff86be895f', 'facebook' => '69f0b892985e734bf3cb6778', 'x' => '69f0b933985e734bf3cb6de9', 'threads' => '69f0bdcc985e734bf3cb993d'],
+  'ms' => ['facebook' => '6aea59096a9b93d45b932f73', 'instagram' => '6aea5a7f4852e070c49e3d09', 'linkedin' => '6aea59d52f4c6a11c0bc9821'],
+];
+const POSTS_NAMES = ['linkedin' => 'LinkedIn', 'facebook' => 'Facebook', 'x' => 'X', 'threads' => 'Threads', 'instagram' => 'Instagram'];
+const POSTS_PICTURES = ['linkedin' => 20, 'facebook' => 10, 'x' => 4, 'threads' => 20, 'instagram' => 10];
+const POSTS_KEEP = 30; // days of copies
+
+/** What went wrong, as a status and a short code: posts.php answers with both, mcp.php puts the code in words. */
+class PostsError extends RuntimeException {
+  public function __construct(public readonly int $status, string $code, public readonly array $more = []) { parent::__construct($code); }
+}
+
+function posts_dir(): string { return getenv('DESK_STORE') ?: dirname(__DIR__, 2) . '/rz-desk'; } // every getenv() here is for the tests only
+function posts_site(): string { return getenv('RZ_SITE') ?: 'https://rihardszeila.com'; }
+function posts_now(): int { return (int) (getenv('RZ_NOW') ?: time()); }
 
 function posts_signed_in(): bool {
-  $h = @fopen((getenv('DESK_STORE') ?: dirname(__DIR__, 2) . '/rz-desk') . '/state.json', 'r');
+  $h = @fopen(posts_dir() . '/state.json', 'r');
   if (!$h) return false;
   flock($h, LOCK_SH);
   $s = json_decode((string) stream_get_contents($h), true);
@@ -20,137 +32,366 @@ function posts_signed_in(): bool {
   return ($s['in'][hash('sha256', (string) ($_COOKIE['__Host-desk'] ?? ''))] ?? 0) > time();
 }
 
-/** What went wrong, as a status and a short code: posts.php answers with both, mcp.php puts the code in words. */
-class PostsError extends RuntimeException {
-  public function __construct(public readonly int $status, string $code) { parent::__construct($code); }
+// --- keeping them ---
+
+/** rz-desk/posts.json: read it, let $f change it, write it back whole. A copy from before the first change of a day is kept for a month. */
+function posts_store(callable $f) {
+  umask(0077);
+  $dir = posts_dir();
+  if (!is_dir($dir)) mkdir($dir);
+  $lock = fopen("$dir/posts.lock", 'c');
+  flock($lock, LOCK_EX);
+  $file = "$dir/posts.json";
+  $s = $was = is_file($file) ? json_decode((string) file_get_contents($file), true) : ['posts' => []];
+  if (!is_array($s['posts'] ?? null)) throw new PostsError(500, 'storage'); // damaged: never write over it
+  $out = $f($s);
+  if ($s !== $was) {
+    $copy = "$dir/posts-" . gmdate('Y-m-d') . '.json';
+    if (is_file($file) && !is_file($copy)) {
+      copy($file, $copy);
+      $copies = array_filter(glob("$dir/posts-*.json"), fn($c) => preg_match('/posts-\d{4}-\d\d-\d\d\.json$/', $c));
+      foreach (array_slice(array_reverse($copies), POSTS_KEEP) as $gone) unlink($gone);
+    }
+    $json = json_encode($s, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    if (file_put_contents("$file.new", $json) !== strlen($json) || !rename("$file.new", $file)) throw new PostsError(500, 'storage');
+  }
+  fclose($lock);
+  return $out;
+}
+function posts_at(array $s, string $id): int {
+  foreach ($s['posts'] as $i => $p) if ($p['id'] === $id) return $i;
+  throw new PostsError(404, 'not_found');
+}
+function posts_get(string $id): array { return posts_store(fn(array &$s) => $s['posts'][posts_at($s, $id)]); }
+/** Every post: by date, then the ones without a date in the order they were put. */
+function posts_list(): array {
+  $all = posts_store(fn(array &$s) => $s['posts']);
+  usort($all, fn($a, $b) => [$a['date'] ?: '9', $a['time']] <=> [$b['date'] ?: '9', $b['time']]); // stable, so the order holds
+  return $all;
+}
+/** Changes one post. $f gets the post and returns it; a real change counts one version up. */
+function posts_change(string $id, callable $f): array {
+  return posts_store(function (array &$s) use ($id, $f) {
+    $i = posts_at($s, $id);
+    $new = $f($s['posts'][$i]);
+    if ($new !== $s['posts'][$i]) $s['posts'][$i] = array_replace($new, ['rev' => $new['rev'] + 1, 'updated' => posts_now()]);
+    return $s['posts'][$i];
+  });
 }
 
-/** One Notion call. Anything but a 2xx is a PostsError. */
-function notion(string $method, string $path, ?array $body = null): array {
-  $token = getenv('RZ_NOTION_TOKEN'); // the two getenv() are for the test only
-  if ($token === false) $token = rz_secret('NOTION_TOKEN');
-  if ($token === '') throw new PostsError(503, 'not_connected');
-  $ch = curl_init((getenv('RZ_NOTION_URL') ?: 'https://api.notion.com') . $path);
+/** The fields a page or Claude may set, checked one by one. */
+function posts_fields($in, string $account): array {
+  if (!is_array($in)) throw new PostsError(400, 'Invalid set');
+  $text = fn($v, int $max) => is_string($v) && mb_strlen($v) <= $max;
+  $all = fn($v, int $max, callable $ok) => is_array($v) && array_is_list($v) && count($v) <= $max && !array_filter($v, fn($x) => !$ok($x));
+  $account = is_string($in['account'] ?? null) ? $in['account'] : $account;
+  if (isset($in['account']) && isset(POSTS_ACCOUNTS[$account])) $in += ['networks' => array_keys(POSTS_ACCOUNTS[$account])];
+  foreach ($in as $k => $v) {
+    $ok = match ($k) {
+      'title' => $text($v, 300),
+      'text', 'notes' => $text($v, 20000),
+      'comment' => $text($v, 3000),
+      'kind' => in_array($v, ['post', 'idea'], true),
+      'account' => is_string($v) && isset(POSTS_ACCOUNTS[$v]),
+      'networks' => $all($v, 5, fn($n) => is_string($n) && isset(POSTS_ACCOUNTS[$account][$n])),
+      'x', 'threads' => $all($v, 25, fn($t) => $text($t, 3000)),
+      'media' => $all($v, 20, fn($u) => is_string($u) && strlen($u) <= 600 && preg_match('#^(https://|' . preg_quote(posts_site(), '#') . '/)[^\s"<>]+\z#', $u)),
+      'date' => $v === '' || is_string($v) && preg_match('/^(\d{4})-(\d\d)-(\d\d)\z/', $v, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]),
+      'time' => is_string($v) && preg_match('/^([01]\d|2[0-3]):[0-5]\d\z/', $v),
+      default => false,
+    };
+    if (!$ok) throw new PostsError(400, "Invalid $k");
+    if (is_string($v)) $in[$k] = str_replace(["\r\n", "\r", "\u{2028}", "\u{2029}"], "\n", $v);
+  }
+  // In one fixed order, so the same choice is never a change.
+  if (isset($in['networks'])) $in['networks'] = array_values(array_intersect(array_keys(POSTS_ACCOUNTS[$account]), $in['networks']));
+  return $in;
+}
+function posts_new(array $set): array {
+  $new = posts_fields($set, 'me') + ['kind' => 'post', 'title' => '', 'date' => '', 'time' => '09:00', 'account' => 'me', 'networks' => array_keys(POSTS_ACCOUNTS['me']), 'text' => '', 'x' => [], 'threads' => [], 'comment' => '', 'media' => [], 'notes' => '', 'approved' => false, 'trashed' => 0, 'sent' => false, 'zernio' => []];
+  return ['id' => bin2hex(random_bytes(5)), 'rev' => 1, 'updated' => posts_now()] + $new;
+}
+function posts_create(array $set): array {
+  $new = posts_new($set);
+  posts_store(function (array &$s) use ($new) { $s['posts'][] = $new; });
+  return $new;
+}
+/** Whether every network it goes to has it. */
+function posts_done(array $p): bool {
+  return $p['sent'] && !array_filter($p['networks'], fn($n) => isset($p['zernio'][$n]) && $p['zernio'][$n]['status'] !== 'published');
+}
+function posts_may(array $p, array $new): void {
+  if ($p['trashed']) throw new PostsError(409, 'trashed');
+  if (posts_done($p) && array_replace($p, ['title' => $new['title'], 'notes' => $new['notes']]) !== $new) throw new PostsError(409, 'sent');
+  if (!$p['approved']) return;
+  if ($new['kind'] !== 'post' || $new['account'] !== $p['account']) throw new PostsError(409, 'approved');
+  if ([$new['date'], $new['time']] !== [$p['date'], $p['time']] && posts_slot($new) <= posts_now()) throw new PostsError(409, 'past');
+}
+/** $approved false: only while it waits for a yes, which is all Claude may change. */
+function posts_save(string $id, int $rev, $set, bool $approved = true): array {
+  $p = posts_change($id, function (array $p) use ($rev, $set, $approved) {
+    if ($p['approved'] && !$approved) throw new PostsError(409, 'approved');
+    if ($p['rev'] !== $rev) throw new PostsError(409, 'changed', ['post' => posts_view($p)]);
+    $new = array_replace($p, posts_fields($set, $p['account'])); // in place, so only a real change is one
+    posts_may($p, $new);
+    return $new;
+  });
+  return $p['approved'] ? posts_sync($id) : $p;
+}
+/** Puts the posts named in $order in that order (it counts for those without a date) and gives the ones in $dates another day and time. */
+function posts_order($order, $dates): array {
+  if (!is_array($order) || !is_array($dates)) throw new PostsError(400, 'Invalid order');
+  $moved = posts_store(function (array &$s) use ($order, $dates) {
+    $places = array_map(fn($id) => posts_at($s, (string) $id), array_values($order));
+    $line = array_map(fn($i) => $s['posts'][$i], $places);
+    sort($places);
+    foreach ($places as $n => $i) $s['posts'][$i] = $line[$n];
+    $moved = [];
+    foreach ($dates as $id => $d) {
+      $i = posts_at($s, (string) $id); $p = $s['posts'][$i];
+      $new = array_replace($p, posts_fields(array_intersect_key(is_array($d) ? $d : [], ['date' => 1, 'time' => 1]), $p['account']));
+      posts_may($p, $new);
+      if ($new !== $p) { $s['posts'][$i] = array_replace($new, ['rev' => $p['rev'] + 1, 'updated' => posts_now()]); $moved[] = $s['posts'][$i]; }
+    }
+    return $moved;
+  });
+  return array_map(fn($p) => $p['approved'] ? posts_sync($p['id']) : $p, $moved);
+}
+
+// --- what each network gets ---
+
+/** Its day and time in Riga, as a moment. 0 without a day. */
+function posts_slot(array $p): int { return $p['date'] === '' ? 0 : (new DateTimeImmutable("$p[date] $p[time]", new DateTimeZone('Europe/Riga')))->getTimestamp(); }
+
+/** Length as X counts it: most letters 1, emoji and the like 2, a link 23. */
+function posts_weight(string $s): int {
+  $s = preg_replace('#https?://\S+#u', str_repeat('x', 23), $s);
+  return mb_strlen($s) + (int) preg_match_all('/[^\x{0}-\x{10FF}\x{2000}-\x{200D}\x{2010}-\x{201F}\x{2032}-\x{2037}]/u', $s);
+}
+/** A text as a thread, word for word: paragraphs packed into parts, a long one broken at sentences, then words. A "- Rihards" at the end is dropped. */
+function posts_split(string $text, int $limit): array {
+  $max = $limit - 4; // "12/ "
+  $pieces = [];
+  foreach (preg_split('/\n\s*\n/u', trim($text)) as $para) {
+    $para = trim($para);
+    if ($para === '' || preg_match('/^[-–—]?\s*Rihards\.?\z/u', $para)) continue;
+    if (posts_weight($para) <= $max) { $pieces[] = $para; continue; }
+    $cur = '';
+    foreach (preg_split('/(?<=[.!?]\s|\n)/u', $para) as $sentence) {
+      foreach (posts_weight(trim($sentence)) <= $max ? [$sentence] : preg_split('/(?<=\s)/u', $sentence) as $bit) {
+        if ($cur !== '' && posts_weight(trim($cur . $bit)) > $max) { $pieces[] = trim($cur); $cur = ''; }
+        $cur .= $bit;
+      }
+    }
+    if (trim($cur) !== '') $pieces[] = trim($cur);
+  }
+  $parts = [];
+  foreach ($pieces as $piece) {
+    $last = count($parts) - 1;
+    if ($last >= 0 && posts_weight("$parts[$last]\n\n$piece") <= $max) $parts[$last] .= "\n\n$piece";
+    else $parts[] = $piece;
+  }
+  return count($parts) > 1 ? array_map(fn($p, $i) => $i + 1 . "/ $p", $parts, array_keys($parts)) : $parts;
+}
+/** The parts of a thread: written on their own, or split from the text. */
+function posts_parts(array $p, string $net): array {
+  $own = array_values(array_filter(array_map(trim(...), $p[$net]), fn($t) => $t !== ''));
+  return $own ?: posts_split($p['text'], $net === 'x' ? 280 : 500);
+}
+function posts_media(array $p, string $net): array {
+  $type = fn(string $u): string => match (strtolower(pathinfo((string) parse_url($u, PHP_URL_PATH), PATHINFO_EXTENSION))) { 'gif' => 'gif', 'mp4', 'mov' => 'video', 'pdf' => 'document', default => 'image' };
+  $all = array_map(fn($u) => ['type' => $type($u), 'url' => $u], $p['media']);
+  $pdf = array_values(array_filter($all, fn($m) => $m['type'] === 'document'));
+  if ($net === 'linkedin' && $pdf) return [$pdf[0]]; // LinkedIn takes a document alone
+  $out = [];
+  foreach ($all as $m) {
+    if ($m['type'] !== 'document') $out[] = $m;
+    elseif (!str_contains($m['url'], '/api/media.php/')) $out[] = ['type' => 'image', 'url' => preg_replace('/\.pdf\z/i', '-cover.jpg', $m['url'])]; // our decks have their cover beside them
+  }
+  return array_slice($out, 0, POSTS_PICTURES[$net]);
+}
+/** Why it cannot go to this network yet, in words. '' when it can. */
+function posts_problem(array $p, string $net): string {
+  $name = POSTS_NAMES[$net];
+  if (trim($p['text']) === '') return 'There is no text yet.';
+  if ($net === 'x' || $net === 'threads') {
+    $max = $net === 'x' ? 280 : 500;
+    foreach (posts_parts($p, $net) as $i => $part) if (($w = posts_weight($part)) > $max) return 'Part ' . ($i + 1) . " is too long for $name ($w of $max characters).";
+    return '';
+  }
+  $max = ['linkedin' => 3000, 'instagram' => 2200, 'facebook' => 60000][$net];
+  if (($n = mb_strlen(trim($p['text']))) > $max) return "$name takes " . number_format($max) . ' characters, this has ' . number_format($n) . '.';
+  return $net === 'instagram' && !posts_media($p, $net) ? 'Instagram needs a picture.' : '';
+}
+function posts_problems(array $p): array {
+  return $p['networks'] ? array_values(array_unique(array_filter(array_map(fn($n) => posts_problem($p, $n), $p['networks'])))) : ['Choose at least one network.'];
+}
+/** The post as Zernio takes it, one per network. */
+function posts_payload(array $p, string $net): array {
+  $media = posts_media($p, $net); $extra = []; $text = trim($p['text']);
+  if ($net === 'x' || $net === 'threads') {
+    $parts = posts_parts($p, $net); $text = implode("\n\n", $parts);
+    if (count($parts) > 1) $extra['threadItems'] = array_map(fn($t, $i) => ['content' => $t] + ($i === 0 && $media ? ['mediaItems' => $media] : []), $parts, array_keys($parts));
+  } elseif ($net !== 'instagram' && trim($p['comment']) !== '') $extra['firstComment'] = trim($p['comment']);
+  if ($net === 'linkedin' && ($media[0]['type'] ?? '') === 'document') $extra['documentTitle'] = mb_substr($p['title'] ?: 'Guide', 0, 100);
+  return [
+    'content' => $text, 'mediaItems' => $media,
+    'platforms' => [['platform' => $net === 'x' ? 'twitter' : $net, 'accountId' => POSTS_ACCOUNTS[$p['account']][$net]] + ($extra ? ['platformSpecificData' => $extra] : [])],
+    'isDraft' => false, 'scheduledFor' => gmdate('Y-m-d\TH:i:s\Z', posts_slot($p)), 'timezone' => 'Europe/Riga',
+  ];
+}
+
+// --- Zernio ---
+
+function posts_key(): string { $k = getenv('RZ_ZERNIO_KEY'); return $k === false ? rz_secret('ZERNIO_API_KEY') : $k; }
+
+/** One Zernio call: [status, answer]. Status 0 when no answer came, so what happened is not known. */
+function zernio(string $method, string $path, ?array $body = null, string $once = ''): array {
+  $ch = curl_init((getenv('RZ_ZERNIO_URL') ?: 'https://zernio.com/api') . "/v1/posts$path");
   curl_setopt_array($ch, [
-    CURLOPT_CUSTOMREQUEST => $method,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_TIMEOUT => 25,
-    CURLOPT_HTTPHEADER => ["Authorization: Bearer $token", 'Notion-Version: 2026-12-01', 'Content-Type: application/json'],
+    CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30,
+    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . posts_key(), 'Content-Type: application/json', ...($once ? ["Idempotency-Key: $once"] : [])],
   ]);
   if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
   $raw = curl_exec($ch);
   $status = $raw === false ? 0 : (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
   $j = is_string($raw) ? json_decode($raw, true) : null;
-  if ($status >= 200 && $status < 300 && is_array($j)) return $j;
-  error_log("post desk: notion $method $path answered $status " . ($j['code'] ?? ''));
-  if ($status === 400 && str_ends_with($path, '/markdown')) throw new PostsError(409, 'changed');
-  if ($status === 404) throw new PostsError(404, 'not_found');
-  if ($status === 401) throw new PostsError(503, 'not_connected');
-  if ($status >= 400 && $status < 500 && $status !== 429) throw new PostsError(502, 'refused');
-  throw new PostsError(503, 'busy');
+  if ($status < 200 || $status >= 300) error_log("post desk: zernio $method $path answered $status " . (is_string($j['error'] ?? null) ? $j['error'] : ''));
+  return [$status, is_array($j) ? $j : []];
 }
-
-/** A Notion page as the flat row core.js reads. */
-function posts_row(array $page): array {
-  $r = ['url' => 'https://app.notion.com/p/' . str_replace('-', '', $page['id'])];
-  foreach (POSTS_FIELDS as $k) {
-    $p = $page['properties'][$k] ?? [];
-    $v = $p[$p['type'] ?? ''] ?? null;
-    match ($p['type'] ?? '') {
-      'title', 'rich_text' => $r[$k] = implode('', array_column((array) $v, 'plain_text')),
-      'select' => $r[$k] = $v['name'] ?? '',
-      'date' => $r["date:$k:start"] = substr($v['start'] ?? '', 0, 10),
-      '' => null,
-      default => $r[$k] = $v,
-    };
+function posts_words(int $status, array $j): string {
+  if ($status === 401 || $status === 403) return 'Zernio did not accept the key.';
+  if ($status === 0 || $status === 429 || $status >= 500 || ($j['code'] ?? '') === 'idempotency_conflict') return 'Zernio did not answer.';
+  return 'Zernio said: ' . mb_substr(is_string($j['error'] ?? null) ? $j['error'] : "error $status", 0, 300);
+}
+/** Where a post stands on its network, from Zernio's answer. */
+function posts_stand(array $e, array $post): array {
+  $on = $post['platforms'][0] ?? [];
+  unset($e['error'], $e['url'], $e['unsure']);
+  $e['id'] = $post['_id'] ?? $e['id'];
+  $e['status'] = $post['status'] ?? $e['status'];
+  if ($e['status'] === 'published') $e['url'] = (string) ($on['platformPostUrl'] ?? '');
+  if ($e['status'] === 'failed') $e['error'] = mb_substr((string) ($on['errorMessage'] ?? 'The network refused it.'), 0, 300);
+  return $e;
+}
+function posts_look(array $e): array {
+  [$st, $j] = zernio('GET', "/$e[id]");
+  if ($st === 404) return ['status' => '', 'try' => $e['try'] + 1, 'error' => 'It is no longer in Zernio.'];
+  return $st === 200 ? posts_stand($e, $j['post'] ?? []) : ['error' => posts_words($st, $j)] + $e;
+}
+/** Makes one network's post in Zernio what it is here. $e is what is known of it there: id, status, hash of what was sent, error. */
+function posts_send(array $p, string $net, array $e): array {
+  if ($problem = posts_problem($p, $net)) return ['error' => $problem] + $e;
+  $body = posts_payload($p, $net); $hash = hash('sha256', json_encode($body));
+  if (posts_slot($p) <= posts_now()) {
+    // Its time has passed. Only one that Zernio tried and could not deliver is sent again, never one that may be out already.
+    if (!isset($e['id'])) return ['error' => 'Its time passed and Zernio never confirmed it. Look at the network first, then take the approval back and pick a new day.'] + $e;
+    if ($e['status'] !== 'failed') return posts_look($e);
+    if (($e['hash'] ?? '') !== $hash) {
+      [$st, $j] = zernio('PUT', "/$e[id]", array_diff_key($body, ['isDraft' => 1, 'scheduledFor' => 1, 'timezone' => 1]));
+      if ($st !== 200) return ['error' => posts_words($st, $j)] + $e;
+      $e['hash'] = $hash;
+    }
+    [$st, $j] = zernio('POST', "/$e[id]/retry");
+    return $st >= 200 && $st < 300 && isset($j['post']) ? posts_stand($e, $j['post']) : ['error' => posts_words($st, $j)] + $e;
   }
-  return $r;
-}
-
-/** The Notion page behind a row's url, once Notion confirms it is a row of the calendar. */
-function posts_page_or_404(string $url): array {
-  if (!preg_match('/([0-9a-f]{32})$/', $url, $m)) throw new PostsError(400, 'Invalid url');
-  $page = notion('GET', "/v1/pages/$m[1]");
-  if (str_replace('-', '', $page['parent']['data_source_id'] ?? '') !== str_replace('-', '', POSTS_SOURCE) || empty($page['properties']['Day Type']['select'])) throw new PostsError(404, 'not_found');
-  return $page;
-}
-function posts_id(array $page): string { return str_replace('-', '', $page['id']); }
-
-/** Every post that has not gone out, by date. */
-function posts_list(): array {
-  $rows = []; $cursor = null;
-  $path = '/v1/data_sources/' . POSTS_SOURCE . '/query?' . implode('&', array_map(fn($f) => 'filter_properties=' . rawurlencode($f), POSTS_FIELDS));
-  do {
-    $res = notion('POST', $path, array_filter([
-      'filter' => ['and' => [
-        ['property' => 'Day Type', 'select' => ['is_not_empty' => true]],
-        ['property' => 'Archived', 'checkbox' => ['equals' => false]],
-        ['property' => 'Content Generated', 'checkbox' => ['equals' => false]],
-      ]],
-      'sorts' => [['property' => 'Date', 'direction' => 'ascending']],
-      'page_size' => 100,
-      'start_cursor' => $cursor,
-    ]));
-    foreach ($res['results'] ?? [] as $page) $rows[] = posts_row($page);
-    $cursor = $res['next_cursor'] ?? null;
-  } while ($cursor && count($rows) < 500);
-  return $rows;
-}
-
-/** What Post Desk may write: the three boxes, the date and the name. Null for anything else. */
-function posts_props($in): ?array {
-  $out = [];
-  foreach (is_array($in) ? $in : [] as $k => $v) {
-    if (in_array($k, ['Approved', 'Post Ready', 'Archived'], true) && in_array($v, ['__YES__', '__NO__'], true)) $out[$k] = ['checkbox' => $v === '__YES__'];
-    elseif ($k === 'date:Date:start' && is_string($v) && preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $v, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) $out['Date'] = ['date' => ['start' => $v]];
-    elseif ($k === 'date:Date:is_datetime') continue;
-    elseif ($k === 'Name' && is_string($v) && trim($v) !== '' && mb_strlen($v) <= 2000) $out['Name'] = ['title' => [['text' => ['content' => $v]]]];
-    else return null;
+  if (isset($e['id']) && ($e['hash'] ?? '') === $hash && empty($e['error'])) return $e;
+  $put = function (array $e) use ($body, $hash): array {
+    [$st, $j] = zernio('PUT', "/$e[id]", $body);
+    return $st === 404 ? ['status' => '', 'try' => $e['try'] + 1] : ($st === 200 ? ['hash' => $hash] + posts_stand($e, $j['post'] ?? []) : ['error' => posts_words($st, $j)] + $e);
+  };
+  if (isset($e['id'])) { $e = $put($e); if (isset($e['id'])) return $e; }
+  // Zernio answers the same key with the post it already made for a day, whatever the text, so a lost answer never makes two.
+  if (($e['unsure'] ?? PHP_INT_MAX) < posts_now() - 82800) return ['error' => 'Zernio never confirmed it. Look there first, then take the approval back.'] + $e;
+  [$st, $j] = zernio('POST', '', $body, "postdesk-$p[id]-$net-$e[try]");
+  if ($st >= 200 && $st < 300 && isset($j['post']['_id'])) {
+    $e = ['hash' => $hash] + posts_stand($e, $j['post']);
+    return $st === 200 ? $put($e) : $e; // 200: the one from before, so bring it up to date
   }
-  return $out ?: null;
+  if ($there = $j['details']['existingPostId'] ?? $j['existingPostId'] ?? '') return ['error' => 'The same text is already going out on ' . POSTS_NAMES[$net] . ' within a day. Change the text or delete the other one.', 'try' => $e['try'] + 1] + $e;
+  if ($st === 0 || $st === 409 || $st === 202 || $st >= 500) return ['error' => posts_words($st, $j), 'unsure' => $e['unsure'] ?? posts_now()] + $e;
+  return ['error' => posts_words($st, $j), 'try' => $e['try'] + 1] + $e;
 }
-
-/** One to four search-and-replace edits of a page's text. Null when malformed. */
-function posts_updates($in): ?array {
-  if (!is_array($in) || !array_is_list($in) || !$in || count($in) > 4) return null;
-  foreach ($in as $u) if (!is_string($u['old_str'] ?? null) || $u['old_str'] === '' || !is_string($u['new_str'] ?? null)) return null;
-  return array_map(fn($u) => ['old_str' => $u['old_str'], 'new_str' => $u['new_str']], $in);
-}
-
-// --- the text of a post, for mcp.php. The same rules as public/tools/posts/core.js; tests/connect.test.mjs holds the two together. ---
-const POSTS_SECTIONS = ['FINAL POST', 'FIRST COMMENT', 'FINAL POST LV', 'FIRST COMMENT LV'];
-
-/** trim() as JavaScript does it: a no-break space counts as space. The `u` on the patterns below is there for the same reason. */
-function posts_trim(string $s): string { return preg_replace('/^\s+|\s+\z/u', '', $s); }
-/** A page's "=== FINAL POST ===" sections, exactly as Notion returned them. */
-function posts_sections(string $text): array {
-  if (preg_match('/<content>([\s\S]*?)<\/content>/', $text, $m)) $text = $m[1];
-  preg_match_all('/^=== (.+?) ===\s*$/mu', $text, $heads, PREG_OFFSET_CAPTURE);
-  $out = [];
-  foreach ($heads[0] as $i => [$line, $at]) {
-    $from = $at + strlen($line);
-    $out[strtoupper(posts_trim($heads[1][$i][0]))] = posts_trim(substr($text, $from, ($heads[0][$i + 1][1] ?? strlen($text)) - $from));
+/** Takes one network's post out of Zernio. What comes back has an id only if it is still there. */
+function posts_unsend(array $p, string $net, array $e): array {
+  $none = ['status' => '', 'try' => $e['try'] + 1];
+  if (!isset($e['id'])) {
+    if (!isset($e['unsure']) || $e['unsure'] < posts_now() - 82800 || posts_slot($p) <= posts_now()) return $none;
+    // It may be there: the same key brings back its id. If it never arrived this makes a draft, and that goes too.
+    [$st, $j] = zernio('POST', '', ['isDraft' => true] + posts_payload($p, $net), "postdesk-$p[id]-$net-$e[try]");
+    if (!isset($j['post']['_id'])) return ['error' => posts_words($st, $j)] + $e;
+    $e = ['id' => $j['post']['_id']] + $e;
   }
-  return $out;
+  [$st, $j] = zernio('DELETE', "/$e[id]");
+  if ($st >= 200 && $st < 300 || $st === 404) return $none;
+  return $st === 400 ? posts_look($e) : ['error' => posts_words($st, $j)] + $e;
 }
-/** Notion's Markdown as the post itself. */
-function posts_plain(string $s): string {
-  $s = preg_replace(['/(?<!\\\\)<br\s*\/?>|\\\\\n/u', '/^<p\s*\/>$/mu', '/\\\\([\\\\`*_{}\[\]()#+\-.!$|~<>])/'], ["\n", '', '$1'], "$s\n"); // a section always ends in a new line
-  return posts_trim(preg_replace('/\n{3,}/', "\n\n", $s));
+/** Brings Zernio in line with a post: there while it is approved, gone once it is not. One at a time; each answer is kept at once. */
+function posts_sync(string $id, bool $on = true): array {
+  ignore_user_abort(true); // a closed tab must not leave it half done
+  set_time_limit(300);
+  $lock = fopen(posts_dir() . '/zernio.lock', 'c');
+  flock($lock, LOCK_EX);
+  $p = posts_get($id); $left = false;
+  $want = $on && $p['approved'] ? $p['networks'] : [];
+  foreach (array_unique([...$want, ...array_keys($p['zernio'])]) as $net) {
+    $e = ($p['zernio'][$net] ?? []) + ['status' => '', 'try' => 1];
+    if ($e['status'] === 'published') continue;
+    $e = in_array($net, $want, true) ? posts_send($p, $net, $e) : posts_unsend($p, $net, $e);
+    if (!in_array($net, $want, true) && $e['status'] !== 'published' && (isset($e['id']) || isset($e['unsure']))) $left = true;
+    posts_store(function (array &$s) use ($id, $net, $e) { $i = posts_at($s, $id); $s['posts'][$i]['zernio'][$net] = $e; if ($e['status'] === 'published') $s['posts'][$i]['sent'] = true; });
+  }
+  if (!$on && !$left) posts_store(function (array &$s) use ($id) { $s['posts'][posts_at($s, $id)]['approved'] = false; });
+  fclose($lock);
+  if (!$on && $left) throw new PostsError(502, 'still_scheduled', ['post' => posts_view(posts_get($id))]);
+  return posts_get($id);
 }
-/** The way back: nothing in the post may turn into formatting, lines of one paragraph stay together, a list keeps its lines. */
-function posts_markdown(string $s): string {
-  $s = preg_replace(['/[\\\\$*_`~|<>\[\]]/', '/^(\s*[0-9]+)\.(?=\s)/mu', '/^(\s*)([#+])/mu'], ['\\\\$0', '$1\\.', '$1\\\\$2'], $s);
-  return implode("\n\n", array_map(function (string $para): string {
-    $lines = explode("\n", $para);
-    $item = fn(string $l) => (int) preg_match('/^\s*- /u', $l);
-    $out = $lines[0];
-    for ($i = 1; $i < count($lines); $i++) $out .= ["<br />", "\n\n", "\n"][$item($lines[$i]) + $item($lines[$i - 1])] . $lines[$i];
-    return $out;
-  }, preg_split('/\n\s*\n/u', $s)));
+function posts_approve(string $id, int $rev): array {
+  if (posts_key() === '') throw new PostsError(503, 'no_zernio');
+  posts_store(function (array &$s) use ($id, $rev) {
+    $p = &$s['posts'][posts_at($s, $id)];
+    if ($p['trashed']) throw new PostsError(409, 'trashed');
+    if ($p['rev'] !== $rev) throw new PostsError(409, 'changed', ['post' => posts_view($p)]);
+    if ($p['kind'] !== 'post') throw new PostsError(409, 'idea');
+    if (posts_slot($p) <= posts_now()) throw new PostsError(409, 'past');
+    if ($problems = posts_problems($p)) throw new PostsError(409, 'not_ready', ['problems' => $problems]);
+    $p['approved'] = true;
+  });
+  return posts_sync($id);
 }
-/** "B1 · Thu 29 Oct · Title": the name keeps in step with the date when it carries one. */
-function posts_rename(string $name, string $date): string {
-  $day = gmdate('D j M', strtotime("$date UTC"));
-  return preg_replace_callback('/^(.*? · )(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)( · )/u', fn($m) => $m[1] . $day . $m[2], $name);
+/** Out of Zernio first; only then is it in the bin. */
+function posts_trash(string $id): array {
+  posts_sync($id, false);
+  return posts_change($id, fn($p) => array_replace($p, ['trashed' => posts_now()]));
+}
+/** Asks Zernio how the posts whose time has come went, and settles the ones it never confirmed. */
+function posts_refresh(): array {
+  $due = array_filter(posts_list(), fn($p) => $p['approved'] && !$p['trashed'] && array_filter($p['zernio'], fn($e) => isset($e['unsure']) || isset($e['id']) && !in_array($e['status'], ['published', 'failed'], true) && posts_slot($p) <= posts_now()));
+  return array_map(fn($p) => posts_sync($p['id']), array_values(array_slice($due, 0, 10)));
+}
+
+/** A post as the page and Claude see it: with the threads it would become and what is missing. */
+function posts_view(array $p): array {
+  $p['zernio'] = (object) array_map(fn($e) => array_intersect_key($e, ['id' => 1, 'status' => 1, 'url' => 1, 'error' => 1]), array_filter($p['zernio'], fn($e) => isset($e['id']) || isset($e['error'])));
+  return $p + ['auto' => ['x' => posts_split($p['text'], 280), 'threads' => posts_split($p['text'], 500)], 'problems' => posts_problems($p)];
+}
+
+/** Keeps an uploaded picture or PDF and gives its public address. A photo is saved anew, so where and when it was taken stays out. */
+function posts_upload(array $file): string {
+  $from = $file['tmp_name'] ?? '';
+  if (!is_string($from) || ($file['error'] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file($from)) throw new PostsError(400, 'Invalid file');
+  $type = @getimagesize($from)[2] ?? 0;
+  $kind = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif'][$type] ?? (file_get_contents($from, false, null, 0, 5) === '%PDF-' ? 'pdf' : '');
+  if ($kind === '') throw new PostsError(400, 'Invalid file');
+  $dir = posts_dir() . '/media';
+  umask(0077);
+  if (!is_dir($dir)) mkdir($dir, 0700, true);
+  $name = bin2hex(random_bytes(16)) . ".$kind";
+  if ($kind === 'jpg') {
+    $img = @imagecreatefromjpeg($from) ?: throw new PostsError(400, 'Invalid file');
+    $turn = [3 => 180, 6 => -90, 8 => 90][@exif_read_data($from)['Orientation'] ?? 1] ?? 0;
+    if ($turn) $img = imagerotate($img, $turn, 0);
+    if (!imagejpeg($img, "$dir/$name", 92)) throw new PostsError(500, 'storage');
+  } elseif (!move_uploaded_file($from, "$dir/$name")) throw new PostsError(500, 'storage');
+  return posts_site() . "/api/media.php/$name";
 }

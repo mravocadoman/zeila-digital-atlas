@@ -32,6 +32,15 @@
         "public"
       ],
       "port": 8090
+    },
+    {
+      "name": "post-desk",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tests/run-post-desk.mjs",
+        "8093"
+      ],
+      "port": 8093
     }
   ]
 }
