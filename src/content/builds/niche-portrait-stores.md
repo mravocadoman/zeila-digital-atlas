@@ -2,7 +2,7 @@
 title: Portrait stores in different niches
 type: project
 tags: [build-log]
-updated: 2026-12-17
+updated: 2026-12-24
 slug: niche-portrait-stores
 public: true
 status: live
@@ -14,18 +14,19 @@ tagline: The main store's model copied into new niches to test and scale: motor,
 
 # Portrait stores in different niches
 
-One shared engine that turns a customer photo into a themed portrait, as a download, poster or canvas, with a separate brand site for each niche. It was built after the sci-fi crew portrait store proved the idea, copying its proven funnel and order handling, and it started as a 30 day test with one brand. It now runs seven live brands from one back office, with an eighth built, so a new niche can be tested in days and the ones that sell can be scaled.
+One shared engine that turns a customer photo into a themed portrait, as a download, poster or canvas, with a separate brand site for each niche. It was built after the sci-fi crew portrait store proved the idea, copying its proven funnel and order handling, and it started as a 30 day test with one brand. It now runs ten live stores from one back office, so a new niche can be tested in days and the ones that sell can be scaled.
 
 The stores:
 
-- [Motor Portraits](https://motorportraits.art): you and your car, motorcycle or boat as a 1960s race poster. The first brand.
+- [Motor Portraits](https://motorportraits.art): you and your car, truck, motorcycle or boat as an oil painting, with a page for each. The first brand.
 - [Heritage Portraits](https://heritageportraits.art): an oil portrait in the traditional dress of your ancestors.
-- [Furrealist](https://furrealist.com): your dog or cat painted into famous old paintings and surreal worlds, and a pet wall calendar.
+- [Furrealist](https://furrealist.com): your dog or cat painted into famous old paintings and surreal worlds, and a pet wall calendar. Its sister site [Furrealist Equestrian](https://horses.furrealist.com) paints horses and riders.
 - [Rockstar Portraits](https://rockstarportraits.com): you as the headline act on a classic rock tour poster, with an original song.
 - [Freedom Factory](https://freedomfactory.art): over-the-top American action posters with eagles, fireworks and the flag.
 - The space-saga store: six characters, each with its own choices, backgrounds and keepsake papers.
 - The wizard-school store: a film-style portrait at a school of magic, with a house and a role to choose.
-- A sports poster store: built, waiting on its web address.
+- A sports poster store: a kid, a dad or a player as a pro athlete on a magazine cover, rookie card or jersey banner.
+- The anime-ninja store: an anime ninja poster led by a single portrait, with a free ID card.
 
 A checkout audit on 6 December found that buyers inside the Facebook app were dropping off at the payment form, which led to the Shopify checkout in the log below.
 
@@ -34,13 +35,13 @@ A checkout audit on 6 December found that buyers inside the Facebook app were dr
 - Ordering: pay now and send photos later through a personal link, with reminders until the photos arrive.
 - Ordering: a second person or a second style, a style picture that opens large, and ad links that open on the right subject.
 - Free preview: a free portrait before paying on most brands; Freedom Factory instead lets the buyer approve before anything prints.
-- Formats: a digital file, matte posters, canvas prints and a black-framed canvas, with size and frame chosen inside one card per kind.
+- Formats: a digital file, matte posters, canvas prints and a black-framed canvas, with size and frame chosen inside one card per kind, each painted in the exact shape of its print.
 - Formats: wide paintings printed wide, and Furrealist's 12 month pet wall calendar with one approval for all twelve pages.
 - Keepsakes: a pit pass on Motor, a keepsake scroll and a free family crest designed by heraldic rules on Heritage, a museum label and certificate on Furrealist, character papers on the space-saga store and a backstage pass on Rockstar.
 - Rockstar extras: an original song about the customer with lyrics they can edit and approve, an arena announcer intro, a spoken dedication in the buyer's own voice, a song plaque with a scan-to-play code, a tour shirt and a Headliner bundle.
 - Rockstar posters: eighteen styles over six decades, solo, duo or a band of three to five.
-- Checkout: the space-saga store and Rockstar check out through a shared Shopify store with Shop Pay, a review step and order bumps; the other brands pay by card inside the page under their own name, with PayPal.
-- Checkout: add-ons bought after the first order pay through Shopify on every brand, and buyers inside the Facebook or Instagram app can open the payment page in Safari or Chrome.
+- Checkout: every live store checks out through a shared Shopify store with Shop Pay.
+- Checkout: add-ons bought after the first order pay the same way, and buyers inside the Facebook or Instagram app can open the payment page in Safari or Chrome.
 - Approval: the customer approves the preview by email before anything prints, can ask for changes, and gets the money back if it cannot be put right.
 - Quality checks: every candidate portrait is scored for likeness and quality before a winner is picked, with limits of six tries per round and twenty in total per customer.
 - Emails: preview and reminder emails, abandoned-checkout reminders carrying the welcome offer, a canvas offer showing the customer's own portrait on a wall, a refer-a-friend email and an optional Christmas-morning email.
@@ -51,7 +52,7 @@ A checkout audit on 6 December found that buyers inside the Facebook app were dr
 - Printing: print orders sent automatically to the print partner, with status updates, tracking on the order page, retries for orders that stall and an alert to the team in plain words.
 - Staff panel: an attention list, order cards that fit one screen, notes, revision requests, refunds that cannot be paid twice, shipping address fixes and messages to the customer.
 - Staff panel: a search by the Shopify order number the customer quotes, a "customer replied" flag, a metrics view, one login through the main store's staff panel, and assistants who can work every order but not the money pages.
-- Ad tools: a Video Studio that turns a still into an ad clip and makes ad pictures and carousels, ad videos that open on the photo and the finished portrait, and an ads autopilot.
+- Ad tools: a Video Studio that turns a still into an ad clip and makes ad pictures, carousels and videos with a voiceover, ad videos that open on the photo and the finished portrait, a whole ad made in one press, multi-scene story ads, a swipe file of competitors' live ads, a marketing plan per store with ads ready to make, new openings for a working video, talking videos filmed from an approved script, a connection to use it from a Claude chat, and an ads autopilot.
 - Privacy: customer photos deleted after a set time, unfinished orders cleared after 90 days, and a way to erase a customer on request.
 
 ## Next
@@ -59,12 +60,27 @@ A checkout audit on 6 December found that buyers inside the Facebook app were dr
 - [x] Abandoned-checkout reminders on the main store's timing, carrying the welcome offer
 - [x] Free preview before payment on the space-saga store (running as a test on half of visitors)
 - [x] The space-saga store and Rockstar check out through the shared Shopify store with Shop Pay
-- [ ] Move the other brands' first orders to the shared Shopify store (their add-ons already pay there)
+- [x] Move the other brands' first orders to the shared Shopify store
 - [ ] Prices for prints with shipping included (proposed in the 6 December audit, Rihards decides)
 - [ ] A lawyer reads the policy pages
 - [ ] Rockstar song on a pressed CD or vinyl (a pressing service that takes new titles is still to be found)
 
 ## Log
+### 2026-12-24 · Pages for each vehicle, a horse store, and one checkout everywhere
+Motor Portraits now has a page of its own for cars, trucks, motorcycles and boats, each with its own design and examples, and oil-painting styles replaced the drawn posters, six of them only for trucks. Furrealist got a sister site for horses, with fourteen painting styles of a rider with their horse or the horse alone, and a letter from the horse as the keepsake. Every live store now takes payment through the shared Shopify checkout. The ad studio can be used from any Claude chat, and a talking video now starts from a script that is approved and heard first, then is filmed shot by shot.
+
+### 2026-12-23 · A marketing plan for every store, and people who talk in the ads
+Opening a store in the ad studio now researches who buys from it, using our own sales and the web, and turns that into angles for each kind of buyer and complete ads ready to make, with headlines, texts and artwork. A competitor's video can be taken apart shot by shot and rebuilt as a storyboard of our own, and a video that already works can get a new opening without remaking the rest. People in the customer-style clips now speak and look filmed on a phone, and canvases keep their real shape. The ad writer now starts from a collection of openings that sold in our own ads.
+
+### 2026-12-22 · Story ads and a swipe file of what competitors run
+The ad studio can now make story ads: several scenes written from a script, joined into one video and voiced. It can also show the ads competitors in each niche are running right now in the US, and one press saves any of them into a swipe file to study and make our own version.
+
+### 2026-12-21 · A one-press ad maker and picture choices for the anime-ninja store
+The ad studio can now make a whole ad in one press: the shot, the voiceover, several takes and the ad copy, with Meta's new Muse Video 2 as its default video model. Staff can also change the voice on a finished video, turn their own clip into a character saying a line and cut and compare takes automatically, and voiceovers now keep the clip's own room sound. On the anime-ninja store every choice, from the village and eyes to the outfit, power colour and headband symbol, is now a picture screen, and the printed ID card carries the matching details. The sports poster store got its own logo and look, and close-ups on every store no longer cut off heads.
+
+### 2026-12-18 · Canvases painted to fit, and two new stores get their addresses
+Every order is now painted in the exact shape of the print it was bought for, so canvases no longer have blank bands or soft margins, and a canvas upgrade is repainted from the portrait the customer already approved. Every store now shows posters as paper and canvases as canvas, and a name on a wider print is never cut off at the sides. The sports poster store got its web address and its own ad tracking, and an anime-ninja portrait store was built with a free ID card and a printed one as an add-on. The ad studio can now make videos with newer models, add a voiceover and keep a list of what worked.
+
 ### 2026-12-16 · A sports poster store is built
 A sports poster store is built: one photo of a kid, a dad or a player becomes a pro athlete in twenty styles across five sports, as a magazine cover, a rookie card, a retired jersey banner or a hall of legends plaque. The buyer can add a name, a jersey number, a team name and team colours, and every design stays original with no real leagues or teams. It goes live once its web address is bought. The staff Video Studio can now also make ad pictures and carousels.
 

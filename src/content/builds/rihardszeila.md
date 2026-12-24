@@ -2,7 +2,7 @@
 title: Rihards Zeila personal site
 type: project
 tags: [build-log]
-updated: 2026-12-16
+updated: 2026-12-22
 slug: rihardszeila
 public: true
 status: live
@@ -21,7 +21,7 @@ The home of my consulting, teaching and speaking work. It started as a one-page 
 - Five ways to work together, from a single strategy session and one first helper up to a full AI marketing team, a monthly run-and-improve option with two published price levels, and team training.
 - Five case studies in a slider that shows three, two or one at a time depending on the screen, each with its headline number.
 - An FAQ that answers the questions people ask before they email: prices, what the AI is allowed to change, tools, languages and timing.
-- A blog of plain-language guides, each written so a non-developer can follow it, with a Copy button on every prompt and a correct preview when shared in a chat.
+- A blog of plain-language guides, each written so a non-developer can follow it, with a topic filter, a contents list in each article, a Copy button on every prompt and a correct preview when shared in a chat.
 - A newsletter page, and a sign-up box under every article.
 - An application form that sends bigger advertisers towards a call and smaller ones to the free guides first.
 - A contact form that asks where you found me and your monthly ad spend.
@@ -40,6 +40,12 @@ The home of my consulting, teaching and speaking work. It started as a one-page 
 - [ ] Published prices for the first helper and the full team build
 
 ## Log
+### 2026-12-22 · A proper card when the site is shared
+When someone sends a link to the site in a chat or posts it, the preview now shows a card in the site's own black and cyan look, with a title and description that say I am an agentic marketer. Before, the shared link showed an older card that no longer matched the site.
+
+### 2026-12-16 · An easier blog, and my own store first
+The blog now puts the newest article on top, can be filtered by topic and shows a date on every card. Each article opens with the author and a contents list and ends with a short box about me. On the homepage my own store is now the first case study, its live sales sit in the row of facts under the headline, and the first automation has a fixed starting price. The site also got a handwritten signature logo, and the build log now shows the print-on-demand stores with links and screenshots.
+
 ### 2026-12-16 · A calmer, clearer redesign
 The whole site moved to one black background, one typeface and a single cyan accent, with no gradients or glows, so it reads quietly on every page. The homepage headline now says in plain words what I do, and the copy drops the jargon for what the AI work actually is. The About page shows courses and guest appearances as swipeable card rows, and the travel map now marks 37 countries.
 

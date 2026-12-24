@@ -2,7 +2,7 @@
 title: Sci-fi crew portrait store
 type: project
 tags: [build-log]
-updated: 2026-12-16
+updated: 2026-12-24
 slug: sci-fi-portraits
 public: true
 status: live
@@ -34,7 +34,7 @@ Rihards' main store, and the one every other portrait store was copied from. A c
 - More to buy: a ready-made tees and hoodies shop on the site, and an Etsy shop with the same designs.
 - The team's back office: a staff panel where the team reviews portraits, talks to customers in one conversation per order, handles refunds, reprints and print status, and switches between all of Rihards' stores.
 - The team's back office: claimed work with a cap per person, a second approval for new staff, a training library, and hours, pay and bonuses on one dashboard.
-- The team's back office: alerts in the team chat for rush orders, stuck prints, refund requests and unanswered replies, and an order sheet for the accountant.
+- The team's back office: alerts in the team chat for work that has to be done, decisions and problems sent to the team lead in plain words, and an order sheet for the accountant.
 - Marketing and ads: Meta ads run by a daily rulebook with a weekly results report, plus Google search ads.
 - Marketing and ads: approved customer portraits posted to the store's social pages, with the best ones shown again to past visitors as ads.
 - Marketing and ads: abandoned-checkout emails, a welcome series and a newsletter for past customers.
@@ -50,8 +50,14 @@ Rihards' main store, and the one every other portrait store was copied from. A c
 - [ ] Launch prices on canvases abroad end on 4 January
 
 ## Log
+### 2026-12-24 · Fewer, clearer alerts and print updates that arrive
+The team chat now only gets work somebody has to do, while decisions and problems go to the team lead in plain words, grouped into one message. Live status messages from the print partner had been refused since 29 November, so orders only moved on an hourly check; they are accepted again. An order cancelled at the printer now shows as cancelled on its card. The Christmas morning email now links a lighter high-resolution file that is quicker to download.
+
+### 2026-12-17 · A tidier Christmas gift box
+The Christmas gift box on the review step now runs the full width with its fields stacked, so it is easier to fill in on a phone. Buyers who typed their own email address as the gift recipient's now get a short email asking for the recipient's address, so the Christmas-morning email reaches the person opening the gift. That email also no longer says the canvas was shipped to the recipient.
+
 ### 2026-12-16 · Clearer order cards for the team
-Each order card now tells the team which shape and size to make a picture in before they make it, so a canvas no longer has to be redone after upload. The customer conversation row is coloured by whose turn it is to reply, and emails from the other stores can no longer land on a wrong order. Uniform badges now sit high on the chest near the collar, where fans expect them.
+Each order card now tells the team which shape and size to make a picture in before they make it, so a canvas no longer has to be redone after upload. The customer conversation row is coloured by whose turn it is to reply, and emails from the other stores can no longer land on a wrong order.
 
 ### 2026-12-15 · A shape check on every canvas and a file for Christmas morning
 A check of recent prints showed some pictures being cropped to fit their canvas, so on 14 December the team got a shape check before a picture can go to print. A picture that is slightly the wrong shape now gets its edge extended and softly blended instead of losing part of the portrait. The review step asks whether the canvas is a Christmas gift, and the landing page and order confirmation now promise the high-resolution file before the canvas arrives.

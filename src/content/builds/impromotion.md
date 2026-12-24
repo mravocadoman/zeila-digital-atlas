@@ -2,7 +2,7 @@
 title: Impromotion
 type: project
 tags: [build-log]
-updated: 2026-12-16
+updated: 2026-12-23
 slug: impromotion
 public: true
 status: live
@@ -18,15 +18,17 @@ My own company of improv actors, which hosts events, runs improv shows, plays hi
 
 ## Features
 - A Latvian site with service pages for full event organising, team building, corporate training, event hosts and improv shows, plus an English page for international teams in Riga.
-- Starting prices shown on the service pages, and a short enquiry form that needs only a name and a phone number or email.
+- Starting prices shown on the service pages, and a short enquiry form that needs only a name and a Latvian phone number, with email optional.
 - A scene generator on the homepage that spins up a random improv scene, so visitors get a feel for the show.
 - Public performer profiles in two tiers, checked pros and new talents, plus improv collectives with their own profiles, all filterable by skill.
 - A sign-up page where hosts and improvisers create a profile in a minute, then add a photo, fee and bio in their own portal and see their gigs.
 - A blog with practical posts on party ideas, games for work, team building, event costs and organising.
 - A back office with an enquiry board, performers assigned to each event, confirmation emails and a drafted reply for every new enquiry.
 - An offer builder with PDF export and a price calculator that works out the client price, performer pay and the company's share.
-- A finance page for what is invoiced, paid and still to bill, with client invoices updated automatically from my invoicing tool.
-- A contract generator for performer and client agreements, signed online through a personal link.
+- A finance page for what is invoiced, paid and still to bill, with client invoices updated daily from my invoicing tool and performer invoices picked up from forwarded emails and marked paid from the bank.
+- An event table with the client price, performer fees, what has been paid and the profit for every event and month.
+- A contract generator for performer and client agreements, with a fixed-fee or percentage option per performer, signed online through a personal link.
+- A feedback form after each gig, with star ratings for every improviser shown when casting.
 
 ## Next
 - [x] Replace the old WordPress page with a fast new site
@@ -39,6 +41,15 @@ My own company of improv actors, which hosts events, runs improv shows, plays hi
 - [ ] Run the Facebook and Instagram ads for enquiries and performer recruiting, built so far as drafts
 
 ## Log
+### 2026-12-23 · Every event's money in one table
+The finance page now has a table with one row per event: what the client pays, who performed and for what fee, what has been paid and what is left as profit, with a total for each month. It replaces the spreadsheet I kept on the side. When a performer's invoice is forwarded to the company inbox, it now shows up on the finance page by the next morning, with a warning if the sender is not a known performer. Client contracts now ask for full payment before the event and say exactly what a cancellation costs, performer contracts have clearer rules for cancelled gigs, and the About page shows the current performers.
+
+### 2026-12-22 · Performer payments tracked from the bank, and fewer fake enquiries
+When I pay a performer's invoice, the finance page now marks it paid with the date by itself, matched from my business bank account, so I no longer tick it off by hand. Client invoices now update once a day instead of every few minutes, and the reminders about unfinished profiles and unanswered enquiries run once a day too. The enquiry forms now ask for a Latvian phone number and make email optional, which keeps out spam and fake requests. The performer contract can now be set to a fixed fee instead of a percentage, chosen per performer, and the site got privacy and terms pages.
+
+### 2026-12-18 · Client feedback after each gig
+After a gig each client gets a personal link to rate the whole event, the service and every improviser with stars and a comment, say what to improve and whether a quote may be used. The ratings show as an average next to each improviser in the performer list, the gig lineup and casting, so it is easier to choose who to send next time. The enquiry form now asks business clients for their company and city, and the reminder about an unanswered enquiry waits 12 hours before the first ping instead of 4.
+
 ### 2026-12-09 · Client agreement and invoices in sync
 A full client agreement now covers scope, extras, an advance payment, a claims window and a rule against hiring performers directly. Client invoices update from my invoicing tool every ten minutes, with sent and paid dates, so the finance page is always current.
 
