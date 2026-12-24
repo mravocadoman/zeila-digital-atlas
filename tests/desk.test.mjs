@@ -18,7 +18,7 @@ const others = http.createServer(async (q, r) => {
   if (broken) return say(broken, { msg: 'secret detail' });
   if (q.url === '/auth/v1/token?grant_type=password') return staff[b.email] === b.password ? say(200, { access_token: 'x', user: { email: b.email } }) : say(400, { error_code: 'invalid_credentials' });
   if (b.app === 'reset' && !staff[b.email]) return say(403, { error: 'not_team_member' }); // staff-pass: a recovery link for staff only
-  seen.push({ url: q.url, raw, b, sig: q.headers['x-pass-sig'] }); say(200, { token_hash: 'hash-' + seen.length, extra: 'not for the page' });
+  seen.push({ url: q.url, raw, b, sig: q.headers['x-pass-sig'], apikey: q.headers.apikey }); say(200, { token_hash: 'hash-' + seen.length, extra: 'not for the page' });
 }).listen(0);
 const php = spawn('php', ['-S', 'localhost:' + port, '-t', new URL('../public', import.meta.url).pathname.replaceAll('%20', ' ')], { stdio: 'ignore', env: { ...process.env, DESK_STORE: tmp + '/store', DESK_OTHERS: 'http://localhost:' + others.address().port, RZ_MAIL_LOG: mail, DESK_PUBLIC_KEY: mac.publicKey.export({ type: 'spki', format: 'pem' }) } });
 const req = async (body, headers) => { const r = await fetch(site + '/api/desk.php', { method: 'POST', body, headers }); return { status: r.status, cookie: r.headers.get('set-cookie') || '', json: await r.json() }; };
@@ -72,6 +72,7 @@ try {
   assert.deepEqual((await page({ do: 'pass', app: 'video' }, editor)).json, { token_hash: 'hash-1' });
   assert.deepEqual((await page({ do: 'pass', app: 'invoices' })).json, { token_hash: 'hash-2' });
   assert.deepEqual(seen.map(({ url, b }) => [url, b.app, b.email, Math.abs(Date.now() - b.at) < 9000]), [['/functions/v1/staff-pass', 'video', 'editor@example.com', true], ['/api/public/staff-pass', 'invoices', owner, true]]);
+  assert.deepEqual(seen.map((s) => !!s.apikey), [true, false]); // the stores' gateway gets its public key; Invoices does not
   assert.deepEqual(seen.map(signed), [true, true]); assert.equal(signed({ ...seen[0], raw: seen[1].raw }), false);
   assert.equal(key, (await page({ do: 'key' })).json.key); assert.match(key, /^-----BEGIN PUBLIC KEY/);
   assert.equal(fs.statSync(tmp + '/store/pass.pem').mode & 0o077, 0);
@@ -85,7 +86,7 @@ try {
   assert.deepEqual([(await page({ do: 'forgot', email: 'stranger@example.com' }, { cookie: '' })).json, newMail()], [{ ok: true }, '']);
   assert.deepEqual((await page({ do: 'forgot', email: ' Editor@Example.com ' }, { cookie: '' })).json, { ok: true });
   assert.deepEqual(seen.slice(asked).map(({ url, b }) => [url, b.app, b.email]), [['/functions/v1/staff-pass', 'reset', 'editor@example.com']]);
-  assert.deepEqual(seen.slice(asked).map(signed), [true]);
+  assert.deepEqual(seen.slice(asked).map(signed), [true]); assert.ok(seen.at(-1).apikey);
   assert.match(newMail(), /^To: editor@example\.com\nSubject: Choose a new password/);
   assert.match(newMail(), new RegExp(`https://rihardszeila\\.com/tools/password\\?token_hash=hash-${seen.length}`));
   for (let i = 0; i < 2; i++) assert.equal((await page({ do: 'forgot', email: 'editor@example.com' }, { cookie: '' })).status, 200);

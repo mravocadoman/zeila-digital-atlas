@@ -38,6 +38,11 @@ function desk_state(callable $f) {
   rewind($h); ftruncate($h, 0); fwrite($h, json_encode($s)); fclose($h);
   return $out;
 }
+/** The headers a signed pass is sent with: the signature, and for the stores' own functions the public key their gateway asks for
+ *  (a full deploy turns the gateway's check back on, 24 Dec 2026: without it every staff sign-in to the video tool was a 401). */
+function desk_pass_headers(string $url, string $sig): array {
+  return ['X-Pass-Sig: ' . base64_encode($sig), ...(str_starts_with($url, DESK_STAFF . '/') ? ['apikey: ' . DESK_STAFF_KEY] : [])];
+}
 /** Ask another server. Its status (0: no answer) and its JSON. */
 function desk_ask(string $url, array $headers, string $body): array {
   if ($test = getenv('DESK_OTHERS')) $url = $test . preg_replace('#^https://[^/]+#', '', $url);
@@ -164,7 +169,7 @@ if ($do === 'forgot') {
   if (!$ok) rz_reply(429, ['error' => 'Too many tries. Wait an hour and try again.']);
   $body = (string) json_encode(['app' => 'reset', 'email' => $email, 'at' => (int) (microtime(true) * 1000)]);
   openssl_sign($body, $sig, desk_key(), OPENSSL_ALGO_SHA256);
-  [$status, $j] = desk_ask(DESK_PASS['reset'], ['X-Pass-Sig: ' . base64_encode($sig)], $body);
+  [$status, $j] = desk_ask(DESK_PASS['reset'], desk_pass_headers(DESK_PASS['reset'], $sig), $body);
   $hash = $status === 200 ? rz_str($j, 'token_hash') : '';
   if ($hash !== '') {
     $link = 'https://rihardszeila.com/tools/password?token_hash=' . rawurlencode($hash);
@@ -201,7 +206,7 @@ if ($do === 'pass' && ($owner || ($d['app'] ?? '') === 'video')) {
   if (!isset(DESK_PASS[$app])) rz_reply(400, ['error' => 'Unknown tool']);
   $body = (string) json_encode(['app' => $app, 'email' => $email, 'at' => (int) (microtime(true) * 1000)]);
   openssl_sign($body, $sig, desk_key(), OPENSSL_ALGO_SHA256);
-  [$status, $j] = desk_ask(DESK_PASS[$app], ['X-Pass-Sig: ' . base64_encode($sig)], $body);
+  [$status, $j] = desk_ask(DESK_PASS[$app], desk_pass_headers(DESK_PASS[$app], $sig), $body);
   if ($status === 200 && rz_str($j, 'token_hash') !== '') rz_reply(200, ['token_hash' => rz_str($j, 'token_hash')]);
   error_log("tools: no pass for $app, it answered $status");
   rz_reply(502, ['error' => 'The tool did not let this sign-in through.']);
