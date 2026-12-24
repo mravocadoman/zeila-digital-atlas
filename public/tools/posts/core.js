@@ -48,6 +48,7 @@
       commentLv: text_("FIRST COMMENT LV"),
       carousel: url("CAROUSEL URL"),
       video: url("VIDEO URL") || url("GIF URL"), // 9 Nov: a GIF rides in the video slot, as in the packager
+      image: url("IMAGE URL"), // 24 Dec: a founder photo or one still graphic
       magnet: url("MAGNET URL"),
       // The Latvian creatives (2 Nov 2026). Their headings never contain "CAROUSEL URL" or "VIDEO URL",
       // so the English packager cannot mistake them for its own sections.

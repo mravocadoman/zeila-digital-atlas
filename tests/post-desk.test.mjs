@@ -55,6 +55,10 @@ assert.equal(p.videoLv, "https://x.test/download/lv/ads-seven-rules-lv.mp4");
 const gp = D.parsePage("<page><content>=== FINAL POST ===\nx\n=== GIF URL ===\nhttps://x.test/download/gifs/black-friday-audit.gif\n</content></page>");
 assert.equal(gp.video, "https://x.test/download/gifs/black-friday-audit.gif");
 assert.equal(D.isGif(gp.video), true); assert.equal(D.isGif(p.videoLv), false); assert.equal(D.isGif(""), false);
+// 24 Dec: a founder photo or one still graphic; its section sits before the post and never ends up in the text.
+const ip = D.parsePage("<page><content>=== IMAGE URL ===\n[https://x.test/download/posts/six.jpg](https://x.test/download/posts/six.jpg)\n=== FINAL POST ===\nx\n</content></page>");
+assert.equal(ip.image, "https://x.test/download/posts/six.jpg");
+assert.equal(ip.post, "x");
 // 28 Nov (Founder OS, v21): the Sunday batch writes the three opening lines it kept, the chosen one first.
 const hp = D.parsePage("<page><content>=== HOOKS ===\nFirst line one\nSecond option\n\nThird option\n=== OUTLINE ===\nHook: x\n=== FINAL POST ===\nx\n</content></page>");
 assert.deepEqual(hp.hooks, ["First line one", "Second option", "Third option"]);

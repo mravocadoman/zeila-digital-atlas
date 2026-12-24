@@ -285,7 +285,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <!-- Change ?v= when either file changes: the server lets browsers keep them for an hour. -->
-<script src="/tools/posts/core.js?v=1"></script>
+<script src="/tools/posts/core.js?v=2"></script>
 <script src="/tools/posts/gate.js?v=1"></script>
 <script>
 (() => {
@@ -800,7 +800,7 @@
     // A story or single image: no PDF, no video, just its first slide image.
     const img = S.lang === "lv" && pg.slidesLv.find(D.isImage);
     if (img) return { carousel: "", video: "", image: img, lv: true, slides: pg.slidesLv };
-    return { carousel: pg.carousel, video: pg.video, lv: false, slides: [] };
+    return { carousel: pg.carousel, video: pg.video, image: pg.image, lv: false, slides: [] };
   }
 
   function mediaNode(pg, compact) {
@@ -809,7 +809,7 @@
     const v = pg.video, c = pg.slides.find(D.isImage) || D.coverUrl(pg.carousel) || pg.image;
     if (D.isGif(v)) return el("img", { src: v, alt: "The GIF, looping as it does in the feed", onerror: (e) => e.target.replaceWith(fallback(pg)) });
     if (v) return el("video", { src: v, controls: true, playsinline: true, muted: true, preload: "metadata", poster: c || null, onerror: (e) => e.target.replaceWith(fallback(pg)) });
-    if (c) return el("img", { src: c, alt: pg.image ? "The story image" : "First slide of the carousel", loading: compact ? "lazy" : null, onerror: (e) => e.target.replaceWith(fallback(pg)) });
+    if (c) return el("img", { src: c, alt: pg.carousel ? "First slide of the carousel" : pg.lv ? "The story image" : "The picture on this post", loading: compact ? "lazy" : null, onerror: (e) => e.target.replaceWith(fallback(pg)) });
     return null;
   }
   function fallback(pg) {
@@ -825,8 +825,8 @@
     fig.replaceChildren(node || el("div", { class: "fallback" }, el("b", { text: pg ? "No carousel or video" : "Loading…" }), pg ? "This one goes out as text only." : ""));
     const lv = pg && pg.lv ? "Latvian " : "";
     const gif = pg && D.isGif(pg.video);
-    $("media-label").textContent = gif ? `${lv}GIF · plays on its own in the feed` : pg && pg.video ? `${lv}video · goes out instead of the slides` : pg && pg.carousel ? `${lv}carousel · slide 1` : pg && pg.image ? `${lv}story` : "Creative";
-    if (pg && S.lang === "lv" && !pg.lv && (pg.video || pg.carousel)) $("media-label").textContent += " · English, no Latvian version yet";
+    $("media-label").textContent = gif ? `${lv}GIF · plays on its own in the feed` : pg && pg.video ? `${lv}video · goes out instead of the slides` : pg && pg.carousel ? `${lv}carousel · slide 1` : pg && pg.image ? (pg.lv ? `${lv}story` : "Picture · goes out with the post") : "Creative";
+    if (pg && S.lang === "lv" && !pg.lv && (pg.video || pg.carousel || pg.image)) $("media-label").textContent += " · English, no Latvian version yet";
     const links = [];
     if (pg && pg.carousel) links.push(el("a", { href: pg.carousel, target: "_blank", rel: "noopener", text: "All slides (PDF) ↗" }));
     if (pg && pg.slides.length) links.push(el("a", { href: pg.slides[0], target: "_blank", rel: "noopener", text: `${pg.slides.length} slide images for Instagram ↗` }));

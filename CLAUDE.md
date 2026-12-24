@@ -132,6 +132,8 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   - **Notion key:** the repo secret `NOTION_TOKEN`, since 2026-12-23 his Notion personal access token. **It expires** (at most a
     year after it was made); the page then says "Notion isn't connected". He makes a new one, copies it and runs
     `pbpaste | tr -d '[:space:]' | gh secret set NOTION_TOKEN && gh workflow run deploy.yml`. Never paste it in chat.
+  - Pictures: the page shows `=== GIF URL ===`, `=== CAROUSEL URL ===` (its `-cover.jpg`) or, since 2026-12-24, `=== IMAGE URL ===`
+    (a founder photo or one still graphic, the section directly before FINAL POST). Files load from where they are hosted.
   - Approving an English row also sends its Latvian text (n8n `LUPj14M7Vs1zOEOr`), unless the row is marked EN only.
   - Tests: `node tests/post-desk.test.mjs` (core.js), `node tests/posts.test.mjs` (the endpoint, against the stand-in
     Notion in `tests/fake-notion.mjs`; needs php).
