@@ -127,6 +127,12 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
     request signed with `rz-desk/pass.pem` and gets a one-time token back. That key was made on the server and never left it;
     `{"do":"key"}` prints the public half, which is written into `staff-pass` in the store platform and `src/lib/tools-pass.ts`
     in Invoices. If `rz-desk/` is ever lost, a new key is made: put its public half in both.
+  - **Forgot password** (2026-12-24): the login's "Forgot password?" (and every store's staff login, which links to
+    `/tools/claude-os/login?forgot=1`) posts `forgot`; `desk.php` asks `staff-pass` (`app: "reset"`, signed like a pass) for a recovery
+    link's token, which it gives only to an active member, and mails `/tools/password?token_hash=...` from this site with `rz_mail`.
+    Same answer for every address; 10 asks an hour per visitor, 3 per address (`forgot` in `state.json`, hashed). `/tools/password`
+    spends the token on Save with Supabase Auth's own `/verify` and `/user`, then signs in here. It sits outside `/tools/claude-os`
+    because that folder's CSP allows no other server. Staff things are this site's, never a store's: no store sender or domain.
   - Devices are in `rz-desk/state.json`: `in` is the owner's (`posts.php` reads it), `staff` everyone else's. Never put a
     staff device in `in`.
   - To add a tool: a line in `tools/index.html` with its name in the login page's list, and, for a frame, a copy of
