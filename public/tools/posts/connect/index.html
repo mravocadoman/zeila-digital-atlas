@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Connect Claude to Post Desk</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/tools/tools.css?v=3" />
+    <style>
+      main{max-width:480px}
+      h1{font-size:32px}.rule{margin:16px 0 24px}
+      p{margin:0 0 20px}h2{margin:28px 0 8px;color:#fff;font-size:15px;font-weight:700}
+      ul{margin:0;padding:0 0 0 20px}li{margin:4px 0}
+      .go{display:grid;gap:12px;margin-top:32px}
+      button{height:48px;border:1px solid #525252;border-radius:6px;background:none;color:#fff;font:700 15px Poppins,system-ui,sans-serif;cursor:pointer}
+      button.main{border-color:#fff;background:#fff;color:#060609}button:disabled{opacity:.55;cursor:default}
+      code{display:block;margin-bottom:12px;padding:14px;border:1px solid #2a2a36;border-radius:6px;background:#0c0c12;color:#fff;font-size:14px;overflow-wrap:anywhere;user-select:all}
+      #say{min-height:26px;margin:16px 0 0;font-size:14px}#say.bad{color:#ff8a75}
+      .back{display:inline-block;margin-top:28px;color:#a3a3a3;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Connect Claude</h1>
+      <span class="rule" aria-hidden="true"></span>
+
+      <section id="ask" hidden>
+        <p><span id="who"></span> wants to use Post Desk. Say yes only if you just started this in Claude yourself.</p>
+        <h2>It can</h2>
+        <ul><li>List your posts and read them</li><li>Change the text or the day of a post you haven’t approved</li></ul>
+        <h2>It cannot</h2>
+        <ul><li>Approve, remove or publish a post</li><li>Open your other notes in Notion</li></ul>
+        <div class="go"><button type="button" class="main" id="yes">Connect</button><button type="button" id="no">Cancel</button></div>
+      </section>
+
+      <section id="how" hidden>
+        <p>In Claude, open Settings, then Connectors, choose Add custom connector and paste this address.</p>
+        <code id="url"></code>
+        <div class="go" style="margin-top:0"><button type="button" class="main" id="copy">Copy the address</button><button type="button" id="off" hidden>Disconnect Claude</button></div>
+      </section>
+
+      <p id="say" role="status">Checking…</p>
+      <a class="back" href="/tools/posts">Back to Post Desk</a>
+    </main>
+    <script>
+      // Claude sends Rihards here with its request in the address (public/api/oauth.php). Opened by hand, the page says how to connect.
+      const $ = (i) => document.getElementById(i), KEEP = 'connect-ask';
+      const say = (t, bad) => { $('say').textContent = t; $('say').className = bad ? 'bad' : ''; };
+      const post = async (b) => {
+        const r = await fetch('/api/oauth.php', { method: 'POST', body: JSON.stringify(b) }), j = await r.json().catch(() => ({}));
+        // The sign-in page takes a word, never an address, so the request waits in this tab.
+        if (r.status === 401) { if (b.ask) sessionStorage.setItem(KEEP, JSON.stringify(b.ask)); location.replace('/tools/claude-os/login?to=connect'); return new Promise(() => {}); }
+        if (r.status !== 200) throw new Error(j.error || 'The site did not answer (' + r.status + '). Try again in a minute.');
+        return j;
+      };
+      const press = (id, work) => $(id).onclick = async () => { $(id).disabled = true; say(''); try { await work(); } catch (e) { say(e.message, true); } finally { $(id).disabled = false; } };
+      (async () => {
+        const here = Object.fromEntries(new URLSearchParams(location.search)), kept = sessionStorage.getItem(KEEP);
+        sessionStorage.removeItem(KEEP);
+        const ask = here.redirect_uri ? here : kept ? JSON.parse(kept) : null;
+        try {
+          const r = await post({ do: 'check', ...(ask && { ask }) });
+          say('');
+          if (ask) {
+            $('who').textContent = r.who; $('ask').hidden = false;
+            press('yes', async () => { location.replace((await post({ do: 'approve', ask })).to); });
+            $('no').onclick = () => location.replace(r.no);
+            return;
+          }
+          const url = location.origin + '/api/mcp.php';
+          $('url').textContent = url; $('how').hidden = false; $('off').hidden = !r.connected;
+          if (r.connected) say('Claude is connected.');
+          press('copy', async () => { await navigator.clipboard.writeText(url); say('Copied.'); });
+          press('off', async () => { await post({ do: 'disconnect' }); $('off').hidden = true; say('Disconnected. Claude can no longer open Post Desk.'); });
+        } catch (e) { say(e.message, true); }
+      })();
+    </script>
+  </body>
+</html>

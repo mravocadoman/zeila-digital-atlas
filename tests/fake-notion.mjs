@@ -42,7 +42,7 @@ export function fakeNotion(rows, token = 'test-token') {
       return send(200, show(r));
     }
     const md = (extra) => send(200, { object: 'page_markdown', id: r.id, markdown: r.text, truncated: false, unknown_block_ids: [], ...extra });
-    if (tail === 'markdown' && req.method === 'GET') return u.searchParams.get('markdown_version') === 'v2' ? md() : bad(400, 'validation_error');
+    if (tail === 'markdown' && req.method === 'GET') return u.searchParams.get('markdown_version') === 'v2' ? (md(), state.onText?.()) : bad(400, 'validation_error');
     if (tail === 'markdown' && req.method === 'PATCH') {
       if (body.markdown_version !== 'v2' || body.type !== 'update_content') return bad(400, 'validation_error');
       const ups = body.update_content.content_updates, hit = ups.filter((x) => r.text.split(x.old_str).length === 2);

@@ -14,6 +14,11 @@ DirectorySlash Off
   AddType font/woff2 .woff2
 </IfModule>
 
+# Apache keeps this header from PHP unless told otherwise; the connector's sign-in is in it.
+<IfModule mod_setenvif.c>
+  SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
@@ -36,6 +41,10 @@ DirectorySlash Off
 
   # The form endpoints' shared helper (public/api/_rz.php) is code, never a page.
   RewriteRule ^api/_ - [F,L]
+
+  # The Post Desk connector (api/mcp.php): where Claude looks up who signs it in. The first may carry the connector's path.
+  RewriteRule ^\.well-known/oauth-(protected-resource)(/api/mcp\.php)?$ /api/oauth.php?do=$1 [L]
+  RewriteRule ^\.well-known/oauth-(authorization-server)$ /api/oauth.php?do=$1 [L]
 
   # No trailing slashes: the canonical URLs have none.
   RewriteRule ^(.+)/$ /$1 [R=301,L]

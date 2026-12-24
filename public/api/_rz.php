@@ -186,3 +186,16 @@ function rz_reply(int $status, array $body): void {
   echo json_encode($body);
   exit;
 }
+/** A small private JSON file in rz-desk/ above the web root: read it, let $f change it, write it back. One request at a time. */
+function rz_state(string $file, callable $f) {
+  umask(0077);
+  $dir = getenv('DESK_STORE') ?: dirname(__DIR__, 2) . '/rz-desk'; // the getenv() is for the tests only
+  if (!is_dir($dir)) mkdir($dir);
+  $h = fopen("$dir/$file", 'c+');
+  flock($h, LOCK_EX);
+  $s = $was = json_decode((string) stream_get_contents($h), true) ?: [];
+  $out = $f($s);
+  if ($s !== $was) { rewind($h); ftruncate($h, 0); fwrite($h, json_encode($s)); }
+  fclose($h);
+  return $out;
+}

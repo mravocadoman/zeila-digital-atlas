@@ -46,7 +46,7 @@
     <script>
       // Every tool sends people here with ?to=<its name>. Only these words count, never a URL. Staff only have the video tool.
       const to = new URLSearchParams(location.search).get('to');
-      const go = ({ owner }) => location.replace(!owner ? '/tools/video' : to === 'tools' ? '/tools' : ['posts', 'invoices', 'video'].includes(to) ? '/tools/' + to : '/tools/claude-os');
+      const go = ({ owner }) => location.replace(!owner ? '/tools/video' : to === 'tools' ? '/tools' : to === 'connect' ? '/tools/posts/connect' : ['posts', 'invoices', 'video'].includes(to) ? '/tools/' + to : '/tools/claude-os');
       const $ = (i) => document.getElementById(i);
       const say = (t, bad) => { $('say').textContent = t; $('say').className = bad ? 'bad' : ''; };
       const post = async (b) => {
