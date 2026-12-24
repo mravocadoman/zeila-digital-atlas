@@ -29,7 +29,7 @@ try {
   // Locked: no sign-in, a guessed one, an expired one, staff, another site.
   for (const cookie of ['', '__Host-desk=', '__Host-desk=' + '0'.repeat(64), '__Host-desk=' + old, '__Host-desk=' + staff]) for (const b of [{ do: 'list' }, { do: 'create', set: { text: 'x' } }]) assert.deepEqual(await ask(b, { cookie }), { status: 401, json: { error: 'signed_out' } });
   assert.equal((await ask({ do: 'list' }, { origin: 'https://evil.com' })).status, 403); assert.equal((await fetch(site + '/api/posts.php')).status, 405);
-  assert.ok(!fs.existsSync(tmp + '/posts.json')); assert.deepEqual(await ok({ do: 'list' }), { posts: [], ready: true, fresh: true });
+  assert.ok(!fs.existsSync(tmp + '/posts.json')); { const { answer, ...r } = await ok({ do: 'list' }); assert.deepEqual(r, { posts: [], ready: true, fresh: true }); assert.ok(answer.dm && answer.linkedin); }
 
   // Writing: a new post, changed a piece at a time. What was not sent stays as it was.
   const text = 'It costs $80 & more_or_less.\nĶīlis 🎸\n\n- one\n- two', a = await ok({ do: 'create', set: { title: 'First', text, date: day(5) } });
@@ -167,6 +167,38 @@ try {
   // Fewer parts, no comment any more: nothing of the old thread or comment stays behind, whatever Zernio does with what is left out.
   let h = await ok({ do: 'create', set: { text: 'Thread', x: ['One', 'Two'], comment: 'Link', date: day(3), networks: ['linkedin', 'x'] } }); h = await ok({ do: 'approve', id: h.id, rev: h.rev }); h = await ok({ do: 'save', id: h.id, rev: h.rev, set: { x: ['Only one'], comment: '' } });
   for (const net of ['linkedin', 'x']) assert.deepEqual(Object.keys(Z.posts.get(h.zernio[net].id).body.platforms[0].platformSpecificData ?? {}), [], net); assert.equal(Z.posts.get(h.zernio.x.id).body.content, 'Only one');
+
+  // A keyword (Mārketinga Skola only): whoever comments it gets the guide. A text that asks for one without it cannot be approved.
+  const guide = 'https://marketingaskola.lv/celvedis', ask4 = 'Komentē META un atsūtīsim ceļvedi.', pic = ['https://x.co/a.jpg'], dms = () => [...Z.dms.values()], dmCalls = (from) => Z.log.slice(from).filter((l) => l.what === 'comment-automations').map((l) => l.method);
+  for (const [set, why] of [[{ text: ask4 }, /META/], [{ text: 'Ieraksti komentāros “META” un viss.' }, /META/], [{ text: ask4, keyword: 'META' }, /no guide/], [{ text: ask4, keyword: 'META', guide: 'marketingaskola.lv/x' }, /link/], [{ text: 'Labdien', keyword: 'META', guide }, /never asks/], [{ text: 'Labdien', guide }, /no keyword/]]) { const q = await ok({ do: 'create', set: { account: 'ms', media: pic, date: day(5), ...set } }); assert.match(q.problems.join(' '), why, JSON.stringify(set)); await no({ do: 'approve', id: q.id, rev: q.rev }, 409, 'not_ready'); }
+  for (const text of ['Komentē, ko domā.', 'Komentē zemāk!', 'Paldies par komentāriem ASV klientiem']) assert.deepEqual((await ok({ do: 'create', set: { account: 'ms', media: pic, text } })).problems, [], text);
+  for (const set of [{ keyword: 'META' }, { guide }, { account: 'ms', keyword: 'TWO WORDS' }, { account: 'ms', keyword: 5 }, { account: 'ms', guide: ['x'] }]) await no({ do: 'create', set: { text: 'x', ...set } }, 400, 'Invalid ' + Object.keys(set).at(-1));
+  // Approved: one answer per network, waiting for that network's post. LinkedIn has no private replies, so the link is in the reply.
+  calls = Z.log.length; let g = await ok({ do: 'create', set: { title: 'Guide', account: 'ms', text: ask4, media: pic, date: day(5), keyword: 'meta', guide } }); assert.deepEqual([g.keyword, g.guide, g.problems], ['META', guide, []]); assert.equal(Z.log.length, calls);
+  g = await ok({ do: 'approve', id: g.id, rev: g.rev }); assert.equal(Z.dms.size, 3); const of = (net) => Z.dms.get(g.zernio[net].dm?.id);
+  for (const net of ['facebook', 'instagram']) assert.deepEqual([of(net).postId, of(net).keywords, of(net).matchMode, of(net).buttons, of(net).publicReplyPolicy, !!of(net).commentReply], [g.zernio[net].id, ['META'], 'word', [{ type: 'url', title: 'Atvērt materiālu', url: guide }], 'after_dm', true], net);
+  assert.ok(of('linkedin').commentReply.endsWith(' ' + guide)); assert.equal(of('linkedin').postId, g.zernio.linkedin.id);
+  // Another guide changes the answers and not the posts; a note changes nothing.
+  calls = Z.log.length; g = await ok({ do: 'save', id: g.id, rev: g.rev, set: { guide: guide + '2' } }); assert.deepEqual(Z.log.slice(calls).map((l) => l.what + ' ' + l.method), Array(3).fill('comment-automations PATCH')); assert.equal(of('facebook').buttons[0].url, guide + '2');
+  calls = Z.log.length; g = await ok({ do: 'save', id: g.id, rev: g.rev, set: { notes: 'x' } }); await ok({ do: 'refresh' }); assert.equal(Z.log.length, calls);
+  // The post is made anew in Zernio (its first comment went): the answer moves along to the new one.
+  g = await ok({ do: 'save', id: g.id, rev: g.rev, set: { comment: 'Link' } }); const before = g.zernio.linkedin.id; g = await ok({ do: 'save', id: g.id, rev: g.rev, set: { comment: '' } }); assert.notEqual(g.zernio.linkedin.id, before); assert.equal(of('linkedin').postId, g.zernio.linkedin.id); assert.equal(Z.dms.size, 3);
+  // Deleted by hand in Zernio: a change puts it back. No keyword any more, or taken back: gone.
+  Z.dms.delete(g.zernio.facebook.dm.id); g = await ok({ do: 'save', id: g.id, rev: g.rev, set: { guide } }); assert.equal(Z.dms.size, 3); assert.equal(of('facebook').buttons[0].url, guide);
+  g = await ok({ do: 'save', id: g.id, rev: g.rev, set: { text: 'Labdien', keyword: '', guide: '' } }); assert.equal(Z.dms.size, 0); g = await ok({ do: 'save', id: g.id, rev: g.rev, set: { text: ask4, keyword: 'META', guide } }); assert.equal(Z.dms.size, 3);
+  g = await ok({ do: 'takeback', id: g.id }); assert.equal(Z.dms.size, 0); assert.equal(g.zernio.facebook, undefined);
+  // The answer got lost on the way: said, and the next check finds the one that was made instead of making two.
+  Z.state.loseDm = true; g = await ok({ do: 'approve', id: g.id, rev: g.rev }); assert.match(g.zernio.facebook.dm.error, /did not answer/); assert.deepEqual([g.zernio.facebook.status, g.zernio.facebook.error, g.zernio.instagram.dm.error], ['scheduled', undefined, undefined]);
+  await ok({ do: 'refresh' }); g = await get(g.id); assert.equal(g.zernio.facebook.dm.error, undefined); assert.equal(Z.dms.size, 3); g = await ok({ do: 'takeback', id: g.id });
+  // Zernio refuses it: its own words, not asked again every minute, only by "Try again". The post itself stands.
+  Z.state.rejectDm = 'Inbox is off'; g = await ok({ do: 'approve', id: g.id, rev: g.rev }); assert.match(g.zernio.instagram.dm.error, /Inbox is off/); assert.equal(g.zernio.instagram.status, 'scheduled'); calls = Z.log.length; await ok({ do: 'refresh' }); assert.deepEqual(dmCalls(calls), []);
+  Z.state.rejectDm = ''; g = await ok({ do: 'sync', id: g.id }); assert.equal(g.zernio.instagram.dm.error, undefined); assert.equal(Z.dms.size, 3); g = await ok({ do: 'takeback', id: g.id });
+  // It went out before the answer was there: made for the post that is out, by the network's own id. Taking the rest back leaves it.
+  Object.assign(Z.state, { fail: 503, failAt: 'comment-automations' }); g = await ok({ do: 'approve', id: g.id, rev: g.rev }); assert.match(g.zernio.facebook.dm.error, /did not answer/); Object.assign(Z.state, { fail: 0, failAt: '' }); Object.assign(Z.posts.get(g.zernio.facebook.id), { status: 'published', url: 'https://live/g' });
+  await ok({ do: 'refresh', all: true }); g = await get(g.id); assert.deepEqual([g.zernio.facebook.status, g.zernio.facebook.dm.error, of('facebook').platformPostId, of('facebook').postId], ['published', undefined, 'live-' + g.zernio.facebook.id, undefined]); assert.equal(of('instagram').postId, g.zernio.instagram.id);
+  calls = Z.log.length; await ok({ do: 'refresh' }); assert.equal(Z.log.length, calls); g = await ok({ do: 'takeback', id: g.id }); assert.equal(Z.dms.size, 1); assert.equal(dms()[0].platformPostId, 'live-' + g.zernio.facebook.id);
+  // Posts kept from before there were keywords still open and save.
+  { const s = JSON.parse(fs.readFileSync(tmp + '/posts.json', 'utf8')); for (const p of s.posts) { delete p.keyword; delete p.guide; } fs.writeFileSync(tmp + '/posts.json', JSON.stringify(s)); } g = await get(g.id); assert.deepEqual([g.keyword, g.guide], ['', '']); assert.equal((await get(idea.id)).keyword, '');
 
   // Pictures: a real picture gets a public address nobody can guess, without where and when it was taken. Anything else is refused.
   const file = (bytes, name) => { const f = new FormData(); f.set('do', 'upload'); f.set('file', new Blob([bytes]), name); return f; };

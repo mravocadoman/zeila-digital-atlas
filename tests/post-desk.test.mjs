@@ -35,6 +35,7 @@ assert.equal(step('A', -1), null); assert.equal(step('C', 1), null); assert.equa
 const say = (o, date = '2026-12-29') => D.status(post('x', date, o), now);
 assert.deepEqual([say({}), say({}, '2026-12-24'), say({}, ''), say({ kind: 'idea' }), say({ trashed: 5 }), say({ approved: true, zernio: { linkedin: { status: 'scheduled' } } })], ['draft', 'missed', 'draft', 'idea', 'trash', 'approved']);
 assert.equal(say({ approved: true, zernio: { linkedin: { status: 'scheduled', error: 'x' } } }), 'problem'); assert.equal(say({ approved: true }), 'problem'); // approved, but not in Zernio
+for (const status of ['scheduled', 'published']) assert.equal(say({ approved: true, sent: status === 'published', zernio: { linkedin: { status, dm: { error: 'no' } } } }), 'problem'); // nobody would get the guide
 assert.equal(say({ sent: true, approved: true, zernio: { linkedin: { status: 'published' } } }), 'published'); assert.equal(say({ sent: true, approved: true, networks: ['linkedin', 'x'], zernio: { linkedin: { status: 'published' }, x: { status: 'failed', error: 'no' } } }), 'problem');
 // A network that was switched off but would not come out of Zernio still goes out, so it is not simply "Scheduled". One that is out already is no worry.
 assert.equal(say({ approved: true, zernio: { linkedin: { status: 'scheduled' }, x: { id: 'z', status: 'scheduled', error: 'no answer' } } }), 'problem'); assert.equal(say({ approved: true, sent: true, zernio: { linkedin: { status: 'published' }, x: { id: 'z', status: 'published' } } }), 'published');

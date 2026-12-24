@@ -23,6 +23,8 @@ const MCP_FIELDS = [
   'x' => MCP_LINES + ['description' => 'The posts of a thread for X, each at most 280 characters. Leave it out, or send [], to have the text split by itself.'],
   'threads' => MCP_LINES + ['description' => 'The same for Threads, each at most 500 characters.'],
   'comment' => ['type' => 'string', 'description' => 'The first comment on LinkedIn and Facebook, for a link for example.'],
+  'keyword' => ['type' => 'string', 'description' => 'Mārketinga Skola ("ms") only: the word people comment to get a guide, for example META. The text has to ask for it.'],
+  'guide' => ['type' => 'string', 'description' => 'Mārketinga Skola ("ms") only: the https address of that guide. Whoever comments the keyword gets it in a private message on Facebook and Instagram, and as a public reply on LinkedIn.'],
   'media' => MCP_LINES + ['description' => 'Public https addresses of its pictures, video or PDF, in order. X takes the first 4.'],
   'networks' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => ['linkedin', 'facebook', 'x', 'threads', 'instagram']], 'description' => 'Where it goes. All of the account\'s networks unless asked otherwise.'],
   'notes' => ['type' => 'string', 'description' => 'Notes for Rihards. Never published.'],
@@ -61,7 +63,7 @@ function mcp_brief(array $p): array {
 }
 function mcp_post(array $p): array {
   $own = fn(string $net): array => $p[$net] ? [$net => $p[$net]] : ["{$net}_automatic" => posts_parts($p, $net)];
-  return mcp_brief($p) + ['version' => $p['rev'], 'text' => $p['text']] + $own('x') + $own('threads') + ['comment' => $p['comment'], 'media' => $p['media'], 'networks' => $p['networks'], 'notes' => $p['notes'], 'not_ready' => posts_problems($p)];
+  return mcp_brief($p) + ['version' => $p['rev'], 'text' => $p['text']] + $own('x') + $own('threads') + ['comment' => $p['comment']] + ($p['account'] === 'ms' ? ['keyword' => $p['keyword'], 'guide' => $p['guide']] : []) + ['media' => $p['media'], 'networks' => $p['networks'], 'notes' => $p['notes'], 'not_ready' => posts_problems($p)];
 }
 /** The post, unless it is no longer Claude's to change. */
 function mcp_open(string $id): array {

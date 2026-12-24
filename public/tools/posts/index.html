@@ -99,6 +99,9 @@
   .pic.add { border: 1px dashed #8a8a8a; background: none; cursor: pointer; text-align: center; padding: 8px; }
   .notes { width: 100%; min-height: 90px; border: 1px solid var(--edge); border-radius: 6px; background: var(--surface); padding: 12px 14px; font-size: 14px; color: var(--body); resize: vertical; field-sizing: content; max-height: 420px; }
   label.t { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+  .ask { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; }
+  .ask input { width: 100%; border: 1px solid var(--edge); border-radius: 4px; background: var(--surface); padding: 7px 10px; font-size: 14px; color: var(--ink); height: 38px; } .ask .word { text-transform: uppercase; } .ask .word::placeholder { text-transform: none; }
+  .ask .hint { grid-column: 1 / -1; display: grid; gap: 4px; } .ask .hint a { color: var(--cyan); justify-self: start; }
   .none { max-width: 420px; margin: 18vh auto 0; padding: 0 24px; text-align: center; color: var(--muted); }
   .back { display: none; }
   .toast { position: fixed; inset: auto 16px calc(20px + env(safe-area-inset-bottom, 0px)); margin: 0 auto; width: fit-content; z-index: 9; display: flex; gap: 16px; align-items: center; background: #060609; border: 1px solid var(--field); color: #fff; padding: 11px 16px; border-radius: 4px; font-size: 14px; }
@@ -116,7 +119,7 @@
     .back { display: inline-block; }
     .ed { padding: 14px 16px 160px; }
     .row { grid-template-columns: 52px minmax(0, 1fr) auto; } .acts { position: static; display: grid; grid-template-columns: 40px 40px; background: none; } .acts button { width: 40px; height: 36px; } .acts .x { grid-column: 2; }
-    .post textarea, .notes, .set input, .set select { font-size: 16px; } /* smaller makes a phone zoom in */
+    .ask { grid-template-columns: 1fr; } .post textarea, .notes, .ask input, .set input, .set select { font-size: 16px; } /* smaller makes a phone zoom in */
   }
 </style>
 </head>
@@ -134,7 +137,7 @@
 <input type="file" id="file" accept="image/jpeg,image/png,image/gif,image/webp,application/pdf" multiple hidden>
 
 <!-- Change ?v= when either file changes: the server lets browsers keep them for an hour. -->
-<script src="/tools/posts/core.js?v=4"></script>
+<script src="/tools/posts/core.js?v=5"></script>
 <script src="/tools/posts/gate.js?v=1"></script>
 <script>
 (() => {
@@ -144,13 +147,14 @@
   const WORDS = { draft: "Draft", approved: "Scheduled", missed: "Its day has passed", problem: "Needs a look", published: "Published", idea: "Idea", trash: "Deleted" };
   const TABS = [["up", "Upcoming"], ["idea", "Ideas"], ["published", "Published"], ["trash", "Deleted"]];
   // posts: as the server has them. edits: typed here and not sent yet. going: on its way.
-  const S = { posts: [], edits: {}, going: {}, stuck: {}, timers: {}, busy: {}, id: null, tab: "up", net: "post", ready: true };
+  const S = { posts: [], edits: {}, going: {}, stuck: {}, timers: {}, busy: {}, id: null, tab: "up", net: "post", ready: true, answer: null };
 
   const riga = () => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Riga", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value])); return { iso: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` }; };
   const mine = (p) => p && { ...p, ...S.going[p.id], ...S.edits[p.id] };
   const get = (id) => mine(S.posts.find((p) => p.id === id));
   const all = () => S.posts.map(mine).sort((a, b) => (a.date || "9").localeCompare(b.date || "9") || (a.date ? a.time.localeCompare(b.time) : 0));
   const status = (p) => D.status(p, riga());
+  const done = (p) => p.sent && D.nets(p).every((n) => p.zernio[n]?.status === "published"); // out everywhere: only the name and the notes can still change
   const tabOf = (p) => ({ idea: "idea", published: "published", trash: "trash" })[status(p)] || "up";
   const name = (p) => p.title || p.text.trim().split("\n")[0].slice(0, 80) || "Untitled";
   const when = (p) => (p.date ? `${D.fmtDate(p.date)}, ${p.time.replace(/^0/, "")}` : "No day yet");
@@ -183,7 +187,7 @@
     if (r.status !== 200) throw { ...j, code: j.error };
     return j;
   }
-  const FIELDS = ["kind", "title", "date", "time", "account", "networks", "text", "x", "threads", "comment", "media", "notes"], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const FIELDS = ["kind", "title", "date", "time", "account", "networks", "text", "x", "threads", "comment", "keyword", "guide", "media", "notes"], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   /** Takes posts from the server. The one on screen is drawn again only if something in it changed that was not typed here. */
   function take(posts, shown) {
     let redraw = false;
@@ -197,7 +201,7 @@
   }
   /** The newest of everything. A post being typed in keeps the version it was typed on, so a change from elsewhere still shows as a clash. */
   async function fresh() {
-    const r = await api({ do: "list" }), was = get(S.id), old = S.posts; S.ready = r.ready;
+    const r = await api({ do: "list" }), was = get(S.id), old = S.posts; S.ready = r.ready; S.answer = r.answer;
     S.posts = r.posts.map((p) => { const o = old.find((x) => x.id === p.id); return o && (o.rev > p.rev || (unsaved(p.id) && o.rev !== p.rev)) ? o : p; });
     S.posts.push(...old.filter((o) => !r.posts.some((p) => p.id === o.id))); // made while this was on its way
     drawList(); const now = get(S.id); if (!was !== !now || (was && FIELDS.some((k) => !same(was[k], now[k])))) drawPost(); else touch();
@@ -331,7 +335,7 @@
   function drawPost() {
     const p = get(S.id), w = $("work");
     if (!p) { w.replaceChildren(el("p", { class: "none" }, S.posts.length ? "Pick a post on the left to read or change it. Drag posts to change their order." : "")); return; }
-    const id = p.id, st = status(p), locked = !!p.trashed || (p.sent && st === "published"), dis = locked ? true : null, nets = NETS[p.account], parts = nets.filter((n) => (n === "x" || n === "threads") && p.networks.includes(n));
+    const id = p.id, st = status(p), locked = !!p.trashed || done(p), dis = locked ? true : null, nets = NETS[p.account], parts = nets.filter((n) => (n === "x" || n === "threads") && p.networks.includes(n));
     if (S.net !== "post" && !parts.includes(S.net)) S.net = "post";
     w.replaceChildren(el("div", { class: "ed" },
       el("div", { class: "bar2" }, btn("← All posts", () => { save(id); if (history.state === null && location.hash) go(null); else history.back(); }, { class: "link back" }), el("span", { class: "saved", id: "saved", role: "status" }), el("span", { id: "do", style: "display:contents" })),
@@ -349,6 +353,10 @@
         pictures(p, locked),
         S.net === "post" && nets.some((n) => p.networks.includes(n) && ["linkedin", "facebook"].includes(n)) && el("label", { class: "comment" }, el("small", {}, "First comment"), area({ placeholder: "A link, for example", disabled: dis }, p.comment, (v) => edit(id, { comment: v })))),
       el("p", { class: "hint", id: "count" }),
+      p.account === "ms" && el("div", { class: "ask" },
+        el("label", { class: "t" }, "Keyword to comment", el("input", { class: "word", value: p.keyword, maxlength: "20", placeholder: "None", autocomplete: "off", spellcheck: "false", disabled: dis, oninput: (e) => { const v = e.target.value.replace(/[^\p{L}\p{N}]/gu, ""); if (v !== e.target.value) e.target.value = v; edit(id, { keyword: v.toUpperCase() }); } })),
+        el("label", { class: "t" }, "Link of the guide they get", el("input", { type: "url", value: p.guide, maxlength: "600", placeholder: "https://marketingaskola.lv/…", autocomplete: "off", spellcheck: "false", disabled: dis, oninput: (e) => edit(id, { guide: e.target.value.trim() }) })),
+        el("div", { class: "hint", id: "answer" })),
       el("label", { class: "t" }, "Notes, never published", el("textarea", { class: "notes", value: p.notes, disabled: p.trashed ? true : null, oninput: (e) => edit(id, { notes: e.target.value }) })),
       p.trashed ? "" : el("div", { class: "set" }, p.kind === "idea" ? "" : st !== "published" && !p.approved && btn("Turn into an idea", () => { edit(id, { kind: "idea" }); drawPost(); }, { class: "link" }), btn("Delete", () => remove(id), { class: "link bad" }))));
     drawParts(); touch();
@@ -357,7 +365,7 @@
   /** The boxes of a thread. They follow the text until one is changed by hand. */
   function drawParts() {
     const box = $("parts"), p = get(S.id); if (!box) return;
-    const net = S.net, id = p.id, own = p[net].length > 0, parts = own ? p[net] : p.auto[net], max = net === "x" ? 280 : 500, dis = p.trashed || status(p) === "published" ? true : null;
+    const net = S.net, id = p.id, own = p[net].length > 0, parts = own ? p[net] : p.auto[net], max = net === "x" ? 280 : 500, dis = p.trashed || done(p) ? true : null;
     // From what is drawn here, never from a newer split that is not on screen yet.
     const set = (list) => edit(id, { [net]: list }), drawn = () => { const now = get(id)[net]; return [...(now.length ? now : parts)]; };
     box.replaceChildren(...parts.map((text, i) => {
@@ -407,7 +415,7 @@
     $("saved").className = "saved" + (stuck ? " bad" : "");
     const main = p.trashed ? btn("Bring it back", () => act(id, { do: "restore" }), { class: "btn main" })
       : p.kind === "idea" ? btn("Turn into a post", () => { edit(id, { kind: "post" }); S.tab = "up"; drawList(); drawPost(); }, { class: "btn main" })
-      : st === "published" ? "" : p.approved ? btn(acting ? "Working…" : "Take back", () => act(id, { do: "takeback" }, (now) => toast(outOn(now).length ? `Too late for ${names(outOn(now))}: it is already out there.` : "Taken back. It will not go out.")), { class: "btn", style: "margin-left:auto", disabled: acting })
+      : done(p) ? "" : p.approved ? btn(acting ? "Working…" : "Take back", () => act(id, { do: "takeback" }, (now) => toast(outOn(now).length ? `Too late for ${names(outOn(now))}: it is already out there.` : "Taken back. It will not go out.")), { class: "btn", style: "margin-left:auto", disabled: acting })
       : btn(acting ? "Scheduling…" : "Approve and schedule", () => approve(id), { class: "btn main", disabled: acting || !S.ready });
     if (!$("do").contains(document.activeElement) || $("do").textContent !== (main.textContent ?? "")) $("do").replaceChildren(main);
 
@@ -420,8 +428,9 @@
     if (late.length) add("red", `Your last change may not have reached ${names(late)} in time. Check what went out there.`);
     if (p.approved && !p.trashed) {
       const nets = D.nets(p), bad = nets.filter((n) => p.zernio[n]?.error || !p.zernio[n]?.status), good = nets.filter((n) => !bad.includes(n) && !sent.includes(n));
-      if (good.length) add("ok", D.past(p, riga()) ? `Being sent to ${names(good)} now.` : `Goes out ${when(p)} (Riga) on ${good.map((n) => NAMES[n]).join(", ")}. What you change here changes there too.`);
-      if (bad.length) add("red", ...bad.map((n) => el("span", {}, `${NAMES[n]}${p.networks.includes(n) ? "" : " is switched off here but still goes out"}: ${p.zernio[n]?.error || "not in Zernio yet."}`)), btn(acting ? "Working…" : "Try again", () => act(id, { do: "sync" }), { class: "link", disabled: acting }));
+      if (good.length) add("ok", D.past(p, riga()) ? `Being sent to ${names(good)} now.` : `Goes out ${when(p)} (Riga) on ${good.map((n) => NAMES[n]).join(", ")}. What you change here changes there too.` + (p.account === "ms" && p.keyword && !good.some((n) => p.zernio[n].dm?.error || !p.zernio[n].dm) ? ` The answer to ${p.keyword} is set up.` : ""));
+      const mute = nets.filter((n) => p.zernio[n]?.dm?.error);
+      if (bad.length || mute.length) add("red", ...bad.map((n) => el("span", {}, `${NAMES[n]}${p.networks.includes(n) ? "" : " is switched off here but still goes out"}: ${p.zernio[n]?.error || "not in Zernio yet."}`)), ...mute.map((n) => el("span", {}, `${NAMES[n]}: whoever comments ${p.keyword} gets no answer yet. ${p.zernio[n].dm.error}`)), btn(acting ? "Working…" : "Try again", () => act(id, { do: "sync" }), { class: "link", disabled: acting }));
     } else if (p.kind === "post" && !p.trashed && !p.sent) {
       if (st === "missed") add("red", `${when(p)} has passed and it was not approved. Pick a new day.`);
       const twin = p.date && all().filter((x) => x.id !== id && x.date === p.date && x.account === p.account && tabOf(x) === "up"); if (twin?.length) add("", `Same day as “${name(twin[0])}”.`);
@@ -430,6 +439,12 @@
       if (look.length) add("", ...look.map((x) => el("span", {}, x)));
     }
     $("alerts").replaceChildren(...out);
+
+    const A = S.answer, on = (n) => p.networks.includes(n);
+    $("answer")?.replaceChildren(...(!p.keyword ? ["Only for a post that asks for a comment. Whoever comments the word gets the guide automatically."] : [
+      ...(on("facebook") || on("instagram") ? [el("span", {}, `${names(["facebook", "instagram"].filter(on)).replace(", ", " and ")}, in a private message: `, el("b", {}, `“${A.dm}”`), " with the button ", el("b", {}, `“${A.button}”`), ". Under the comment: ", el("b", {}, `“${A.replies[0]}”`))] : []),
+      ...(on("linkedin") ? [el("span", {}, "LinkedIn has no private replies, so under the comment: ", el("b", {}, `“${A.linkedin} ${p.guide}”`))] : []),
+      ...(/^https:\/\/\S+\.\S+/.test(p.guide) ? [el("a", { href: p.guide, target: "_blank", rel: "noopener" }, "Open the guide")] : [])]));
 
     const n = [...p.text.trim()].length, f = D.fold(p.text.trim(), 210, 3), own = S.net !== "post" && p[S.net].length > 0;
     $("count").replaceChildren(...(S.net === "post" ? [`${n.toLocaleString("en")} characters${p.account === "me" ? " of 3,000" : ""}. `, ...(f.cut ? ["Before “…more” people read: ", el("b", {}, f.shown)] : [])]
@@ -440,7 +455,7 @@
   // ---- start --------------------------------------------------------------------------
   $("new").onclick = () => create(S.tab === "idea" ? { kind: "idea" } : {});
   async function load() {
-    let r = await api({ do: "list" }); S.ready = r.ready;
+    let r = await api({ do: "list" }); S.ready = r.ready; S.answer = r.answer;
     if (r.fresh) { // the first visit ever: bring everything over from Notion (_import.php)
       $("list").replaceChildren(el("li", { class: "empty" }, "Bringing your posts and ideas over from Notion. This happens once and takes about half a minute."));
       await api({ do: "import" }); r = await api({ do: "list" });
@@ -452,8 +467,8 @@
     drawList(); const id = location.hash.slice(1); if (get(id)) { S.tab = tabOf(get(id)); drawList(); go(id); } else if (matchMedia("(min-width: 901px)").matches && all().find((p) => tabOf(p) === "up")) { const first = all().find((p) => tabOf(p) === "up"); S.id = first.id; drawList(); drawPost(); } else drawPost();
     const idle = () => !S.moving && !Object.keys({ ...S.edits, ...S.going, ...S.busy }).length;
     // How the scheduled ones stand in Zernio: all of them when the page opens, then every minute the ones that matter.
-    let all = true;
-    const news = async () => { if (document.hidden || !S.posts.some((p) => p.approved)) return; try { take((await api({ do: "refresh", all })).posts); all = false; if (idle()) await fresh(); } catch {} };
+    let every = true;
+    const news = async () => { if (document.hidden || !S.posts.some((p) => p.approved)) return; try { take((await api({ do: "refresh", all: every })).posts); every = false; if (idle()) await fresh(); } catch {} };
     news(); setInterval(news, 60000);
     addEventListener("focus", () => { if (idle()) fresh().catch(() => {}); }); // back to this tab: what Claude changed meanwhile
   })();

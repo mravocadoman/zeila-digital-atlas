@@ -13,6 +13,14 @@ const POSTS_ACCOUNTS = [
 const POSTS_NAMES = ['linkedin' => 'LinkedIn', 'facebook' => 'Facebook', 'x' => 'X', 'threads' => 'Threads', 'instagram' => 'Instagram'];
 const POSTS_PICTURES = ['linkedin' => 20, 'facebook' => 10, 'x' => 4, 'threads' => 20, 'instagram' => 10];
 const POSTS_KEEP = 30; // days of copies
+// What someone gets who comments a post's keyword (Mārketinga Skola only). LinkedIn has no private replies, so there the link is in the public one.
+const POSTS_PROFILE = '69aabc3befd94db2d77049d8'; // Zernio's profile that holds the accounts
+const POSTS_ANSWER = [
+  'dm' => 'Paldies par komentāru! Te ir solītais materiāls. Ja saite neatveras, uzraksti mums šeit.',
+  'button' => 'Atvērt materiālu',
+  'replies' => ['Materiālu nosūtījām Tev privātā ziņā.', 'Saite jau ir Tavās privātajās ziņās.', 'Nosūtījām Tev materiālu, ieskaties privātajās ziņās.'],
+  'linkedin' => 'Paldies! LinkedIn neļauj mums nosūtīt Tev privātu ziņu, tāpēc saite ir šeit:',
+];
 
 /** What went wrong, as a status and a short code: posts.php answers with both, mcp.php puts the code in words. */
 class PostsError extends RuntimeException {
@@ -42,8 +50,10 @@ function posts_store(callable $f) {
   $lock = fopen("$dir/posts.lock", 'c');
   flock($lock, LOCK_EX);
   $file = "$dir/posts.json";
-  $s = $was = is_file($file) ? json_decode((string) file_get_contents($file), true) : ['posts' => []];
+  $s = is_file($file) ? json_decode((string) file_get_contents($file), true) : ['posts' => []];
   if (!is_array($s['posts'] ?? null)) throw new PostsError(500, 'storage'); // damaged: never write over it
+  foreach ($s['posts'] as $i => $p) $s['posts'][$i] += ['keyword' => '', 'guide' => '']; // posts from before 2026-12-24 have neither
+  $was = $s;
   $out = $f($s);
   if ($s !== $was) {
     $copy = "$dir/posts-" . gmdate('Y-m-d') . '.json';
@@ -91,6 +101,8 @@ function posts_fields($in, string $account): array {
       'title' => $text($v, 300),
       'text', 'notes' => $text($v, 20000),
       'comment' => $text($v, 3000),
+      'keyword' => $v === '' || $account === 'ms' && is_string($v) && preg_match('/^[\p{L}\p{N}]{1,20}\z/u', $v),
+      'guide' => $v === '' || $account === 'ms' && $text($v, 600), // whether it is an address yet is said by posts_ask, as it is typed bit by bit
       'kind' => in_array($v, ['post', 'idea'], true),
       'account' => is_string($v) && isset(POSTS_ACCOUNTS[$v]),
       'networks' => $all($v, 5, fn($n) => is_string($n) && isset(POSTS_ACCOUNTS[$account][$n])),
@@ -103,12 +115,13 @@ function posts_fields($in, string $account): array {
     if (!$ok) throw new PostsError(400, "Invalid $k");
     if (is_string($v)) $in[$k] = str_replace(["\r\n", "\r", "\u{2028}", "\u{2029}"], "\n", $v);
   }
+  if (isset($in['keyword'])) $in['keyword'] = mb_strtoupper($in['keyword']);
   // In one fixed order, so the same choice is never a change.
   if (isset($in['networks'])) $in['networks'] = array_values(array_intersect(array_keys(POSTS_ACCOUNTS[$account]), $in['networks']));
   return $in;
 }
 function posts_new(array $set): array {
-  $new = posts_fields($set, 'me') + ['kind' => 'post', 'title' => '', 'date' => '', 'time' => '09:00', 'account' => 'me', 'networks' => array_keys(POSTS_ACCOUNTS['me']), 'text' => '', 'x' => [], 'threads' => [], 'comment' => '', 'media' => [], 'notes' => '', 'approved' => false, 'trashed' => 0, 'sent' => false, 'zernio' => []];
+  $new = posts_fields($set, 'me') + ['kind' => 'post', 'title' => '', 'date' => '', 'time' => '09:00', 'account' => 'me', 'networks' => array_keys(POSTS_ACCOUNTS['me']), 'text' => '', 'x' => [], 'threads' => [], 'comment' => '', 'keyword' => '', 'guide' => '', 'media' => [], 'notes' => '', 'approved' => false, 'trashed' => 0, 'sent' => false, 'zernio' => []];
   return ['id' => bin2hex(random_bytes(5)), 'rev' => 1, 'updated' => posts_now()] + $new;
 }
 function posts_create(array $set): array {
@@ -210,10 +223,23 @@ function posts_media(array $p, string $net): array {
   }
   return array_slice($out, 0, POSTS_PICTURES[$net]);
 }
+/** What is wrong with the keyword, in words. A text must never promise a guide that nothing sends. */
+function posts_ask(array $p): string {
+  if ($p['account'] !== 'ms') return '';
+  $word = $p['keyword'];
+  if ($word === '') {
+    if (trim($p['guide']) !== '') return 'The guide has no keyword.';
+    return preg_match('/(?i:komentē|raksti komentār\p{L}*)\s+[„“”"«]?(\p{Lu}[\p{Lu}\p{N}]{1,19})(?![\p{L}\p{N}])/u', $p['text'], $m) ? "The text asks for the comment $m[1], but nobody would get an answer. Add the keyword and its guide." : '';
+  }
+  if (trim($p['guide']) === '') return "$word has no guide to send yet.";
+  if (!str_starts_with(trim($p['guide']), 'https://') || !filter_var(trim($p['guide']), FILTER_VALIDATE_URL)) return 'The link of the guide has to be a full https address.';
+  return preg_match('/(?<![\p{L}\p{N}])' . preg_quote($word, '/') . '(?![\p{L}\p{N}])/iu', $p['text']) ? '' : "The text never asks for $word.";
+}
 /** Why it cannot go to this network yet, in words. '' when it can. */
 function posts_problem(array $p, string $net): string {
   $name = POSTS_NAMES[$net];
   if (trim($p['text']) === '') return 'There is no text yet.';
+  if ($ask = posts_ask($p)) return $ask;
   if ($net === 'x' || $net === 'threads') {
     $max = $net === 'x' ? 280 : 500;
     foreach (posts_parts($p, $net) as $i => $part) if (($w = posts_weight($part)) > $max) return 'Part ' . ($i + 1) . " is too long for $name ($w of $max characters).";
@@ -244,13 +270,23 @@ function posts_payload(array $p, string $net): array {
 /** What was last sent is kept as this, so a change that did not arrive shows. */
 function posts_hash(array $p, string $net): string { return hash('sha256', json_encode(posts_payload($p, $net))); }
 
+/** The answer to the keyword as Zernio takes it. [] when the post has none. */
+function posts_answer(array $p, string $net): array {
+  if ($p['account'] !== 'ms' || $p['keyword'] === '') return [];
+  $guide = trim($p['guide']); $say = POSTS_ANSWER;
+  return ['name' => "MS $p[keyword] · $p[date]", 'keywords' => [$p['keyword']], 'matchMode' => 'word', 'typoTolerance' => true]
+    + ($net === 'linkedin' ? ['commentReply' => "$say[linkedin] $guide"]
+      : ['dmMessage' => $say['dm'], 'buttons' => [['type' => 'url', 'title' => $say['button'], 'url' => $guide]], 'commentReply' => $say['replies'][0], 'commentReplyVariations' => array_slice($say['replies'], 1), 'publicReplyPolicy' => 'after_dm']);
+}
+function posts_answer_hash(array $p, string $net, array $e): string { return hash('sha256', json_encode([posts_answer($p, $net), $e['id']])); }
+
 // --- Zernio ---
 
 function posts_key(): string { $k = getenv('RZ_ZERNIO_KEY'); return $k === false ? rz_secret('ZERNIO_API_KEY') : $k; }
 
-/** One Zernio call: [status, answer]. Status 0 when no answer came, so what happened is not known. */
+/** One Zernio call, $path from /posts or /comment-automations on: [status, answer]. Status 0 when no answer came, so what happened is not known. */
 function zernio(string $method, string $path, ?array $body = null, string $once = ''): array {
-  $ch = curl_init((getenv('RZ_ZERNIO_URL') ?: 'https://zernio.com/api') . "/v1/posts$path");
+  $ch = curl_init((getenv('RZ_ZERNIO_URL') ?: 'https://zernio.com/api') . "/v1$path");
   curl_setopt_array($ch, [
     CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => isset($body['publishNow']) || str_ends_with($path, '/retry') ? 90 : 30, // sending it out now takes longer
     CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . posts_key(), 'Content-Type: application/json', ...($once ? ["Idempotency-Key: $once"] : [])],
@@ -263,6 +299,7 @@ function zernio(string $method, string $path, ?array $body = null, string $once 
   return [$status, is_array($j) ? $j : []];
 }
 function posts_words(int $status, array $j): string {
+  if (($j['code'] ?? '') === 'INBOX_REQUIRED') return "Zernio's plan has no Inbox, which answering comments needs.";
   if ($status === 401 || $status === 403) return 'Zernio did not accept the key.';
   if ($status === 0 || $status === 429 || $status >= 500 || ($j['code'] ?? '') === 'idempotency_conflict') return 'Zernio did not answer.';
   return 'Zernio said: ' . mb_substr(is_string($j['error'] ?? null) ? $j['error'] : "error $status", 0, 300);
@@ -276,13 +313,13 @@ function posts_stand(array $e, array $post): array {
   $e['id'] = $post['_id'] ?? $e['id'];
   $e['status'] = $post['status'] ?? $e['status'];
   $e['extra'] = array_values(array_intersect(['threadItems', 'firstComment', 'documentTitle'], array_keys(array_filter($on['platformSpecificData'] ?? []))));
-  if ($e['status'] === 'published') $e['url'] = (string) ($on['platformPostUrl'] ?? '');
+  if ($e['status'] === 'published') $e = ['url' => (string) ($on['platformPostUrl'] ?? ''), 'post' => (string) ($on['platformPostId'] ?? '')] + $e;
   elseif ($e['status'] === 'failed') $e['error'] = mb_substr((string) ($on['errorMessage'] ?? 'The network refused it.'), 0, 300);
   elseif (!in_array($e['status'], ['scheduled', 'publishing'], true)) $e['error'] = "Zernio stopped it ($e[status]), so it will not go out. Check that the account is still connected there.";
   return $e;
 }
 function posts_look(array $e): array {
-  [$st, $j] = zernio('GET', "/$e[id]");
+  [$st, $j] = zernio('GET', "/posts/$e[id]");
   if (posts_gone($st, $j)) return ['status' => '', 'try' => $e['try'] + 1, 'error' => 'It is no longer in Zernio.'] + array_intersect_key($e, ['hash' => 1]);
   return $st === 200 ? posts_stand($e, $j['post'] ?? []) : ['error' => posts_words($st, $j)] + $e;
 }
@@ -300,7 +337,7 @@ function posts_send(array $p, string $net, array $e, bool $again, bool $look): a
     if ($e['status'] !== 'failed') return $went(posts_look($e));
     if (!$again) return $e;
     if ($same) {
-      [$st, $j] = zernio('POST', "/$e[id]/retry");
+      [$st, $j] = zernio('POST', "/posts/$e[id]/retry");
       return $st >= 200 && $st < 300 && isset($j['post']) ? posts_stand($e, $j['post']) : ['error' => posts_words($st, $j)] + $e;
     }
     $e = posts_unsend($p, $net, $e);
@@ -309,7 +346,7 @@ function posts_send(array $p, string $net, array $e, bool $again, bool $look): a
   } elseif ($same && (!$again || $e['status'] === 'scheduled')) return isset($e['id']) && ($look || isset($e['error'])) ? posts_look($e) : $e;
   $before = fn(array $e): array => isset($e['error']) ? ['error' => rtrim($e['error'], '.') . '. What Zernio has is from before this change.'] + $e : $e;
   $put = function (array $e) use ($body, $hash, $before): array {
-    [$st, $j] = zernio('PUT', "/$e[id]", $body);
+    [$st, $j] = zernio('PUT', "/posts/$e[id]", $body);
     if (posts_gone($st, $j)) return ['status' => '', 'try' => $e['try'] + 1];
     if ($st === 0 || $st >= 500) unset($e['hash']); // it may have arrived: what is there is not known
     return $st === 200 ? ['hash' => $hash] + posts_stand($e, $j['post'] ?? []) : $before(['error' => posts_words($st, $j)] + $e);
@@ -322,7 +359,7 @@ function posts_send(array $p, string $net, array $e, bool $again, bool $look): a
   // Zernio answers the same key with the post it already made for a day, whatever the text, so a lost answer never makes two.
   if (($e['unsure'] ?? PHP_INT_MAX) < posts_now() - 82800) return ['error' => 'Zernio never confirmed it. Look there first, then take the approval back.'] + $e;
   unset($e['hash']);
-  [$st, $j] = zernio('POST', '', $body, "postdesk-$p[id]-$net-$e[try]");
+  [$st, $j] = zernio('POST', '/posts', $body, "postdesk-$p[id]-$net-$e[try]");
   if ($st >= 200 && $st < 300 && isset($j['post']['_id'])) {
     $e = posts_stand($e, $j['post']);
     return $st === 200 ? $put($e) : ['hash' => $hash] + $e; // 200: the one from before, so bring it up to date
@@ -337,21 +374,58 @@ function posts_unsend(array $p, string $net, array $e): array {
   if (!isset($e['id'])) {
     if (!isset($e['unsure']) || $e['unsure'] < posts_now() - 82800 || posts_slot($p) <= posts_now()) return $none;
     // It may be there: the same key brings back its id. If it never arrived this makes a draft, and that goes too.
-    [$st, $j] = zernio('POST', '', ['isDraft' => true] + posts_payload($p, $net), "postdesk-$p[id]-$net-$e[try]");
+    [$st, $j] = zernio('POST', '/posts', ['isDraft' => true] + posts_payload($p, $net), "postdesk-$p[id]-$net-$e[try]");
     if (!isset($j['post']['_id'])) return ['error' => posts_words($st, $j)] + $e;
     $e = ['id' => $j['post']['_id']] + $e;
   }
   // Zernio accepts a delete while it is already sending, and the post still goes out. So look first.
-  [$st, $j] = zernio('GET', "/$e[id]");
+  [$st, $j] = zernio('GET', "/posts/$e[id]");
   if (posts_gone($st, $j)) return $none;
   if ($st !== 200) return ['error' => posts_words($st, $j)] + $e;
   $e = posts_stand($e, $j['post'] ?? []);
   if ($e['status'] === 'published') return $e;
   $left = (int) strtotime((string) ($j['post']['scheduledFor'] ?? '')) - posts_now();
   if ($e['status'] === 'publishing' || $e['status'] === 'scheduled' && $left <= 60 && $left > -3600) return ['error' => 'It is going out right now. Look again in a minute.'] + $e;
-  [$st, $j] = zernio('DELETE', "/$e[id]");
+  [$st, $j] = zernio('DELETE', "/posts/$e[id]");
   if ($st >= 200 && $st < 300 || posts_gone($st, $j)) return $none;
   return $st === 400 ? posts_look($e) : ['error' => posts_words($st, $j)] + $e;
+}
+/**
+ * Keeps the answer to the keyword in Zernio in line with a post: made once Zernio has the post, changed with it, gone with it. It waits for the post
+ * and starts by itself when that goes out; for one that is out already it is made with the network's own id. $dm: its id, the hash of what was sent, error.
+ */
+function posts_dm(array $p, string $net, array $e, array $dm, bool $in, bool $again): array {
+  $out = $e['status'] === 'published'; $body = posts_answer($p, $net); $path = '/comment-automations';
+  if (!$out && (!$body || !isset($e['id']))) {
+    if (!isset($dm['id'])) return [];
+    [$st] = zernio('DELETE', "$path/$dm[id]");
+    return $st >= 200 && $st < 300 || $st === 404 ? [] : ['id' => $dm['id']];
+  }
+  if (!$in || !$body || posts_problem($p, $net)) return $dm;
+  $hash = posts_answer_hash($p, $net, $e);
+  if (($dm['hash'] ?? '') === $hash && !($again && isset($dm['error']))) return $dm;
+  $body += ['postTitle' => mb_substr(strtok(trim($p['text']), "\n"), 0, 120)] + ($out ? ['platformPostId' => $e['post'] ?? ''] : ['postId' => $e['id']]);
+  if ($out && $body['platformPostId'] === '') return ['error' => 'It was out before the answer was ready. Set it up in Zernio.', 'hash' => $hash] + $dm;
+  $new = ['profileId' => POSTS_PROFILE, 'accountId' => POSTS_ACCOUNTS[$p['account']][$net]];
+  if (!isset($dm['id'])) { // look first: one whose answer got lost is there already
+    [$st, $j] = zernio('GET', "$path?profileId=" . POSTS_PROFILE);
+    if ($st !== 200) return ['error' => posts_words($st, $j)];
+    foreach ($j['automations'] ?? [] as $a) if (($a['accountId'] ?? '') === $new['accountId'] && (($a['postId'] ?? '') === $e['id'] || $out && ($a['platformPostId'] ?? '') === $e['post'])) $dm['id'] = $a['id'];
+  }
+  if (isset($dm['id'])) {
+    [$st, $j] = zernio('PATCH', "$path/$dm[id]", $body);
+    if ($st === 404) unset($dm['id']);
+  }
+  if (!isset($dm['id'])) [$st, $j] = zernio('POST', $path, $new + $body);
+  if ($st >= 200 && $st < 300) return ['id' => $dm['id'] ?? $j['automation']['id'] ?? '', 'hash' => $hash];
+  // A refusal is not asked again by itself, only by "Try again" or a change. No answer is.
+  return ['error' => posts_words($st, $j)] + ($st >= 400 && $st < 500 && !in_array($st, [401, 429], true) ? ['hash' => $hash] : []) + array_intersect_key($dm, ['id' => 1]);
+}
+/** Whether that answer still has to be made, changed or taken away. */
+function posts_dm_due(array $p, string $net): bool {
+  $e = $p['zernio'][$net] ?? []; $dm = $e['dm'] ?? [];
+  if (!isset($e['id']) || !in_array($net, $p['networks'], true)) return false;
+  return posts_answer($p, $net) ? ($dm['hash'] ?? '') !== posts_answer_hash($p, $net, $e) && !posts_problem($p, $net) : isset($dm['id']) && $e['status'] !== 'published';
 }
 /** Brings Zernio in line with a post: there while it is approved ($on), gone once it is not. One at a time; each answer is kept at once. */
 function posts_sync(string $id, bool $on = true, bool $again = false, bool $look = false): array {
@@ -362,11 +436,16 @@ function posts_sync(string $id, bool $on = true, bool $again = false, bool $look
   $p = posts_get($id); $why = '';
   $want = $on && $p['approved'] ? $p['networks'] : [];
   foreach (array_unique([...$want, ...array_keys($p['zernio'])]) as $net) {
-    $e = ($p['zernio'][$net] ?? []) + ['status' => '', 'try' => 1];
-    if ($e['status'] === 'published') continue;
-    $e = in_array($net, $want, true) ? posts_send($p, $net, $e, $again, $look) : posts_unsend($p, $net, $e);
-    if (!in_array($net, $want, true) && $e['status'] !== 'published' && (isset($e['id']) || isset($e['unsure']))) $why = POSTS_NAMES[$net] . ': ' . ($e['error'] ?? 'it is still in Zernio.');
-    posts_store(function (array &$s) use ($id, $net, $e) { $i = posts_at($s, $id); $s['posts'][$i]['zernio'][$net] = $e; if ($e['status'] === 'published') $s['posts'][$i]['sent'] = true; });
+    $e = ($p['zernio'][$net] ?? []) + ['status' => '', 'try' => 1]; $in = in_array($net, $want, true);
+    $dm = $e['dm'] ?? []; unset($e['dm']);
+    $keep = fn(array $e, array $dm) => posts_store(function (array &$s) use ($id, $net, $e, $dm) { $i = posts_at($s, $id); $s['posts'][$i]['zernio'][$net] = $e + ($dm ? ['dm' => $dm] : []); if ($e['status'] === 'published') $s['posts'][$i]['sent'] = true; });
+    if ($e['status'] !== 'published') {
+      $e = $in ? posts_send($p, $net, $e, $again, $look) : posts_unsend($p, $net, $e);
+      if (!$in && $e['status'] !== 'published' && (isset($e['id']) || isset($e['unsure']))) $why = POSTS_NAMES[$net] . ': ' . ($e['error'] ?? 'it is still in Zernio.');
+      $keep($e, $dm);
+    }
+    $now = posts_dm($p, $net, $e, $dm, $in, $again);
+    if ($now !== $dm) $keep($e, $now);
   }
   if (!$on && $why === '') posts_store(function (array &$s) use ($id) { $s['posts'][posts_at($s, $id)]['approved'] = false; });
   fclose($lock);
@@ -394,6 +473,7 @@ function posts_trash(string $id): array {
 /** Whether one network of an approved post needs a look: it never got to Zernio, a change did not, it should be gone, or its time has come. */
 function posts_due(array $p, string $net, bool $all): bool {
   $e = $p['zernio'][$net] ?? []; $status = $e['status'] ?? '';
+  if (posts_dm_due($p, $net)) return true;
   if ($status === 'published') return false;
   if (!in_array($net, $p['networks'], true)) return isset($e['id']) || isset($e['unsure']);
   if (!isset($e['id'])) return isset($e['unsure']) || !isset($e['error']);
@@ -407,7 +487,7 @@ function posts_refresh(bool $all): array {
 
 /** A post as the page and Claude see it: with the threads it would become and what is missing. */
 function posts_view(array $p): array {
-  $p['zernio'] = (object) array_map(fn($e) => array_intersect_key($e, ['id' => 1, 'status' => 1, 'url' => 1, 'error' => 1, 'old' => 1]), array_filter($p['zernio'], fn($e) => isset($e['id']) || isset($e['error'])));
+  $p['zernio'] = (object) array_map(fn($e) => array_intersect_key($e, ['id' => 1, 'status' => 1, 'url' => 1, 'error' => 1, 'old' => 1, 'dm' => 1]), array_filter($p['zernio'], fn($e) => isset($e['id']) || isset($e['error'])));
   return $p + ['auto' => ['x' => posts_split($p['text'], 280), 'threads' => posts_split($p['text'], 500)], 'problems' => posts_problems($p)];
 }
 

@@ -20,7 +20,7 @@ $one = fn(array $p) => rz_reply(200, ['post' => posts_view($p)]);
 $many = fn(array $all, array $more = []) => rz_reply(200, ['posts' => array_map(posts_view(...), $all)] + $more);
 
 switch ($d['do'] ?? '') {
-  case 'list': $many(posts_list(), ['ready' => posts_key() !== '', 'fresh' => !posts_moved()]);
+  case 'list': $many(posts_list(), ['ready' => posts_key() !== '', 'fresh' => !posts_moved(), 'answer' => POSTS_ANSWER]);
   case 'import': rz_reply(200, ['moved' => posts_import()]);
   case 'refresh': $many(posts_refresh(!empty($d['all'])));
   case 'create': $one(posts_create(is_array($d['set'] ?? null) ? $d['set'] : []));

@@ -76,7 +76,7 @@ function posts_import(): int {
     if ($ms) { $all[] = import_post($lv, ['sent' => $sent]); continue; }
     $p = import_post($set + ['text' => import_plain($s['FINAL POST'] ?? ''), 'comment' => import_plain($s['FIRST COMMENT'] ?? ''), 'media' => $links('CAROUSEL URL') ?: $links('GIF URL') ?: $links('VIDEO URL') ?: $links('IMAGE URL')], ['sent' => $sent]);
     foreach (IMPORT_DRAFTS[$r['id']] ?? [] as $net => $id) {
-      [$st, $j] = zernio('GET', "/$id");
+      [$st, $j] = zernio('GET', "/posts/$id");
       if ($st === 404) continue; // sent or deleted by hand meanwhile
       if ($st !== 200) throw new PostsError(503, 'zernio');
       $p['zernio'][$net] = $e = posts_stand(['id' => $id, 'status' => '', 'try' => 1], $j['post']);

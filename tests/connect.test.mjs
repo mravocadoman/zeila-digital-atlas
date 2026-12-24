@@ -141,6 +141,10 @@ try {
   const i = await tool('create_post', { kind: 'idea', title: 'Think of it', notes: 'Why' }); assert.equal(i.kind, 'idea');
   assert.match((await tool('create_post', { text: 'x', approved: true })).error, /approved/); assert.match((await tool('create_post', {})).error, /nothing/i);
 
+  // A keyword and its guide: for Mārketinga Skola only.
+  const kw = await tool('create_post', { account: 'ms', text: 'Komentē META', media: ['https://x.co/b.jpg'] }); assert.match(kw.not_ready.join(' '), /META/); const kw2 = await tool('edit_post', { post: kw.post, version: 1, keyword: 'META', guide: 'https://marketingaskola.lv/x' }); assert.deepEqual([kw2.keyword, kw2.guide, kw2.not_ready], ['META', 'https://marketingaskola.lv/x', []]);
+  assert.match((await tool('create_post', { text: 'x', keyword: 'META' })).error, /keyword/);
+
   // Moving: another day, another time, or no day.
   const m = await tool('move_post', { post: 'a', date: day(21), time: '18:30' }); assert.deepEqual([m.date, m.time], [day(21), '18:30']); assert.equal((await tool('move_post', { post: 'a', date: '' })).date, '');
   for (const [o, why] of [[{ date: '2027-02-30' }, /date/i], [{ date: day(1), time: '9' }, /time/i], [{ date: null }, /date/i]]) assert.match((await tool('move_post', { post: 'a', ...o })).error, why);

@@ -18,7 +18,7 @@
     if (p.trashed) return "trash";
     if (p.kind === "idea") return "idea";
     const on = nets(p).map((n) => p.zernio[n] || {});
-    if (p.approved && on.some((z) => z.error || !z.status)) return "problem";
+    if (p.approved && on.some((z) => z.error || !z.status || z.dm?.error)) return "problem";
     if (p.sent) return "published";
     return p.approved ? "approved" : past(p, now) ? "missed" : "draft";
   }

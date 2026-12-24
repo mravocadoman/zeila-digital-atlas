@@ -152,6 +152,10 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
     their own parts. Nothing runs on a schedule: an open page asks Zernio how the scheduled posts stand, and brings over a change that did not arrive.
     **One that failed or that Zernio stopped is sent again only by "Try again"**, never by a save or that check, as it may be out already. Zernio
     accepts a delete while it is already sending, so it is asked first, and taking back in the last minute is refused.
+  - **Keyword answers** (2026-12-24, Mārketinga Skola only; the old n8n Latvian publisher did this): a post with a `keyword` and a `guide` gets one Zernio
+    comment automation per network once Zernio has the post, bound to it by `postId`, so it starts when the post goes out. Facebook and Instagram send a
+    private message with a button; LinkedIn allows only a public reply. The words are `POSTS_ANSWER` in `_posts.php`. A text that says "Komentē X" without
+    a keyword and guide cannot be approved. His own LinkedIn posts never ask for a comment, so the fields are refused for `me`.
   - **Keys:** the repo secret `ZERNIO_API_KEY` (Zernio, Settings, API keys). He copies it and runs
     `pbpaste | tr -d '[:space:]' | gh secret set ZERNIO_API_KEY && gh workflow run deploy.yml`. Never paste it in chat.
   - **The move from Notion** (`_import.php`) runs once, on the first visit, and takes over the year post's three Zernio drafts. Afterwards delete that file, its lines
