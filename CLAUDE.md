@@ -114,6 +114,9 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   `stonksms.lovable.app` (repo Invoices), the video tool is the store platform's `/admin/video`, which names this domain in
   its `frame-ancestors` (`netlify.toml` there). To add a tool: a line in
   `tools/index.html` and, for a frame, a copy of `tools/invoices/index.html`.
+  `/tools/video/connect` (2026-12-24) is where Claude sends someone who adds the video tool as a connector: it frames the
+  tool's approval page and passes `authorization_id` on. The store platform's Supabase names this address (Site URL and
+  authorization path), so moving the file breaks new sign-ins. No link on these pages goes to a store's domain.
 - `/tools/claude-os` (added 2026-12-23, he chose to have it online): Desk, the page that runs on his Mac at
   `http://localhost:47620` (`~/Claude code repos/Desk`). `index.html` and `voice.js` here are **copies**; edit them in the Desk
   folder and run `cp index.html ../"Rihards Zeila"/public/tools/claude-os/ && cp voice.mjs ../"Rihards Zeila"/public/tools/claude-os/voice.js`.
