@@ -1,7 +1,11 @@
 <?php
-// Claude OS online (Desk): the private copy of the page that runs on Rihards' Mac, for his phone. POST only.
+// The one sign-in for everything under /tools, and Claude OS online (Desk): the private copy of the page on Rihards' Mac. POST only.
 //   The Mac   signs every upload with its own key; only the public half is here, so this repo holds no secret.
-//   Rihards   signs in with a one-time code mailed to DESK_EMAIL, then a cookie keeps him in for 90 days.
+//   Rihards   signs in with his password for the portrait stores' staff pages, or with a one-time code mailed to DESK_EMAIL.
+//   Staff     sign in with their own password for those pages and get the video tool, nothing else here.
+//   A device  stays signed in for 90 days after it was last used (a cookie).
+//   A pass    lets the video tool and Invoices, which run elsewhere, sign the same person in: this server signs a request with
+//             a key it made itself (rz-desk/pass.pem, never anywhere else), the tool checks it and answers with a sign-in link's token.
 // What he does online waits in a queue until the Mac picks it up. Nothing here can run anything on the Mac.
 // Files live in rz-desk/ above the web root, which the web cannot reach and the deploy never touches.
 // Tested by tests/desk.test.mjs.
@@ -13,11 +17,14 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEJqtD1y/wyu/aie7X3aj3E6xbh51a
 XmiBGrtSAEaOWdszxpCrW67w5s7itf/J3tnHsGLvtCgmY38Gw3TLtgnrew==
 -----END PUBLIC KEY-----"; // `node server.mjs pair` in the Desk folder prints it
 const DESK_EMAIL = 'rihards@marketingaskola.lv'; // the same address as his other tools; the site's forms mail RZ_TO
+const DESK_STAFF = 'https://vnnugijrjgdoeqjdngcq.supabase.co'; // the portrait stores; the key is the public one from their pages
+const DESK_STAFF_KEY = 'sb_publishable_iaiFby4yk1b8ry2118sSJA_aGeK5Ghu';
+const DESK_PASS = ['video' => DESK_STAFF . '/functions/v1/staff-pass', 'invoices' => 'https://stonksms.lovable.app/api/public/staff-pass'];
 const DESK_COOKIE = '__Host-desk';
 const DESK_STAY = 90 * 86400;
 
 umask(0077);
-$dir = getenv('DESK_STORE') ?: dirname(__DIR__, 2) . '/rz-desk'; // the two getenv() are for the test only
+$dir = getenv('DESK_STORE') ?: dirname(__DIR__, 2) . '/rz-desk'; // every getenv() here is for the test only
 if (!is_dir($dir)) mkdir($dir);
 
 /** Read the state file, let $f change it, write it back. One request at a time. */
@@ -29,6 +36,38 @@ function desk_state(callable $f) {
   $out = $f($s);
   rewind($h); ftruncate($h, 0); fwrite($h, json_encode($s)); fclose($h);
   return $out;
+}
+/** Ask another server. Its status (0: no answer) and its JSON. */
+function desk_ask(string $url, array $headers, string $body): array {
+  if ($test = getenv('DESK_OTHERS')) $url = $test . preg_replace('#^https://[^/]+#', '', $url);
+  $ch = curl_init($url);
+  curl_setopt_array($ch, [CURLOPT_POSTFIELDS => $body, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12, CURLOPT_HTTPHEADER => ['Content-Type: application/json', ...$headers]]);
+  $raw = curl_exec($ch);
+  $j = is_string($raw) ? json_decode($raw, true) : null;
+  return [$raw === false ? 0 : (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE), is_array($j) ? $j : []];
+}
+/** The key that signs the passes. Made here the first time it is needed; only its public half ever leaves. */
+function desk_key(): OpenSSLAsymmetricKey {
+  global $dir;
+  return desk_state(function (array &$s) use ($dir) {
+    if (!is_file("$dir/pass.pem")) {
+      openssl_pkey_export(openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]), $pem);
+      file_put_contents("$dir/pass.pem", $pem);
+    }
+    return openssl_pkey_get_private((string) file_get_contents("$dir/pass.pem"));
+  });
+}
+function desk_cookie(string $token): void {
+  setcookie(DESK_COOKIE, $token, ['expires' => $token === '' ? 1 : time() + DESK_STAY, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Strict']);
+}
+/** Sign this device in. Rihards' devices are in `in` (posts.php reads that list too), everyone else's in `staff`. */
+function desk_enter(array &$s, string $email): string {
+  $token = bin2hex(random_bytes(32));
+  $s['in'] = array_filter($s['in'] ?? [], fn($until) => $until > time());
+  $s['staff'] = array_filter($s['staff'] ?? [], fn($a) => $a['until'] > time());
+  if ($email === DESK_EMAIL) $s['in'][hash('sha256', $token)] = time() + DESK_STAY;
+  else $s['staff'][hash('sha256', $token)] = ['until' => time() + DESK_STAY, 'email' => $email];
+  return $token;
 }
 function desk_text($v, int $max): string {
   return is_string($v) ? trim(mb_substr($v, 0, $max)) : '';
@@ -80,6 +119,18 @@ if ($do === 'code') {
   rz_reply(200, ['ok' => true]);
 }
 
+if ($do === 'password') {
+  $email = strtolower(rz_str($d, 'email')); $pass = is_string($d['password'] ?? null) ? $d['password'] : '';
+  // Supabase holds the password and limits the tries. Its answer says who it is; the session it opens is not used.
+  [$status, $j] = $email === '' || $pass === '' ? [400, []] : desk_ask(DESK_STAFF . '/auth/v1/token?grant_type=password', ['apikey: ' . DESK_STAFF_KEY], (string) json_encode(['email' => $email, 'password' => $pass]));
+  if ($status === 429) rz_reply(429, ['error' => 'Too many tries. Wait a few minutes.']);
+  if ($status >= 400 && $status < 500) rz_reply(401, ['error' => 'Wrong email or password.']);
+  $who = strtolower(rz_str(is_array($j['user'] ?? null) ? $j['user'] : [], 'email'));
+  if ($status !== 200 || $who === '') rz_reply(502, ['error' => 'The password could not be checked. Try again in a minute.']);
+  desk_cookie(desk_state(function (array &$s) use ($who) { return desk_enter($s, $who); }));
+  rz_reply(200, ['owner' => $who === DESK_EMAIL]);
+}
+
 if ($do === 'login') {
   $code = (string) preg_replace('/\D/', '', rz_str($d, 'code'));
   $token = desk_state(function (array &$s) use ($code) {
@@ -88,17 +139,49 @@ if ($do === 'login') {
     $s['code']['tries']++;
     if (!hash_equals($c['hash'], hash('sha256', $code))) return '';
     unset($s['code']);
-    $token = bin2hex(random_bytes(32));
-    $s['in'] = array_filter($s['in'] ?? [], fn($until) => $until > time()) + [hash('sha256', $token) => time() + DESK_STAY];
-    return $token;
+    return desk_enter($s, DESK_EMAIL);
   });
   if ($token === '') rz_reply(401, ['error' => 'That code is wrong or too old. Ask for a new one.']);
-  setcookie(DESK_COOKIE, $token, ['expires' => time() + DESK_STAY, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Strict']);
+  desk_cookie($token);
+  rz_reply(200, ['owner' => true]);
+}
+
+if ($do === 'key') rz_reply(200, ['key' => openssl_pkey_get_details(desk_key())['key']]); // the public half, to paste into the tools
+
+$token = (string) ($_COOKIE[DESK_COOKIE] ?? ''); $me = hash('sha256', $token);
+[$email, $renewed] = desk_state(function (array &$s) use ($me) {
+  $mine = isset($s['in'][$me]); $until = $mine ? $s['in'][$me] : ($s['staff'][$me]['until'] ?? 0);
+  if ($until <= time()) return ['', false];
+  $email = $mine ? DESK_EMAIL : $s['staff'][$me]['email'];
+  if ($until > time() + DESK_STAY - 86400) return [$email, false];
+  if ($mine) $s['in'][$me] = time() + DESK_STAY; else $s['staff'][$me]['until'] = time() + DESK_STAY;
+  return [$email, true];
+});
+if ($email === '') rz_reply(401, ['error' => 'Sign in first']);
+if ($renewed) desk_cookie($token);
+$owner = $email === DESK_EMAIL;
+
+if ($do === 'me') rz_reply(200, ['owner' => $owner]);
+
+if ($do === 'logout' && (!$owner || ($d['here'] ?? false) === true)) { // this device only
+  desk_state(function (array &$s) use ($me) { unset($s['in'][$me], $s['staff'][$me]); });
+  desk_cookie('');
   rz_reply(200, ['ok' => true]);
 }
 
-$me = hash('sha256', (string) ($_COOKIE[DESK_COOKIE] ?? ''));
-if (!desk_state(fn(array &$s) => ($s['in'][$me] ?? 0) > time())) rz_reply(401, ['error' => 'Sign in first']);
+if ($do === 'pass' && ($owner || ($d['app'] ?? '') === 'video')) {
+  $app = rz_str($d, 'app');
+  if (!isset(DESK_PASS[$app])) rz_reply(400, ['error' => 'Unknown tool']);
+  $body = (string) json_encode(['app' => $app, 'email' => $email, 'at' => (int) (microtime(true) * 1000)]);
+  openssl_sign($body, $sig, desk_key(), OPENSSL_ALGO_SHA256);
+  [$status, $j] = desk_ask(DESK_PASS[$app], ['X-Pass-Sig: ' . base64_encode($sig)], $body);
+  if ($status === 200 && rz_str($j, 'token_hash') !== '') rz_reply(200, ['token_hash' => rz_str($j, 'token_hash')]);
+  error_log("tools: no pass for $app, it answered $status");
+  rz_reply(502, ['error' => 'The tool did not let this sign-in through.']);
+}
+
+// Everything below is Rihards' own.
+if (!$owner) rz_reply(401, ['error' => 'Sign in first']);
 
 if ($do === 'data') {
   $queue = desk_state(fn(array &$s) => $s['queue'] ?? []);
@@ -111,7 +194,7 @@ if ($do === 'data') {
 
 if ($do === 'logout') { // every device, so a lost phone is one tap from any other one
   desk_state(function (array &$s) { $s['in'] = []; });
-  setcookie(DESK_COOKIE, '', ['expires' => 1, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Strict']);
+  desk_cookie('');
   rz_reply(200, ['ok' => true]);
 }
 
