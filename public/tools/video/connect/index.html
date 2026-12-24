@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Connect Claude | Rihards Zeila</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/tools/tools.css?v=3" />
+  </head>
+  <body class="tool">
+    <!-- Claude sends people here when they add the video tool as a connector; the tool's own page, in the frame, asks for their yes. -->
+    <iframe title="Connect Claude"></iframe>
+    <script>
+      const id = new URLSearchParams(location.search).get('authorization_id')
+      document.querySelector('iframe').src = 'https://motorportraits.art/admin/connect' + (id ? '?authorization_id=' + encodeURIComponent(id) : '')
+    </script>
+  </body>
+</html>

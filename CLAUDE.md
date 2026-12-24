@@ -113,6 +113,10 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   sitemap. The two tool pages show an app in a full-screen frame, each on its own server: Invoices is
   `stonksms.lovable.app` (repo Invoices), the video tool is the store platform's `/admin/video`, which names this domain in
   its `frame-ancestors` (`netlify.toml` there).
+  `/tools/video/connect` (2026-12-24) is where Claude sends someone who adds the video tool as a connector: it frames the
+  tool's approval page and passes `authorization_id` on, with no menu (staff open it too) and no `tools.js`, whose sign-in
+  would lose the request; the frame has the tool's own sign-in and shares its session with `/tools/video`. The store
+  platform's Supabase names this address (Site URL and authorization path), so moving the file breaks new sign-ins.
 - **One sign-in for all of them** (2026-12-24, he asked: "unified login for me as admin in all portals", "remember the
   device", and one editor with the video tool only). `/tools/claude-os/login?to=<tool>` takes the email and password of the
   portrait stores' staff login; `desk.php` checks them with that Supabase project and keeps nothing of them. `DESK_EMAIL` is
