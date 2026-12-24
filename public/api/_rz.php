@@ -145,7 +145,7 @@ function rz_h(string $s): string {
  * -f names our own domain as the sender on the envelope too. Without it that is the server's own name, SPF does not
  * match the From line, and Gmail put the mail in spam (seen 23 Dec 2026).
  */
-function rz_mail(string $subject, string $heading, array $rows, string $replyTo, string $footer = ''): bool {
+function rz_mail(string $subject, string $heading, array $rows, string $replyTo, string $footer = '', string $to = RZ_TO): bool {
   $table = ''; $plain = '';
   foreach ($rows as $label => $value) {
     if ($value === '' || $value === null) continue;
@@ -167,9 +167,9 @@ function rz_mail(string $subject, string $heading, array $rows, string $replyTo,
   ];
   $log = getenv('RZ_MAIL_LOG'); // local testing: write the mail to a file instead of sending it
   if (is_string($log) && $log !== '') {
-    return file_put_contents($log, "Subject: $subject\n" . implode("\n", $headers) . "\n\n$html\n\n", FILE_APPEND) !== false;
+    return file_put_contents($log, "To: $to\nSubject: $subject\n" . implode("\n", $headers) . "\n\n$html\n\n", FILE_APPEND) !== false;
   }
-  return mail(RZ_TO, mb_encode_mimeheader(rz_header_safe($subject), 'UTF-8'), $body, implode("\r\n", $headers), '-f' . RZ_SENDER);
+  return mail($to, mb_encode_mimeheader(rz_header_safe($subject), 'UTF-8'), $body, implode("\r\n", $headers), '-f' . RZ_SENDER);
 }
 
 /** Read the JSON body of a POST, or answer 405/400 and stop. */

@@ -1,7 +1,7 @@
 <?php
 // Claude OS online (Desk): the private copy of the page that runs on Rihards' Mac, for his phone. POST only.
 //   The Mac   signs every upload with its own key; only the public half is here, so this repo holds no secret.
-//   Rihards   signs in with a one-time code mailed to RZ_TO, then a cookie keeps him in for 90 days.
+//   Rihards   signs in with a one-time code mailed to DESK_EMAIL, then a cookie keeps him in for 90 days.
 // What he does online waits in a queue until the Mac picks it up. Nothing here can run anything on the Mac.
 // Files live in rz-desk/ above the web root, which the web cannot reach and the deploy never touches.
 // Tested by tests/desk.test.mjs.
@@ -12,6 +12,7 @@ const DESK_KEY = "-----BEGIN PUBLIC KEY-----
 MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEJqtD1y/wyu/aie7X3aj3E6xbh51a
 XmiBGrtSAEaOWdszxpCrW67w5s7itf/J3tnHsGLvtCgmY38Gw3TLtgnrew==
 -----END PUBLIC KEY-----"; // `node server.mjs pair` in the Desk folder prints it
+const DESK_EMAIL = 'rihards@marketingaskola.lv'; // the same address as his other tools; the site's forms mail RZ_TO
 const DESK_COOKIE = '__Host-desk';
 const DESK_STAY = 90 * 86400;
 
@@ -63,7 +64,7 @@ $do = $d['do'] ?? '';
 
 if ($do === 'code') {
   // ponytail: someone who knows the address can use up the 5 codes an hour. Add a limit per visitor if that ever happens.
-  if (hash_equals(RZ_TO, strtolower(rz_str($d, 'email')))) {
+  if (hash_equals(DESK_EMAIL, strtolower(rz_str($d, 'email')))) {
     $code = desk_state(function (array &$s) {
       $s['sent'] = array_values(array_filter($s['sent'] ?? [], fn($t) => $t > time() - 3600));
       if (count($s['sent']) >= 5) return '';
@@ -74,7 +75,7 @@ if ($do === 'code') {
     });
     if ($code === '') rz_reply(429, ['error' => 'Five codes went out this hour already. Use the newest one, or try again later.']);
     $nice = substr($code, 0, 4) . ' ' . substr($code, 4);
-    if (!rz_mail("$nice is your sign-in code", 'Your sign-in code for rihardszeila.com/tools', ['Code' => $nice, 'Works for' => '10 minutes'], RZ_SENDER, 'If you did not ask for it, you can ignore this email.')) rz_reply(502, ['error' => 'The email could not be sent. Try again in a minute.']);
+    if (!rz_mail("$nice is your sign-in code", 'Your sign-in code for rihardszeila.com/tools', ['Code' => $nice, 'Works for' => '10 minutes'], RZ_SENDER, 'If you did not ask for it, you can ignore this email.', DESK_EMAIL)) rz_reply(502, ['error' => 'The email could not be sent. Try again in a minute.']);
   }
   rz_reply(200, ['ok' => true]);
 }

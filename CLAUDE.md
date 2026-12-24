@@ -118,7 +118,8 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   `http://localhost:47620` (`~/Claude code repos/Desk`). `index.html` and `voice.js` here are **copies**; edit them in the Desk
   folder and run `cp index.html ../"Rihards Zeila"/public/tools/claude-os/ && cp voice.mjs ../"Rihards Zeila"/public/tools/claude-os/voice.js`.
   The page files are public and hold no data. The data goes through `public/api/desk.php`: the Mac uploads a signed copy every
-  two minutes and takes back what he did online; he signs in with a one-time code mailed to `RZ_TO`. It is stored in `rz-desk/`
+  two minutes and takes back what he did online; he signs in with a one-time code mailed to `DESK_EMAIL` in `desk.php`
+  (rihards@marketingaskola.lv, as on his other tools; the forms still mail `RZ_TO`). It is stored in `rz-desk/`
   above the web root. Never put session data in this repo or in `public/`. Test: `node tests/desk.test.mjs` (needs php).
 - `/tools/posts` (added 2026-12-23, moved here from a claude.ai artifact): Post Desk, where he reads, edits, approves and
   dates the LinkedIn and Mārketinga Skola posts. The posts live in the Notion Content Calendar; nothing is stored here, and

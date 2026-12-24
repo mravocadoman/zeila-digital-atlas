@@ -28,8 +28,9 @@ try {
 
   // Only the owner's address gets a mail, and the answer does not say so.
   assert.deepEqual([(await page({ do: 'code', email: 'someone@example.com' })).status, mails()], [200, '']);
-  const owner = fs.readFileSync(new URL('../public/api/_rz.php', import.meta.url), 'utf8').match(/RZ_TO = '(.+?)'/)[1];
+  const owner = fs.readFileSync(new URL('../public/api/desk.php', import.meta.url), 'utf8').match(/DESK_EMAIL = '(.+?)'/)[1];
   assert.equal((await page({ do: 'code', email: ' ' + owner.toUpperCase() })).status, 200);
+  assert.match(mails(), new RegExp(`^To: ${owner}\n`)); // the code goes to that address, not to the one the forms use
   const old = code();
   for (let i = 0; i < 5; i++) assert.equal((await page({ do: 'login', code: '0000000' })).status, 401);
   assert.equal((await page({ do: 'login', code: old })).status, 401); // five wrong tries burn the right code too
