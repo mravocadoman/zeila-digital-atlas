@@ -50,6 +50,10 @@ try {
   const ok = await ask({ do: 'approve', id: y.id, rev: y.rev }); assert.equal(ok.status, 200); assert.deepEqual([...Z.posts].map(([k, p]) => [k, p.status]), [['6b2cfbdd88d28c72653fe0e3', 'scheduled'], ['6b2cfbdd890fa6998084efbf', 'scheduled'], ['6b2cfbdd75f8d14ad6f7bdb7', 'scheduled']]);
   assert.equal((await ask({ do: 'import' })).status, 409); // once
 
+  // The first live run (24 Dec) brought the posts without their days: they are replaced, but not what was changed since.
+  const old = JSON.parse(fs.readFileSync(tmp + '/posts.json', 'utf8')); old.moved = true; for (const p of old.posts) Object.assign(p, { date: '', zernio: {}, approved: false, rev: p.title === 'Purchase-First' ? 2 : 1 }); fs.writeFileSync(tmp + '/posts.json', JSON.stringify(old)); N.state.fail = 0;
+  assert.equal((await ask({ do: 'list' })).json.fresh, true); assert.equal((await ask({ do: 'import' })).status, 200); const now = (await ask({ do: 'list' })).json.posts, count = (t) => now.filter((p) => p.title === t).length;
+  assert.deepEqual([count('At dinner tables (DINNER)'), count('My year (YEAR)'), count('Made before'), count('Purchase-First'), now.find((p) => p.title === 'At dinner tables (DINNER)').date], [1, 1, 1, 2, '2027-01-04']);
   // One of the three was scheduled by hand in Zernio meanwhile: its real day counts, and the two that will not go out say so. Nothing is sent unasked.
   fs.rmSync(tmp + '/posts.json'); for (const p of Z.posts.values()) { p.status = 'draft'; p.body.isDraft = true; } Object.assign(Z.posts.get('6b2cfbdd88d28c72653fe0e3'), { status: 'scheduled' }); Z.posts.get('6b2cfbdd88d28c72653fe0e3').body.scheduledFor = '2026-12-26T08:30:00Z';
   assert.equal((await ask({ do: 'import' })).status, 200); const calls = Z.log.length; await ask({ do: 'refresh' }); await ask({ do: 'refresh', all: true }); assert.ok(Z.log.slice(calls).every((l) => l.method === 'GET'));

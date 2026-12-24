@@ -21,11 +21,11 @@ function notion(string $method, string $path, ?array $body = null): array {
   error_log("post desk: notion $method $path answered $status " . ($j['code'] ?? ''));
   throw new PostsError(503, $status === 401 ? 'notion_key' : 'notion');
 }
-/** Every row of a database, as plain values. */
-function import_rows(string $source, array $ask): array {
-  $rows = []; $cursor = null;
+/** Every row of a database, as plain values. Notion sends only the title unless the other fields are asked for by name. */
+function import_rows(string $source, array $fields, array $ask): array {
+  $rows = []; $cursor = null; $only = implode('&', array_map(fn($f) => 'filter_properties=' . rawurlencode($f), $fields));
   do {
-    $res = notion('POST', "/v1/data_sources/$source/query", array_filter($ask + ['page_size' => 100, 'start_cursor' => $cursor]));
+    $res = notion('POST', "/v1/data_sources/$source/query?$only", array_filter($ask + ['page_size' => 100, 'start_cursor' => $cursor]));
     foreach ($res['results'] ?? [] as $page) {
       $r = ['id' => str_replace('-', '', $page['id'])];
       foreach ($page['properties'] as $k => $p) {
@@ -55,14 +55,15 @@ function import_plain(string $s): string {
 }
 function import_post(array $set, array $more = []): array { return array_replace(posts_new($set), $more); }
 
-function posts_moved(): bool { return posts_store(fn(array &$s) => !empty($s['moved'])); }
+/** 2: the first live run (24 Dec 2026) brought the posts without their days, so it runs once more. */
+function posts_moved(): bool { return posts_store(fn(array &$s) => ($s['moved'] ?? 0) === 2); }
 
 function posts_import(): int {
   set_time_limit(280);
   if (posts_moved()) throw new PostsError(409, 'moved_already');
   if (posts_key() === '') throw new PostsError(503, 'no_zernio');
   $all = [];
-  foreach (import_rows(IMPORT_POSTS, ['filter' => ['and' => [['property' => 'Day Type', 'select' => ['is_not_empty' => true]], ['property' => 'Archived', 'checkbox' => ['equals' => false]]]]]) as $r) {
+  foreach (import_rows(IMPORT_POSTS, ['Name', 'Date', 'Topic Angle', 'Content Generated', 'LV Posted', 'EN only'], ['filter' => ['and' => [['property' => 'Day Type', 'select' => ['is_not_empty' => true]], ['property' => 'Archived', 'checkbox' => ['equals' => false]]]]]) as $r) {
     $s = import_sections(notion('GET', "/v1/pages/$r[id]/markdown?markdown_version=v2")['markdown'] ?? '');
     $links = fn(string $k): array => preg_match_all('/https:\/\/[^\s)\]]+/', $s[$k] ?? '', $m) ? array_values(array_unique($m[0])) : [];
     $ms = str_starts_with($r['Name'], 'MS · '); $sent = !empty($r['Content Generated']) || $ms && !empty($r['LV Posted']);
@@ -92,10 +93,14 @@ function posts_import(): int {
     $all[] = $p;
     if (!$sent && empty($r['EN only']) && empty($r['LV Posted']) && $lv['text'] !== '') $all[] = import_post($lv); // its Latvian version is a post of its own now
   }
-  foreach (import_rows(IMPORT_IDEAS, []) as $r) {
+  foreach (import_rows(IMPORT_IDEAS, ['Idea', 'Status', 'Notes', 'Verdict', 'Your words'], []) as $r) {
     if (!in_array($r['Status'] ?? '', ['Idea', 'Needs you', 'Drafting'], true)) continue;
     $all[] = import_post(['kind' => 'idea', 'title' => mb_substr($r['Idea'], 0, 300), 'notes' => trim(implode("\n\n", array_filter([$r['Notes'] ?? '', $r['Verdict'] ?? '', $r['Your words'] ?? ''])))]);
   }
-  posts_store(function (array &$s) use ($all) { if (!empty($s['moved'])) throw new PostsError(409, 'moved_already'); $s = ['posts' => [...$all, ...$s['posts']], 'moved' => true]; });
+  posts_store(function (array &$s) use ($all) {
+    if (($s['moved'] ?? 0) === 2) throw new PostsError(409, 'moved_already');
+    $names = array_column($all, 'title'); // the first run's own, unless changed since
+    $s = ['posts' => [...$all, ...array_filter($s['posts'], fn($p) => $p['rev'] > 1 || $p['approved'] || !in_array($p['title'], $names, true))], 'moved' => 2];
+  });
   return count($all);
 }

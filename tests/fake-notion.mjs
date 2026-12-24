@@ -1,5 +1,5 @@
 // A stand-in for the Notion API calls public/api/_import.php makes (docs read 2026-12-23, version 2026-12-01).
-// rows: [{ id, source, props: { Name, "Day Type", ... }, text }].
+// rows: [{ id, source, props: { Name, "Day Type", ... }, text }]. As the real one does: a query sends only the title unless filter_properties names the rest.
 import http from 'node:http';
 
 const TYPES = { Name: 'title', Date: 'date', 'Day Type': 'select', Goal: 'select', Format: 'select', 'Hook type': 'select', CTA: 'select', 'Jev score': 'number', 'Topic Angle': 'rich_text', 'Jev notes': 'rich_text', Idea: 'title', Status: 'select', Notes: 'rich_text', Verdict: 'rich_text', 'Your words': 'rich_text' };
@@ -31,7 +31,7 @@ export function fakeNotion(rows, token = 'test-token') {
       const pass = (r) => (body.filter?.and ?? []).every((f) => (f.select ? !!r.props[f.property] : !!r.props[f.property] === f.checkbox.equals));
       const all = rows.filter((r) => r.source === source && pass(r)).sort((a, b) => (a.props.Date || '9').localeCompare(b.props.Date || '9'));
       const from = Number(body.start_cursor || 0), to = from + body.page_size;
-      return send(200, { object: 'list', results: all.slice(from, to).map((r) => show(r, only.length ? only : undefined)), has_more: to < all.length, next_cursor: to < all.length ? String(to) : null });
+      return send(200, { object: 'list', results: all.slice(from, to).map((r) => show(r, only.length ? only : Object.keys(r.props).filter((k) => typeOf(k) === 'title'))), has_more: to < all.length, next_cursor: to < all.length ? String(to) : null });
     }
     const [, , , id, tail] = u.pathname.split('/');
     const r = rows.find((x) => x.id.replaceAll('-', '') === (id || '').replaceAll('-', ''));

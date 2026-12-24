@@ -88,6 +88,12 @@ jobs:
           [ -n "$SENDER_API_TOKEN" ] || echo "::warning::No SENDER_API_TOKEN secret: newsletter signups will answer 502."
           [ -n "$NOTION_TOKEN" ] || echo "::warning::No NOTION_TOKEN secret: Post Desk (/tools/posts) can't bring its posts over from Notion."
           [ -n "$ZERNIO_API_KEY" ] || echo "::warning::No ZERNIO_API_KEY secret: Post Desk (/tools/posts) can't schedule posts."
+          # A key of another Zernio workspace is accepted but cannot see the accounts Post Desk posts to.
+          got=$(curl -s -m 20 -H "Authorization: Bearer $ZERNIO_API_KEY" https://zernio.com/api/v1/accounts || true)
+          seen=0; want=$(sed -n '/^const POSTS_ACCOUNTS/,/^];/p' public/api/_posts.php | grep -oE "[0-9a-f]{24}")
+          for id in $want; do if grep -q "$id" <<<"$got"; then seen=$((seen + 1)); fi; done
+          echo "Zernio accounts this key can see: $seen of $(wc -w <<<"$want")"
+          [ "$seen" = "$(wc -w <<<"$want" | tr -d ' ')" ] || echo "::warning::ZERNIO_API_KEY sees $seen of Post Desk's accounts: make the key in the workspace where they are connected."
           jq -n '{SENDER_API_TOKEN: env.SENDER_API_TOKEN, NOTION_TOKEN: env.NOTION_TOKEN, ZERNIO_API_KEY: env.ZERNIO_API_KEY}' | \
             ssh -i ~/.ssh/deploy_key -p "$SG_PORT" "$SG_USER@$SG_HOST" \
             "umask 077 && cat > \"\$(dirname '$SG_PATH')/rz-secrets.json\""
