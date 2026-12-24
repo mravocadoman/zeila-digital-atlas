@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>New password | Internal tools</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/tools/tools.css?v=3" />
+    <style>
+      .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:100dvh}
+      .side{display:flex;flex-direction:column;justify-content:center;padding:48px max(24px,8vw)}
+      .side>*{width:100%;max-width:384px}
+      .side .rule{width:48px}.side svg{width:40px;height:40px;margin-bottom:28px}
+      h1{font-size:32px}.rule{margin:16px 0}
+      form{margin-top:28px;display:grid;gap:8px}[hidden]{display:none!important}
+      label{color:#fff;font-size:14px}
+      input{height:48px;padding:0 14px;border:1px solid #2a2a36;border-radius:6px;background:#0c0c12;color:#fff;font:400 16px Poppins,system-ui,sans-serif}
+      #code{font-size:22px;letter-spacing:.14em;font-variant-numeric:tabular-nums}
+      button{height:48px;margin-top:12px;border:0;border-radius:6px;background:#fff;color:#060609;font:700 15px Poppins,system-ui,sans-serif;cursor:pointer;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+      button:active{transform:scale(.98)}button:disabled{opacity:.55;cursor:default}
+      button.plain{justify-self:start;height:44px;margin:0;padding:0;background:none;color:#a3a3a3;font-weight:400;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+      p{margin:0;color:#a3a3a3}#say{min-height:26px;margin-top:14px;font-size:14px}#say.bad{color:#ff8a75}
+      .art{display:grid;place-items:center;background:#0c0c12;border-left:1px solid #23232e;overflow:hidden}
+      .art svg{width:min(76%,560px)}
+      @media(hover:hover){button:hover:enabled:not(.plain){background:#e5e5e5}.plain:hover{color:#fff}}
+      @media(max-width:860px){.in{grid-template-columns:1fr}.art{display:none}.side{justify-content:start;padding-top:72px}.side>*{max-width:none}}
+    </style>
+  </head>
+  <body>
+    <div class="in">
+      <main class="side" style="margin:0;max-width:none">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x=".5" y=".5" width="39" height="39" rx="7.5" fill="#0c0c12" stroke="#2a2a36" /><circle cx="20" cy="20" r="10.5" stroke="#22d3ee" stroke-width="1.5" /><circle cx="20" cy="20" r="3.5" fill="#22d3ee" /></svg>
+        <h1>New password</h1>
+        <span class="rule" aria-hidden="true"></span>
+        <p>For the internal tools and the stores' staff pages. At least 10 characters.</p>
+        <form id="f"><label for="pw">New password</label><input id="pw" type="password" autocomplete="new-password" minlength="10" required autofocus /><label for="again">Again</label><input id="again" type="password" autocomplete="new-password" minlength="10" required /><button>Save and sign in</button></form>
+        <p id="say" role="status"></p>
+      </main>
+      <div class="art" aria-hidden="true"></div>
+    </div>
+    <script>
+      // The link in the "Forgot password?" mail (desk.php `forgot`): its one-time token is spent on Save, not on opening, so a mail scanner
+      // that opens links cannot use it up. Supabase Auth checks it and sets the password; nothing of either passes through this site's server.
+      const STAFF = 'https://vnnugijrjgdoeqjdngcq.supabase.co', KEY = 'sb_publishable_iaiFby4yk1b8ry2118sSJA_aGeK5Ghu';
+      const hash = new URLSearchParams(location.search).get('token_hash');
+      history.replaceState(null, '', location.pathname);
+      const $ = (i) => document.getElementById(i);
+      const say = (t, bad) => { $('say').textContent = t; $('say').className = bad ? 'bad' : ''; };
+      const ask = async (path, method, body, token) => {
+        const r = await fetch(STAFF + '/auth/v1/' + path, { method, headers: { apikey: KEY, 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) });
+        return [r.status, await r.json().catch(() => ({}))];
+      };
+      let v = null; // the session the token opened: kept, so a refused password can be tried again without a new link
+      if (!hash) { $('f').hidden = true; say('This link is not complete. Ask for a new one on the sign-in page.', true); }
+      $('f').onsubmit = async (e) => {
+        e.preventDefault();
+        const pw = $('pw').value;
+        if (pw !== $('again').value) return say('The two passwords differ.', true);
+        const b = $('f').querySelector('button'); b.disabled = true; say('');
+        try {
+          if (!v) { const [s1, j] = await ask('verify', 'POST', { type: 'recovery', token_hash: hash }); if (s1 === 200 && j.access_token) v = j; }
+          if (!v) { $('f').hidden = true; return say('This link has expired or was already used. Ask for a new one on the sign-in page.', true); }
+          const [s2, u] = await ask('user', 'PUT', { password: pw }, v.access_token);
+          if (s2 !== 200) return say(u.msg || u.message || 'The password could not be saved. Try another one.', true);
+          const r = await fetch('/api/desk.php', { method: 'POST', body: JSON.stringify({ do: 'password', email: v.user?.email || u.email, password: pw }) });
+          const me = r.ok ? await r.json() : null;
+          location.replace(!me ? '/tools/claude-os/login' : me.owner ? '/tools' : '/tools/video');
+        } catch { say('The site did not answer. Try again in a minute.', true); } finally { b.disabled = false; }
+      };
+    </script>
+  </body>
+</html>

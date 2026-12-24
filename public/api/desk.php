@@ -4,6 +4,7 @@
 //   Rihards   signs in with his password for the portrait stores' staff pages, or with a one-time code mailed to DESK_EMAIL.
 //   Staff     sign in with their own password for those pages and get the video tool, nothing else here.
 //   A device  stays signed in for 90 days after it was last used (a cookie).
+//   Forgot    a staff member who forgot that password gets a link by mail, from here, to choose a new one (`forgot`).
 //   A pass    lets the video tool and Invoices, which run elsewhere, sign the same person in: this server signs a request with
 //             a key it made itself (rz-desk/pass.pem, never anywhere else), the tool checks it and answers with a sign-in link's token.
 // What he does online waits in a queue until the Mac picks it up. Nothing here can run anything on the Mac.
@@ -19,7 +20,7 @@ XmiBGrtSAEaOWdszxpCrW67w5s7itf/J3tnHsGLvtCgmY38Gw3TLtgnrew==
 const DESK_EMAIL = 'rihards@marketingaskola.lv'; // the same address as his other tools; the site's forms mail RZ_TO
 const DESK_STAFF = 'https://vnnugijrjgdoeqjdngcq.supabase.co'; // the portrait stores; the key is the public one from their pages
 const DESK_STAFF_KEY = 'sb_publishable_iaiFby4yk1b8ry2118sSJA_aGeK5Ghu';
-const DESK_PASS = ['video' => DESK_STAFF . '/functions/v1/staff-pass', 'invoices' => 'https://stonksms.lovable.app/api/public/staff-pass'];
+const DESK_PASS = ['video' => DESK_STAFF . '/functions/v1/staff-pass', 'reset' => DESK_STAFF . '/functions/v1/staff-pass', 'invoices' => 'https://stonksms.lovable.app/api/public/staff-pass'];
 const DESK_COOKIE = '__Host-desk';
 const DESK_STAY = 90 * 86400;
 
@@ -144,6 +145,32 @@ if ($do === 'login') {
   if ($token === '') rz_reply(401, ['error' => 'That code is wrong or too old. Ask for a new one.']);
   desk_cookie($token);
   rz_reply(200, ['owner' => true]);
+}
+
+if ($do === 'forgot') {
+  // Anyone may ask, and every address gets the same answer: only an active member of the stores' staff gets a mail, which `staff-pass`
+  // decides. 10 asks an hour per visitor and 3 per address, counted for every address, so the limit says nothing either.
+  $email = strtolower(rz_str($d, 'email'));
+  if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) rz_reply(400, ['error' => 'Type your email address.']);
+  $keys = ['ip' => hash('sha256', 'forgot:' . ($_SERVER['REMOTE_ADDR'] ?? '')), 'to' => hash('sha256', 'forgot:' . $email)];
+  $ok = desk_state(function (array &$s) use ($keys) {
+    $f = $s['forgot'] ?? [];
+    foreach ($f as $k => $list) foreach ($list as $h => $times) { $f[$k][$h] = array_values(array_filter($times, fn($t) => $t > time() - 3600)); if (!$f[$k][$h]) unset($f[$k][$h]); }
+    $s['forgot'] = $f;
+    if (count($f['ip'][$keys['ip']] ?? []) >= 10 || count($f['to'][$keys['to']] ?? []) >= 3) return false;
+    $s['forgot']['ip'][$keys['ip']][] = time(); $s['forgot']['to'][$keys['to']][] = time();
+    return true;
+  });
+  if (!$ok) rz_reply(429, ['error' => 'Too many tries. Wait an hour and try again.']);
+  $body = (string) json_encode(['app' => 'reset', 'email' => $email, 'at' => (int) (microtime(true) * 1000)]);
+  openssl_sign($body, $sig, desk_key(), OPENSSL_ALGO_SHA256);
+  [$status, $j] = desk_ask(DESK_PASS['reset'], ['X-Pass-Sig: ' . base64_encode($sig)], $body);
+  $hash = $status === 200 ? rz_str($j, 'token_hash') : '';
+  if ($hash !== '') {
+    $link = 'https://rihardszeila.com/tools/password?token_hash=' . rawurlencode($hash);
+    if (!rz_mail('Choose a new password for rihardszeila.com/tools', 'Choose a new password', ['Open this link' => $link, 'Works' => 'once'], RZ_SENDER, 'If you did not ask for it, ignore this email: your password stays as it is.', $email)) error_log('tools: the reset mail was refused');
+  } elseif ($status !== 403) error_log("tools: no reset link, staff-pass answered $status");
+  rz_reply(200, ['ok' => true]);
 }
 
 if ($do === 'key') rz_reply(200, ['key' => openssl_pkey_get_details(desk_key())['key']]); // the public half, to paste into the tools

@@ -37,8 +37,9 @@
         <h1>Internal tools</h1>
         <span class="rule" aria-hidden="true"></span>
         <p>Sign in once, stay signed in.</p>
-        <form id="f1"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required autofocus /><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required /><button>Sign in</button><button type="button" class="plain" id="mail">Email me a code instead</button></form>
+        <form id="f1"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required autofocus /><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required /><button>Sign in</button><button type="button" class="plain" id="mail">Email me a code instead</button><button type="button" class="plain" id="lost">Forgot password?</button></form>
         <form id="f2" hidden><label for="code">Code from the email</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="9" required /><button>Sign in</button><button type="button" class="plain" id="again">Back to the password</button></form>
+        <form id="f3" hidden><label for="lost-email">Email</label><input id="lost-email" type="email" autocomplete="username" required /><button>Email me a link</button><button type="button" class="plain" id="back">Back to the password</button></form>
         <p id="say" role="status"></p>
       </main>
       <div class="art" aria-hidden="true"><svg id="art" viewBox="0 0 400 400" fill="none"></svg></div>
@@ -58,7 +59,7 @@
         e.preventDefault(); const b = form.querySelector('button'); b.disabled = true; say('');
         try { await work(); } catch (x) { say(x.message, true); } finally { b.disabled = false; }
       };
-      const show = (second) => { $('f1').hidden = second; $('f2').hidden = !second; $(second ? 'code' : 'email').focus(); };
+      const show = (second, lost) => { $('f1').hidden = second || lost; $('f2').hidden = !second; $('f3').hidden = !lost; $(lost ? 'lost-email' : second ? 'code' : 'email').focus(); };
       send($('f1'), async () => go(await post({ do: 'password', email: $('email').value, password: $('password').value })));
       $('mail').onclick = async () => {
         if (!$('email').reportValidity()) return;
@@ -67,6 +68,11 @@
       };
       send($('f2'), async () => go(await post({ do: 'login', code: $('code').value })));
       $('again').onclick = () => { $('code').value = ''; say(''); show(false); };
+      // Forgot password: the same answer for every address; only staff get the mail (desk.php `forgot`). The stores' logins link here with ?forgot=1.
+      $('lost').onclick = () => { $('lost-email').value = $('email').value; say(''); show(false, true); };
+      $('back').onclick = () => { say(''); show(false); };
+      send($('f3'), async () => { await post({ do: 'forgot', email: $('lost-email').value }); say('If that is a staff address, a link to choose a new password is in the inbox now. It works once.'); });
+      if (new URLSearchParams(location.search).has('forgot')) show(false, true);
       // Already signed in: straight through.
       post({ do: 'me' }).then(go, () => {});
       // The dial from the page itself: 60 ticks, twelve questions, one of them next.

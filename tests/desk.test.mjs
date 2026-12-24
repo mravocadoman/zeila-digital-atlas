@@ -17,6 +17,7 @@ const others = http.createServer(async (q, r) => {
   const b = JSON.parse(raw), say = (status, j) => { r.writeHead(status, { 'content-type': 'application/json' }); r.end(JSON.stringify(j)); };
   if (broken) return say(broken, { msg: 'secret detail' });
   if (q.url === '/auth/v1/token?grant_type=password') return staff[b.email] === b.password ? say(200, { access_token: 'x', user: { email: b.email } }) : say(400, { error_code: 'invalid_credentials' });
+  if (b.app === 'reset' && !staff[b.email]) return say(403, { error: 'not_team_member' }); // staff-pass: a recovery link for staff only
   seen.push({ url: q.url, raw, b, sig: q.headers['x-pass-sig'] }); say(200, { token_hash: 'hash-' + seen.length, extra: 'not for the page' });
 }).listen(0);
 const php = spawn('php', ['-S', 'localhost:' + port, '-t', new URL('../public', import.meta.url).pathname.replaceAll('%20', ' ')], { stdio: 'ignore', env: { ...process.env, DESK_STORE: tmp + '/store', DESK_OTHERS: 'http://localhost:' + others.address().port, RZ_MAIL_LOG: mail, DESK_PUBLIC_KEY: mac.publicKey.export({ type: 'spki', format: 'pem' }) } });
@@ -77,6 +78,21 @@ try {
   for (const app of ['posts', '__proto__', '', undefined, ['video']]) assert.equal((await page({ do: 'pass', app })).status, 400);
   assert.equal((await page({ do: 'pass', app: 'video' }, { cookie: '' })).status, 401);
   broken = 500; assert.equal((await page({ do: 'pass', app: 'video' })).status, 502); broken = 0;
+
+  // Forgot password: anyone may ask, the answer never says who is staff, and only staff get a mail, from this site, with a link to this site.
+  const before = mails(), asked = seen.length, newMail = () => mails().slice(before.length);
+  for (const email of ['', 'no-at-sign', ['editor@example.com']]) assert.equal((await page({ do: 'forgot', email }, { cookie: '' })).status, 400);
+  assert.deepEqual([(await page({ do: 'forgot', email: 'stranger@example.com' }, { cookie: '' })).json, newMail()], [{ ok: true }, '']);
+  assert.deepEqual((await page({ do: 'forgot', email: ' Editor@Example.com ' }, { cookie: '' })).json, { ok: true });
+  assert.deepEqual(seen.slice(asked).map(({ url, b }) => [url, b.app, b.email]), [['/functions/v1/staff-pass', 'reset', 'editor@example.com']]);
+  assert.deepEqual(seen.slice(asked).map(signed), [true]);
+  assert.match(newMail(), /^To: editor@example\.com\nSubject: Choose a new password/);
+  assert.match(newMail(), new RegExp(`https://rihardszeila\\.com/tools/password\\?token_hash=hash-${seen.length}`));
+  for (let i = 0; i < 2; i++) assert.equal((await page({ do: 'forgot', email: 'editor@example.com' }, { cookie: '' })).status, 200);
+  assert.equal((await page({ do: 'forgot', email: 'editor@example.com' }, { cookie: '' })).status, 429); // 3 an hour per address
+  for (let i = 0; i < 6; i++) await page({ do: 'forgot', email: `s${i}@example.com` }, { cookie: '' });
+  assert.equal((await page({ do: 'forgot', email: 'another@example.com' }, { cookie: '' })).status, 429); // 10 an hour per visitor
+  const s = JSON.parse(fs.readFileSync(tmp + '/store/state.json', 'utf8')); assert.equal(JSON.stringify(s.forgot).includes('example'), false); s.forgot = {}; fs.writeFileSync(tmp + '/store/state.json', JSON.stringify(s));
 
   // A device that is used stays signed in: once a day its 90 days start again. An old one drops out.
   assert.equal((await page({ do: 'me' })).cookie, '');
