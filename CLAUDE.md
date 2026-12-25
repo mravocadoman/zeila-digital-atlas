@@ -121,8 +121,9 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
 - `/tools`, `/tools/invoices`, `/tools/video`: added 2026-12-23, the owner's list of internal tools. Plain files in
   `public/tools/`, outside the React app, so the public bundle never mentions them. **Unlisted**: noindex, not in the nav or
   sitemap. The two tool pages show an app in a full-screen frame, each on its own server: Invoices is
-  `stonksms.lovable.app` (repo Invoices), the video tool is the store platform's `/admin/video`, which names this domain in
-  its `frame-ancestors` (`netlify.toml` there).
+  `stonksms.lovable.app` (repo Invoices), the video tool is the store platform's own build of it on `garage-brands.netlify.app` (since 2026-12-25; no store
+  serves it), which names this domain in its `frame-ancestors` (`netlify.toml` there). `/tools/video` is the tool's only address: never
+  give anyone the server's, nor a store's `/admin/video`.
   `/tools/video/connect` (2026-12-24) is where Claude sends someone who adds the video tool as a connector: it frames the
   tool's approval page and passes `authorization_id` on, with no menu (staff open it too) and no `tools.js`, whose redirect to
   the login would lose the request; the page itself signs the tool in when this device is signed in, else the tool's own sign-in shows. The store

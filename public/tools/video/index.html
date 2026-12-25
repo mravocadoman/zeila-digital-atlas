@@ -12,9 +12,9 @@
     <link rel="stylesheet" href="/tools/tools.css?v=3" />
   </head>
   <body class="tool" data-app="video">
-    <nav class="bar" aria-label="Internal tools"><a href="/tools" data-owner hidden>← Tools</a><a href="/tools/claude-os" data-owner hidden>Claude OS</a><a href="/tools/posts" data-owner hidden>Post Desk</a><a href="/tools/invoices" data-owner hidden>Invoices</a><a href="/tools/video" aria-current=page>Video tool</a><span></span><button type="button" id="out" hidden>Sign out</button><a href="https://motorportraits.art/admin/video" target="_blank" rel="opener">New tab ↗</a></nav>
-    <!-- The tool runs on its own server; tools.js signs it in. rel="opener" above lets the new tab ask for the same. -->
-    <iframe data-src="https://motorportraits.art/admin/video" title="Video tool" allow="clipboard-write; fullscreen"></iframe>
+    <nav class="bar" aria-label="Internal tools"><a href="/tools" data-owner hidden>← Tools</a><a href="/tools/claude-os" data-owner hidden>Claude OS</a><a href="/tools/posts" data-owner hidden>Post Desk</a><a href="/tools/invoices" data-owner hidden>Invoices</a><a href="/tools/video" aria-current=page>Video tool</a><span></span><button type="button" id="out" hidden>Sign out</button></nav>
+    <!-- The tool runs on its own server, opened only in this frame; tools.js signs it in. This page is its one address. -->
+    <iframe data-src="https://garage-brands.netlify.app/admin/video" title="Video tool" allow="clipboard-write; fullscreen"></iframe>
     <script src="/tools/tools.js?v=1"></script>
   </body>
 </html>
