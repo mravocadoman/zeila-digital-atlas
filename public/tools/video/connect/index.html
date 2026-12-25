@@ -16,11 +16,11 @@
       const desk = (body) => fetch('/api/desk.php', { method: 'POST', body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({}))
       // Signed in on this device: the tool is signed in too (see tools.js). If not, it hears so at once and shows its own sign-in here.
       addEventListener('message', async (e) => {
-        if (e.origin !== 'https://motorportraits.art') return
+        if (e.origin !== 'https://garage-brands.netlify.app') return
         if (e.data?.type === 'tools-signed-out') desk({ do: 'logout', here: true })
         if (e.data?.type === 'tools-sign-in-request') e.source.postMessage({ type: 'tools-sign-in', token_hash: (await desk({ do: 'pass', app: 'video' })).token_hash ?? null }, e.origin)
       })
-      document.querySelector('iframe').src = 'https://motorportraits.art/admin/connect' + (id ? '?authorization_id=' + encodeURIComponent(id) : '')
+      document.querySelector('iframe').src = 'https://garage-brands.netlify.app/admin/connect' + (id ? '?authorization_id=' + encodeURIComponent(id) : '')
     </script>
   </body>
 </html>
