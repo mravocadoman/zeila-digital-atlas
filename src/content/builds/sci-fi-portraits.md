@@ -2,7 +2,7 @@
 title: Sci-fi crew portrait store
 type: project
 tags: [build-log]
-updated: 2026-12-24
+updated: 2026-12-25
 slug: sci-fi-portraits
 public: true
 status: live
@@ -33,6 +33,7 @@ Rihards' main store, and the one every other portrait store was copied from. A c
 - More to buy: two more sci-fi themes and an astronaut collection on the same site, plus a pets page.
 - More to buy: a ready-made tees and hoodies shop on the site, and an Etsy shop with the same designs.
 - The team's back office: a staff panel where the team reviews portraits, talks to customers in one conversation per order, handles refunds, reprints and print status, and switches between all of Rihards' stores.
+- The team's back office: Etsy orders, own-pet shirts and hoodies included, and Amazon orders entered in the same panel as the store's own.
 - The team's back office: claimed work with a cap per person, a second approval for new staff, a training library, and hours, pay and bonuses on one dashboard.
 - The team's back office: alerts in the team chat for work that has to be done, decisions and problems sent to the team lead in plain words, and an order sheet for the accountant.
 - Marketing and ads: Meta ads run by a daily rulebook with a weekly results report, plus Google search ads.
@@ -50,6 +51,9 @@ Rihards' main store, and the one every other portrait store was copied from. A c
 - [ ] Launch prices on canvases abroad end on 4 January
 
 ## Log
+### 2026-12-25 · Etsy pet shirts and Amazon orders in the back office
+Shirts and hoodies with the buyer's own pet, now sold on Etsy to US addresses, go through the same drawing, check and print steps as shirts from the website. The back office is also ready for orders from a planned Amazon shop, which is not open yet. A shipped email that fails to send is now tried again and the team is told, and offers and newsletters have their visible unsubscribe link back, which had been missing since 29 November. New portraits draw rank marks and badges only where that part of the uniform is in the picture, so arms are no longer bent just to show a cuff.
+
 ### 2026-12-24 · Fewer, clearer alerts and print updates that arrive
 The team chat now only gets work somebody has to do, while decisions and problems go to the team lead in plain words, grouped into one message. Live status messages from the print partner had been refused since 29 November, so orders only moved on an hourly check; they are accepted again. An order cancelled at the printer now shows as cancelled on its card. The Christmas morning email now links a lighter high-resolution file that is quicker to download.
 

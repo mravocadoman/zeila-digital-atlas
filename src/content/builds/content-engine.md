@@ -2,7 +2,7 @@
 title: The content engine
 type: project
 tags: [build-log]
-updated: 2026-12-24
+updated: 2026-12-25
 slug: content-engine
 public: true
 status: live
@@ -23,6 +23,7 @@ A system that keeps my LinkedIn going. Claude drafts the posts and draws the car
 - Posts, first comments and matching carousels or short videos, drawn in my brand colours with contrast checked.
 - A review page (Post Desk) where I read each post, see how it will look on each network, edit the text, approve it, remove it or move it to another day.
 - Any Claude chat can find a post, edit its text or move its date; approving stays with me.
+- Posts and ideas kept in Post Desk itself, and approved posts scheduled to each network straight from there.
 - One calendar for my own posts and the agency's Latvian posts, with each post's goal, format, opening type and ask recorded.
 - An automatic writing check that holds posts that sound like AI, read in choppy rhythm, use hype words or ask for two things at once.
 - On LinkedIn, videos go out as looping GIFs.
@@ -40,6 +41,8 @@ A system that keeps my LinkedIn going. Claude drafts the posts and draws the car
 ## Log
 ### 2026-12-24 · Edit posts from any Claude chat
 Post Desk, the page where I review my posts, now connects to Claude, so I can ask any chat to find a post, change its text or move its date. Approving, removing and publishing stay on the page itself, and an approved post cannot be changed from a chat. Post Desk also shows a post's own photo or graphic, so I see it the way readers will.
+
+Later the same day Post Desk stopped depending on Notion: it now keeps the posts and ideas itself and schedules each approved post to its networks. A post that failed is only sent again when I press Try again, so nothing goes out twice by accident, and text I am typing survives a closed tab.
 
 ### 2026-11-30 · Every line traced back to me
 The Sunday run now holds each draft against the note it came from, sentence by sentence, and cuts any reflection or closing line I never said. Three of the new posts got carousels in the light template the same day.

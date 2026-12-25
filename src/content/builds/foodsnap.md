@@ -2,7 +2,7 @@
 title: FoodSnap
 type: project
 tags: [build-log]
-updated: 2026-12-16
+updated: 2026-12-25
 slug: foodsnap
 public: true
 status: live
@@ -14,7 +14,7 @@ tagline: Take a photo of your meal and get its calories and macros.
 
 # FoodSnap
 
-FoodSnap is a food diary that does the counting for you. You photograph a meal, an AI estimates the calories, protein, carbs and fat, and the numbers are logged against your daily targets. It grew from a simple macro tracker into a wider health companion with sleep, blood tests and gut tracking, and it is also built for coaches who want to follow their clients' logs.
+FoodSnap is a food diary that does the counting for you. You photograph a meal, an AI estimates the calories, protein, carbs and fat, and the numbers are logged against your daily targets. It grew from a simple macro tracker into a wider health companion with sleep, blood tests and activity, and it is also built for coaches who want to follow their clients' logs.
 
 ## Features
 - Snap a photo of a meal, or describe it in words, and get calories, protein, carbs, fat, sugar and fiber.
@@ -26,7 +26,10 @@ FoodSnap is a food diary that does the counting for you. You photograph a meal, 
 - A weekly AI review of your last 7 or 30 days, in a friendly or a blunt "gym bro" tone.
 - Fasting timer with an eating window.
 - Weight, body measurements, progress photos and a body fat estimate from a photo.
-- Gut symptom tracking, with a quiet warning and a safer swap when a meal contains one of your known triggers.
+- Your patterns: how alcohol, late meals, overeating and training go together with your sleep and resting heart rate, over the last 90 days.
+- Alcoholic drinks counted from the meal photo or description.
+- Calories eaten next to calories burned, and an AI review that reads food, drinks, sleep, steps and activity day by day.
+- A list of foods to avoid in the settings.
 - Blood tests read from a photo or PDF of the lab report, with out-of-range values highlighted.
 - A two-tap morning sleep check-in, and supplement tracking.
 - Sleep, steps and resting heart rate pulled in from the phone's health data on Android.
@@ -40,6 +43,9 @@ FoodSnap is a food diary that does the counting for you. You photograph a meal, 
 - [ ] Release the iPhone version
 
 ## Log
+### 2026-12-25 · What your evenings do to your sleep, and a simpler app
+FoodSnap can now compare the nights after alcohol, a late meal, overeating or a workout with your other nights, and show what changes in your sleep and resting heart rate. It needs at least three days of each before it says anything. Logging a meal got shorter: the advice about plates and forks and the portion notes are gone, and the app returns to your day after saving. The gut tab was removed, a blank screen when opening a meal was fixed, and the health page shows calories eaten against calories burned. The app also moved off the website builder it started on, to hosting and a database I control, and the iPhone version, not released yet, is set up to read Apple Health.
+
 ### 2026-11-02 · Coaches see who needs attention
 Each client card on the coach dashboard now lists what is off over the last 7 complete days: fewer than 4 days logged, calories more than 15% away from target, protein under 80% of target, short or poor sleep, or planned training days with no workout logged. Flagged clients move to the top with an amber border, and the header says how many need attention, so a coach can spend time where it matters instead of opening every log.
 

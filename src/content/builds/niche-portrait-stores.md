@@ -2,7 +2,7 @@
 title: Portrait stores in different niches
 type: project
 tags: [build-log]
-updated: 2026-12-24
+updated: 2026-12-25
 slug: niche-portrait-stores
 public: true
 status: live
@@ -52,7 +52,7 @@ A checkout audit on 6 December found that buyers inside the Facebook app were dr
 - Printing: print orders sent automatically to the print partner, with status updates, tracking on the order page, retries for orders that stall and an alert to the team in plain words.
 - Staff panel: an attention list, order cards that fit one screen, notes, revision requests, refunds that cannot be paid twice, shipping address fixes and messages to the customer.
 - Staff panel: a search by the Shopify order number the customer quotes, a "customer replied" flag, a metrics view, one login through the main store's staff panel, and assistants who can work every order but not the money pages.
-- Ad tools: a Video Studio that turns a still into an ad clip and makes ad pictures, carousels and videos with a voiceover, ad videos that open on the photo and the finished portrait, a whole ad made in one press, multi-scene story ads, a swipe file of competitors' live ads, a marketing plan per store with ads ready to make, new openings for a working video, talking videos filmed from an approved script, a connection to use it from a Claude chat, and an ads autopilot.
+- Ad tools: a Video Studio that turns a still into an ad clip and makes ad pictures, carousels and videos with a voiceover, ad videos that open on the photo and the finished portrait, a whole ad made in one press, multi-scene story ads, a swipe file of competitors' live ads, a marketing plan per store with ads ready to make, new openings for a working video, talking videos filmed from an approved script, a spoken end card on every upright video, new ads modelled on one that sold, a connection to use it from a Claude chat, and an ads autopilot.
 - Privacy: customer photos deleted after a set time, unfinished orders cleared after 90 days, and a way to erase a customer on request.
 
 ## Next
@@ -66,6 +66,9 @@ A checkout audit on 6 December found that buyers inside the Facebook app were dr
 - [ ] Rockstar song on a pressed CD or vinyl (a pressing service that takes new titles is still to be found)
 
 ## Log
+### 2026-12-25 · A simpler ad studio, talking clips that sound real, and one step less at checkout
+The ad studio now has three tabs, for ads, the plan and results, with one card per ad that says where it stands and one list for changing anything in it. It can also write new ads after one that sold. Scripts for talking videos are cut from an improvised conversation, both voices are heard together before filming, and the clip is then acted from that recording. Every upright video ends on the store's own card with the portrait on a canvas and a narrator's call to action. In the stores, the order steps now go straight to the payment page without an extra screen in between.
+
 ### 2026-12-24 · Pages for each vehicle, a horse store, and one checkout everywhere
 Motor Portraits now has a page of its own for cars, trucks, motorcycles and boats, each with its own design and examples, and oil-painting styles replaced the drawn posters, six of them only for trucks. Furrealist got a sister site for horses, with fourteen painting styles of a rider with their horse or the horse alone, and a letter from the horse as the keepsake. Every live store now takes payment through the shared Shopify checkout. The ad studio can be used from any Claude chat, and a talking video now starts from a script that is approved and heard first, then is filmed shot by shot.
 
