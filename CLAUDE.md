@@ -11,6 +11,16 @@ npm run build    # -> dist/
 npm run lint
 ```
 
+## Cloud sessions
+
+At claude.ai/code, pick the environment **websites** and this repository. The packages install by themselves at the start
+(`.claude/hooks/cloud-setup.sh`). A merge to `main` publishes, the same as from the Mac.
+
+- **Not there:** the owner's signed-in Chrome, anything under `~/` (the Obsidian vault, personal rules and skills) and the keys. A job
+  that needs one of them belongs on the Mac: say so instead of working around it.
+- **This repository is public.** Never commit a key, a personal rule or anything private.
+- Push early: an idle cloud machine can be taken away with unpushed work on it.
+
 ## Layout
 
 Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catch-all:
