@@ -134,7 +134,7 @@ jobs:
           # The HTML is the app shell, so check the <title>s: each preview page carries its own.
           for check in "/|Agentic marketer" "/about|Agentic marketer" "/blog|Blog | Rihards Zeila" \
                        "/blog/meta-ads-seven-rules|seven rules" "/retreats|The Season Residency" \
-                       "/tools|Internal tools" "/tools/invoices|stonksms.lovable.app" "/tools/video|motorportraits.art/admin/video" "/tools/video/connect|authorization_id" \
+                       "/tools|Internal tools" "/tools/invoices|stonksms.lovable.app" "/tools/video|garage-brands.netlify.app/admin/video" "/tools/video/connect|authorization_id" \
                        "/tools/claude-os|<title>Desk" "/tools/claude-os/login|Email me a code" "/tools/posts|<title>Post Desk" "/tools/posts/connect|Connect Claude to Post Desk"; do
             path=${check%%|*}; want=${check#*|}; code=$(get "$path")
             if [ "$code" = "202" ]; then echo "::warning::SiteGround's bot challenge answered $path; check it from a normal network."; continue; fi
