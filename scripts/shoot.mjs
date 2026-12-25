@@ -7,7 +7,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const [url, out, w, h, ...targets] = process.argv.slice(2);
-const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [
+const chromePath = process.env.CHROME_PATH ?? (process.platform === "darwin"
+  ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome");
+const chrome = spawn(chromePath, [
   "--headless=new", "--remote-debugging-port=9333", "--hide-scrollbars", "--disable-gpu",
   `--user-data-dir=${mkdtempSync(join(tmpdir(), "shoot-"))}`, "about:blank",
 ], { stdio: "ignore" });

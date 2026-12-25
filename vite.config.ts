@@ -44,7 +44,7 @@ const blogPreviews = (): Plugin => ({
 // https://vitejs.dev/config/
 export default defineConfig(() => ({
   server: {
-    host: "::",
+    host: true,
     port: 8080,
     // The form endpoints are PHP (public/api). Run `npm run api` beside `npm run dev` to try the forms locally.
     proxy: { "/api": "http://localhost:8090" },
