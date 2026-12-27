@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { BadgeCheck, Check, FileText, Link2, Megaphone, MessageSquare, Mic, Package, Play, Plus, RefreshCw, Smartphone, Users, type LucideIcon } from "lucide-react";
 import { usePageMeta } from "@/i18n/lang";
 import { useReveal } from "@/hooks/use-reveal";
+import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ContactForm from "@/components/ContactForm";
 import LoopClip from "@/components/LoopClip";
 import { IconTile, SectionHeader } from "@/components/system";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import signature from "@/assets/logo-signature.svg";
 import portrait from "@/assets/rihards-portrait.webp";
 import o1 from "@/assets/drama/o1.webp";
 import o2 from "@/assets/drama/o2.webp";
@@ -396,15 +395,7 @@ const DramaAds = () => {
 
   return (
     <div className="min-h-screen">
-      {/* No site menu here: its links lead away from the offer. */}
-      <header className="fixed top-0 inset-x-0 z-50 bg-background/95 backdrop-blur-sm">
-        <div className="container flex h-[64px] items-center justify-between gap-4">
-          <Link to="/" aria-label="Rihards Zeila, home">
-            <img src={signature} alt="" width={184} height={40} className="h-8 md:h-10 w-auto" />
-          </Link>
-          <Cta className="text-[13px] text-white border border-white rounded px-3 py-2 whitespace-nowrap hover:bg-white hover:text-background transition-colors" />
-        </div>
-      </header>
+      <Navigation />
       <main>
         <Hero />
 

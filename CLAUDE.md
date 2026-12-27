@@ -40,8 +40,8 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   ads (the page only says "while I take on the first clients"), never a countdown or a crossed-out "was". Five more openings for any film EUR 149. The `compare` chart shows two studios' published
   prices with their date and sources: re-read their pages and change the date, rate and numbers together. It reads as a sales page with a story.
   His notes: start with why, and no walls of numbered or bulleted text, so pictures carry it (he asked for a visible list of what is included later that day).
-  - **Order since 27 December** (he asked for a layout "proven to convert"): the film, the price and the button on the first screen, no site
-    menu (own header, as "Book a call" led away to the homepage), one action on every button ("Send me your link"), then why, outcomes, proof,
+  - **Order since 27 December** (he asked for a layout "proven to convert"): the film, the price and the button on the first screen, the site's
+    own menu like every other page (he asked for it that day, after a version without one), one action on every button of the page ("Send me your link"), then why, outcomes, proof,
     steps, prices, the studio comparison, what is included, kinds, about, questions, a three-field form (`ContactForm short`). Keep the prices within the first nine phone screens.
   - Copy, prices and counts are in `pages/DramaAds.tsx`, preview tags in `vite.config.ts`, the picture is `public/og/drama-ads.jpg`.
   - "Helmet Hair" is the finished film for Motor Portraits (version seven). The web copies are in `public/video/drama/` (the film at 720p,
