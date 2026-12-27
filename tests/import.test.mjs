@@ -18,14 +18,14 @@ const N = fakeNotion([
   post(4, { Name: 'Purchase-First', Date: '2026-08-28', 'Content Generated': true, Approved: true }, '=== FINAL POST ===\n\nIt went out'),
   post(5, { Name: 'Gone', Archived: true }, 'x'), { id: id(6), source: POSTS, props: { Name: 'A private note' }, text: 'secret' },
   { id: id(7), source: IDEAS, props: { Idea: 'A flat bot', Status: 'Needs you', Notes: 'Daily digest', Verdict: 'What did you think?', 'Your words': 'I laughed' }, text: '' }, { id: id(8), source: IDEAS, props: { Idea: 'Dull', Status: 'Passed' }, text: '' },
-]), Z = fakeZernio();
+]), NOW = Date.parse('2026-12-25T10:00:00Z'), Z = fakeZernio(undefined, () => new Date(NOW));
 const thread = (...t) => ({ platformSpecificData: { threadItems: t.map((content) => ({ content })) } }), draft = (platform, content, more) => ({ status: 'draft', body: { content, mediaItems: [{ type: 'image', url: 'https://x.co/y1.jpg' }, { type: 'image', url: 'https://x.co/y2.jpg' }], isDraft: true, platforms: [{ platform, accountId: 'a', ...more }] } });
 Z.posts.set('6b2cfbdd88d28c72653fe0e3', draft('linkedin', 'The newest words')); Z.posts.set('6b2cfbdd890fa6998084efbf', draft('twitter', 'x', thread('One', 'Two'))); Z.posts.set('6b2cfbdd75f8d14ad6f7bdb7', draft('threads', 'x', thread('Eins', 'Zwei')));
 await new Promise((r) => N.server.listen(0, r)); await new Promise((r) => Z.server.listen(0, r));
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'import-')), port = 9000 + Math.floor(Math.random() * 900), site = 'http://localhost:' + port;
 fs.writeFileSync(tmp + '/state.json', JSON.stringify({ in: { [createHash('sha256').update('t').digest('hex')]: Math.floor(Date.now() / 1000) + 600 } }));
-const php = spawn('php', ['-S', 'localhost:' + port, '-t', fileURLToPath(new URL('../public', import.meta.url))], { stdio: 'ignore', env: { ...process.env, DESK_STORE: tmp, RZ_NOTION_URL: `http://localhost:${N.server.address().port}`, RZ_NOTION_TOKEN: 'test-token', RZ_ZERNIO_URL: `http://localhost:${Z.server.address().port}`, RZ_ZERNIO_KEY: 'test-key', RZ_NOW: String(Date.parse('2026-12-25T10:00:00Z') / 1000) } });
+const php = spawn('php', ['-S', 'localhost:' + port, '-t', fileURLToPath(new URL('../public', import.meta.url))], { stdio: 'ignore', env: { ...process.env, DESK_STORE: tmp, RZ_NOTION_URL: `http://localhost:${N.server.address().port}`, RZ_NOTION_TOKEN: 'test-token', RZ_ZERNIO_URL: `http://localhost:${Z.server.address().port}`, RZ_ZERNIO_KEY: 'test-key', RZ_NOW: String(NOW / 1000) } });
 const ask = async (b) => { const r = await fetch(site + '/api/posts.php', { method: 'POST', body: JSON.stringify(b), headers: { origin: site, cookie: '__Host-desk=t' } }); return { status: r.status, json: await r.json() }; };
 
 try {

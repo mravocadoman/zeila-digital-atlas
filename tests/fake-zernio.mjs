@@ -8,13 +8,13 @@ import http from 'node:http';
 
 const ACCOUNTS = { facebook: '6aea59096a9b93d45b932f73', instagram: '6aea5a7f4852e070c49e3d09', linkedin: '6aea59d52f4c6a11c0bc9821' }; // Mārketinga Skola's
 
-export function fakeZernio(key = 'test-key') {
+export function fakeZernio(key = 'test-key', now = () => new Date()) {
   const log = [], posts = new Map(), dms = new Map(), keys = new Map(), state = { fail: 0, failOn: '', failAt: '', loseDm: false, rejectDm: '', noInbox: false, lose: false, losePut: false, reject: '', loose: false };
   let n = 0;
   const print = (b) => JSON.stringify([b.platforms[0].accountId, b.content, b.mediaItems ?? []]);
   const show = (id) => { const p = posts.get(id); return { _id: id, content: p.body.content, status: p.status, scheduledFor: p.body.scheduledFor,
     platforms: [{ platform: p.body.platforms[0].platform, status: p.status === 'scheduled' ? 'pending' : p.status, platformSpecificData: p.body.platforms[0].platformSpecificData, ...(p.status === 'published' && { platformPostId: 'live-' + id }), ...(p.url && { platformPostUrl: p.url }), ...(p.error && { errorMessage: p.error }) }], mediaItems: p.body.mediaItems }; };
-  const status = (b) => (b.isDraft ? 'draft' : b.publishNow || new Date(b.scheduledFor) <= new Date() ? 'published' : 'scheduled');
+  const status = (b) => (b.isDraft ? 'draft' : b.publishNow || new Date(b.scheduledFor) <= now() ? 'published' : 'scheduled');
   const server = http.createServer(async (req, res) => {
     let raw = ''; for await (const c of req) raw += c;
     const body = raw ? JSON.parse(raw) : null, [, , what, id, tail] = new URL(req.url, 'http://x').pathname.split('/');
