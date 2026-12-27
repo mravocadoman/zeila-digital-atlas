@@ -37,7 +37,7 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   restyled** to match the homepage — it targets a different buyer.
 - `/drama-ads` (added 2026-12-27, rebuilt the same day): the offer for AI drama ads, 1 to 6 minute films made from script to finished
   files. Regular prices EUR 690 / 1,490 / 2,490 / 3,900 a month, with a **launch price** of about half (EUR 345 / 690 / 1,190 / 1,990) until the first films have run as
-  ads: say that reason, never a countdown or a crossed-out "was". Five more openings for any film EUR 149. The `compare` chart shows two studios' published
+  ads (the page only says "while I take on the first clients"), never a countdown or a crossed-out "was". Five more openings for any film EUR 149. The `compare` chart shows two studios' published
   prices with their date and sources: re-read their pages and change the date, rate and numbers together. It reads as a sales page with a story.
   His notes: start with why, and no walls of numbered or bulleted text, so pictures carry it (he asked for a visible list of what is included later that day).
   - **Order since 27 December** (he asked for a layout "proven to convert"): the film, the price and the button on the first screen, no site
@@ -48,7 +48,7 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
     five silent openings); the masters are in his Documents. `LoopClip` plays the silent ones only while they are on screen.
   - Delivery is "under a week" (his word, 27 December; it was three weeks).
   - **No "you pay nothing" promise** and no guarantee of results (he took it off on 27 December: the product itself may be the problem).
-  - No results are claimed until an ad has produced some. The `animated` and `kinds` pictures were drawn for the page (no client, no
+  - No results are claimed until an ad has produced some, and the page never says that there are none ("don't say this on a sales page", 27 December). The `animated` and `kinds` pictures were drawn for the page (no client, no
     film); never name a film studio beside them. The `live` chart is a dated snapshot of Koriderm's Ad Library page (27 Dec 2026):
     re-read it and change the date together.
   - The ways in are "AI drama ads" in the site menu and `DramaBand` on the homepage, after the five offers. The form is `ContactForm` with `type="drama-ads"` (in `RZ_TYPES`),

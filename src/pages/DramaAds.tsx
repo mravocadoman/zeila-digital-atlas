@@ -42,9 +42,10 @@ import aFelt from "@/assets/drama/a-felt.webp";
  * first screen, no site menu, one action all the way down, prices halfway, a three-field form. Before that it was 26 phone
  * screens long with the prices on the 18th. Pictures carry it.
  * "Helmet Hair" is the finished film for Motor Portraits (version seven; the files are in public/video/drama). It has not run
- * as an ad, and the FAQ says so: add numbers only once an ad has produced them.
+ * as an ad. The page neither claims results nor says that there are none (he took that off on 27 December: "don't say this on a
+ * sales page"): add numbers only once an ad has produced them.
  * Every plan has a launch price and a regular one (his wish, 27 December: the lower prices as a temporary discount). The page
- * gives the reason and the end: until the first films have ad results. No countdown and no "was": the regular price is what
+ * says they are for the first clients. They end once the first films have run as ads (not said on the page). No countdown and no "was": the regular price is what
  * comes after. When it ends, put `regular` into `price`. The preview tags in vite.config.ts repeat the lowest price.
  */
 const openings = [
@@ -190,12 +191,8 @@ const plans = [
 
 const faqs = [
   {
-    q: "Do you have results to show?",
-    a: "Not yet, and I'd rather say so. My first film is finished, you can watch it on this page, and it hasn't run as an ad yet. What I bring is 12 years of buying ads, up to $5M a year, so the film is planned around what makes an ad pay. It is also part of why the price is where it is.",
-  },
-  {
     q: "Why is it so much cheaper than a studio?",
-    a: "I'm one person working with AI tools, so you aren't paying for a team. These are also launch prices. I don't have ad results to show yet, so the first clients pay about half. Once the first films have run as ads, the regular prices start.",
+    a: "I'm one person working with AI tools, so you aren't paying for a team. The prices are also launch prices, about half of the regular ones, while I take on the first clients.",
   },
   {
     q: "Won't it look like AI?",
@@ -605,7 +602,7 @@ const DramaAds = () => {
           <SectionHeader
             kicker="Prices"
             title="Start with one film for €345."
-            lead="These are launch prices, about half of the regular ones. I don't have ad results to show you yet, so the first clients pay less. The regular prices start once the first films have run as ads."
+            lead="These are launch prices, about half of the regular ones, while I take on the first clients."
           />
           <ul className="mt-14 grid md:grid-cols-2 gap-7">
             {plans.map((p) => (
