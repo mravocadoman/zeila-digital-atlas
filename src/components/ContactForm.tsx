@@ -1,19 +1,20 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CtaBand } from "@/components/system";
+import { CtaBand, SectionHeader } from "@/components/system";
 import { useToast } from "@/hooks/use-toast";
 import { postForm } from "@/lib/api";
 import { Mail, Phone, MapPin, Linkedin, Instagram, Facebook } from "lucide-react";
 import { FaTiktok } from "react-icons/fa";
 
-/** A page with its own offer (/drama-ads) passes its band, a fixed inquiry type and its own prompts. */
-type ContactFormProps = { band?: ReactNode; type?: string; intro?: string; placeholder?: string };
+/** A page with its own offer (/drama-ads) passes `short` (three fields, no side panel), a title, a fixed inquiry type and its own prompts. */
+type ContactFormProps = { short?: boolean; title?: string; type?: string; intro?: string; placeholder?: string };
 
 const ContactForm = ({
-  band,
+  short = false,
+  title = "",
   type: fixedType = "",
   intro = "Tell me about the account and where it’s stuck. I reply within two business days.",
   placeholder = "Where does your week go, and what is stuck?",
@@ -103,7 +104,9 @@ const ContactForm = ({
   /* The close: the band asks for the call, the form below takes anything else. */
   return (
     <section id="contact" className="container section">
-      {band ?? (
+      {short ? (
+        <SectionHeader kicker="Next step" title={title} lead={intro} />
+      ) : (
         <CtaBand
           kicker="Next step"
           title="Show me one week of your marketing."
@@ -115,8 +118,8 @@ const ContactForm = ({
         </CtaBand>
       )}
 
-      <div className="mt-14 grid lg:grid-cols-[1fr_1.6fr] gap-7">
-        <div className="panel p-6 lg:p-8">
+      <div className={short ? "mt-12 max-w-[640px] mx-auto" : "mt-14 grid lg:grid-cols-[1fr_1.6fr] gap-7"}>
+        {!short && <div className="panel p-6 lg:p-8">
           <h3 className="text-xl mb-6">Get in touch</h3>
           <div className="space-y-4 mb-8 text-[15px]">
             <a href="tel:+37126673384" className="flex items-center gap-3 text-foreground hover:text-white transition-colors">
@@ -149,13 +152,15 @@ const ContactForm = ({
               </a>
             </div>
           </div>
-        </div>
+        </div>}
 
         <div className="panel p-6 lg:p-8">
-          <h3 className="text-xl mb-1">Or send a message</h3>
-          <p className="text-sm text-muted-foreground mb-6">
-            {intro}
-          </p>
+          {!short && (
+            <>
+              <h3 className="text-xl mb-1">Or send a message</h3>
+              <p className="text-sm text-muted-foreground mb-6">{intro}</p>
+            </>
+          )}
             <form onSubmit={handleSubmit} className="space-y-4 lg:space-y-5">
               {/* Honeypot. Positioned off-screen rather than display:none, which
                   bots check for, and kept out of the tab order and the a11y tree. */}
@@ -234,7 +239,7 @@ const ContactForm = ({
                 </div>
               )}
 
-              <div className="grid sm:grid-cols-2 gap-4">
+              {!short && <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="source" className={label}>
                     Where did you find me? <span className="text-muted-foreground font-normal">(optional)</span>
@@ -270,11 +275,11 @@ const ContactForm = ({
                     </SelectContent>
                   </Select>
                 </div>
-              </div>
+              </div>}
 
               <div>
                 <label htmlFor="message" className={label}>
-                  {"Message"}
+                  {short ? "Your product" : "Message"}
                 </label>
                 <Textarea
                   id="message"
@@ -287,8 +292,14 @@ const ContactForm = ({
               </div>
 
               <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
-                {isSubmitting ? "Sending..." : "Send message"}
+                {isSubmitting ? "Sending..." : short ? "Send me your link" : "Send message"}
               </button>
+              {short && (
+                <p className="text-center text-sm text-muted-foreground">
+                  I reply within two business days. Or write to{" "}
+                  <a className="text-link" href="mailto:rihards.zeila@gmail.com">rihards.zeila@gmail.com</a>.
+                </p>
+              )}
             </form>
         </div>
       </div>

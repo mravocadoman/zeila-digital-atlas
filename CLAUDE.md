@@ -37,8 +37,11 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   restyled** to match the homepage — it targets a different buyer.
 - `/drama-ads` (added 2026-12-27, rebuilt the same day): the offer for AI drama ads, 1 to 6 minute films made from script to finished
   files (EUR 290 / 690 / 1,190 / 1,990 a month since 27 Dec 2026, he wanted them "MUCH cheaper"; credits are about $30 a minute, five more openings for any film EUR 149, set under the published rates of AI video
-  studios). It reads as a sales page with a story: why, the film, what the buyer gets out of it, proof, kinds, folder, checks, prices.
+  studios). It reads as a sales page with a story.
   His notes: start with why, and no walls of numbered or bulleted text, so pictures carry it and the full list is folded.
+  - **Order since 27 December** (he asked for a layout "proven to convert"): the film, the price and the button on the first screen, no site
+    menu (own header, as "Book a call" led away to the homepage), one action on every button ("Send me your link"), then why, outcomes, proof,
+    steps, prices, kinds, about, questions, a three-field form (`ContactForm short`). Keep the prices within the first nine phone screens.
   - Copy, prices and counts are in `pages/DramaAds.tsx`, preview tags in `vite.config.ts`, the picture is `public/og/drama-ads.jpg`.
   - "Helmet Hair" is the finished film for Motor Portraits (version seven). The web copies are in `public/video/drama/` (the film at 720p,
     five silent openings); the masters are in his Documents. `LoopClip` plays the silent ones only while they are on screen.

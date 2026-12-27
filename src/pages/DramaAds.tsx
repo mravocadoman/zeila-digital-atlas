@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, Clapperboard, FileText, Link2, Megaphone, Package, Pause, Play, Plus, type LucideIcon } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Check, Clapperboard, FileText, Link2, Megaphone, Package, Play, Plus, type LucideIcon } from "lucide-react";
 import { usePageMeta } from "@/i18n/lang";
 import { useReveal } from "@/hooks/use-reveal";
-import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ContactForm from "@/components/ContactForm";
 import LoopClip from "@/components/LoopClip";
-import { CtaBand, Rail, SectionHeader, SubHead } from "@/components/system";
+import { SectionHeader, SubHead } from "@/components/system";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import signature from "@/assets/logo-signature.svg";
 import portrait from "@/assets/rihards-portrait.webp";
 import o1 from "@/assets/drama/o1.webp";
 import o2 from "@/assets/drama/o2.webp";
@@ -19,7 +20,6 @@ import fParcel from "@/assets/drama/f-parcel.webp";
 import fWife from "@/assets/drama/f-wife.webp";
 import f1989 from "@/assets/drama/f-1989.webp";
 import fOffer from "@/assets/drama/f-offer.webp";
-import fClue from "@/assets/drama/f-clue.webp";
 import board from "@/assets/drama/board.webp";
 import viewer from "@/assets/drama/viewer.webp";
 import kHidden from "@/assets/drama/k-hidden.webp";
@@ -37,11 +37,12 @@ import aAnime from "@/assets/drama/a-anime.webp";
 import aFelt from "@/assets/drama/a-felt.webp";
 
 /*
- * The AI drama ads offer (Rihards, 2026-12-27). Rebuilt the same day as a sales page that opens on a story: why, what the
- * buyer gets out of it, the film itself, proof, then the offer. Pictures carry it: "too much numbered/bulleted text" was
- * his note, so the lists live folded in "Everything in the folder".
- * "Helmet Hair" is the finished film for Motor Portraits (version seven, his yes on 2026-12-27; the clips are in
- * public/video/drama). It has not run as an ad, and the FAQ says so: add numbers only once an ad has produced them.
+ * The AI drama ads offer (Rihards, 2026-12-27). A sales page that reads as a story, and since 27 December in the order that
+ * landing page tests favour (he asked for "something that is proven to convert"): the film, the price and the one button on the
+ * first screen, no site menu, one action all the way down, prices halfway, a three-field form. Before that it was 26 phone
+ * screens long with the prices on the 18th. Pictures carry it, and the lists live folded in "Everything in the folder".
+ * "Helmet Hair" is the finished film for Motor Portraits (version seven; the files are in public/video/drama). It has not run
+ * as an ad, and the FAQ says so: add numbers only once an ad has produced them.
  * Prices are set under the published rates of AI video studios (December 2026: 1 minute $900 to $3,000, 3 minutes $2,700 to
  * $5,000, 6 minutes $5,400 to $8,000). The preview tags in vite.config.ts repeat the title and description.
  */
@@ -53,7 +54,7 @@ const openings = [
   { img: o5, label: "Walt's wall of photographs" },
 ];
 
-/** Moments of the film: a press jumps there. */
+/** Moments of the film, under the player: a press jumps there. */
 const moments: { at: number; img: string; title: string; body: string }[] = [
   { at: 0, img: o1, title: "A question", body: "If the swimsuit is here, where is his wife?" },
   { at: 43, img: fParcel, title: "Your product, as a clue", body: "A parcel comes for her. He opens it to find out who she's seeing." },
@@ -174,7 +175,6 @@ const plans = [
     videos: 12,
     body: "Room for a real plot, with a suspicion, a wrong turn and a payoff.",
     more: "5 openings and a 60-second cut, each in two sizes, ten stills, a test plan and a call two weeks in.",
-    featured: true,
   },
   {
     name: "Two films a month",
@@ -190,6 +190,10 @@ const faqs = [
   {
     q: "Do you have results to show?",
     a: "Not yet, and I'd rather say so. My first film is finished, you can watch it on this page, and it hasn't run as an ad yet. What I bring is 12 years of buying ads, up to $5M a year, so the film is planned around what makes an ad pay. It is also part of why the price is where it is.",
+  },
+  {
+    q: "Won't it look like AI?",
+    a: "Watch the film with the sound on and see for yourself. It took seven versions. I film a shot again when a face changes between shots, when hands hold something the way nobody would, or when a voice on a porch sounds like a studio. I pay for those repeats.",
   },
   {
     q: "Which products does this work for?",
@@ -221,7 +225,10 @@ const faqs = [
   },
 ];
 
-const toContact = () => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+/** The one action on the page: every button says and does this. */
+const Cta = ({ className = "btn-primary" }: { className?: string }) => (
+  <a href="#contact" className={className}>Send me your link</a>
+);
 
 /** `band` sets the section on a full-width raised strip, so the page reads as separate parts. */
 const Section = ({ id, band = false, children }: { id: string; band?: boolean; children: ReactNode }) => {
@@ -240,27 +247,21 @@ const Frame = ({ src, alt, ratio = "aspect-[9/16]" }: { src: string; alt: string
 );
 
 const Phone = ({ children }: { children: ReactNode }) => (
-  <div className="w-[230px] md:w-[260px] mx-auto rounded-[30px] border border-brand-outline bg-background p-2.5 [&_video]:rounded-[20px]">{children}</div>
+  <div className="w-[190px] md:w-[230px] rounded-[28px] border border-brand-outline bg-background p-2 [&_video]:rounded-[20px]">{children}</div>
 );
 
 /** A grey stand-in for an ordinary ad: name, product picture, discount, button. */
-const PlainAd = ({ small = false }: { small?: boolean }) => (
-  <div aria-hidden="true" className={small ? "rounded-md border border-border p-1.5" : "rounded-[20px] bg-card p-4 aspect-[9/16] flex flex-col"}>
-    {!small && (
-      <div className="flex items-center gap-2.5 mb-4">
-        <span className="h-8 w-8 rounded-full bg-brand-edge" />
-        <span className="text-[12px] leading-tight text-muted-foreground">Some shop<br />Sponsored</span>
-      </div>
-    )}
-    <div className={`relative grid place-items-center bg-brand-edge rounded ${small ? "aspect-[4/5]" : "flex-1"}`}>
-      <Package className={small ? "h-4 w-4 text-muted-foreground" : "h-14 w-14 text-muted-foreground"} strokeWidth={1.25} />
-      {!small && <span className="absolute top-3 right-3 text-[13px] font-semibold text-foreground">20% off</span>}
+const PlainAd = () => (
+  <div aria-hidden="true" className="rounded-[20px] bg-card p-3.5 aspect-[9/16] flex flex-col">
+    <div className="flex items-center gap-2.5 mb-3">
+      <span className="h-7 w-7 rounded-full bg-brand-edge" />
+      <span className="text-[11px] leading-tight text-muted-foreground">Some shop<br />Sponsored</span>
     </div>
-    {small ? (
-      <span className="mt-1.5 block h-1.5 w-2/3 rounded bg-brand-edge" />
-    ) : (
-      <span className="mt-4 rounded border border-brand-outline py-2 text-center text-[13px] text-muted-foreground">Shop now</span>
-    )}
+    <div className="relative flex-1 grid place-items-center bg-brand-edge rounded">
+      <Package className="h-12 w-12 text-muted-foreground" strokeWidth={1.25} />
+      <span className="absolute top-2.5 right-2.5 text-[12px] font-semibold text-foreground">20% off</span>
+    </div>
+    <span className="mt-3 rounded border border-brand-outline py-1.5 text-center text-[12px] text-muted-foreground">Shop now</span>
   </div>
 );
 
@@ -274,84 +275,113 @@ const Chat = () => (
 );
 
 const Tile = ({ title, body, className = "", children }: { title: string; body: ReactNode; className?: string; children: ReactNode }) => (
-  <div className={`panel bg-background p-6 md:p-8 flex flex-col ${className}`}>
+  <div className={`panel p-6 md:p-8 flex flex-col ${className}`}>
     <div className="flex-1 flex flex-col justify-center">{children}</div>
     <h3 className="mt-8 text-[22px] leading-tight">{title}</h3>
     <div className="mt-2.5 text-[15px] leading-relaxed text-foreground">{body}</div>
   </div>
 );
 
-/** One row of the opening story: words on one side, what she sees on the other. */
-const Scene = ({ flip = false, visual, children }: { flip?: boolean; visual: ReactNode; children: ReactNode }) => (
-  <div className="grid md:grid-cols-2 items-center gap-10 md:gap-16">
-    <div className={`space-y-5 text-[18px] md:text-[21px] leading-[1.6] text-foreground ${flip ? "md:order-2" : ""}`}>{children}</div>
-    <div className={flip ? "md:order-1" : ""}>{visual}</div>
+/** One picture of the opening story with its words. */
+const Scene = ({ visual, children }: { visual: ReactNode; children: ReactNode }) => (
+  <div>
+    <div className="flex justify-center md:h-[410px] md:items-center">{visual}</div>
+    <div className="mt-6 space-y-3 text-[17px] leading-[1.6] text-foreground max-w-[400px] mx-auto">{children}</div>
   </div>
 );
 
-/** The film with its five moments. The file loads only when somebody presses play. */
-const Film = () => {
+/** A row of pictures: it scrolls sideways on phones, so eight of them don't cost eight screens. */
+const Row = ({ label, cols, children }: { label: string; cols: string; children: ReactNode }) => (
+  <ul
+    aria-label={label}
+    tabIndex={0}
+    className={`flex gap-4 overflow-x-auto snap-x sm:gap-6 md:grid md:overflow-visible ${cols} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>li]:snap-start [&>li]:shrink-0 [&>li]:basis-[58%]`}
+  >
+    {children}
+  </ul>
+);
+
+/** First screen: the promise, the button, the price and the film itself, then its five moments. The file loads on play. */
+const Hero = () => {
   const ref = useRef<HTMLVideoElement>(null);
-  const jump = (at: number) => {
+  const [started, setStarted] = useState(false);
+  const play = (at?: number) => {
     const v = ref.current;
     if (!v) return;
-    v.currentTime = at;
+    if (at !== undefined) v.currentTime = at;
     v.play().catch(() => {});
-    if (window.innerWidth < 768) v.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (at !== undefined) v.scrollIntoView({ behavior: "smooth", block: "center" });
   };
   return (
-    <div className="mt-14 grid md:grid-cols-[340px_1fr] items-center gap-10 md:gap-16 max-w-[900px] mx-auto">
-      <video
-        ref={ref}
-        src="/video/drama/helmet-hair.mp4"
-        poster={filmPoster}
-        aria-label="Helmet Hair, the whole film, with captions"
-        width={720}
-        height={1280}
-        controls
-        playsInline
-        preload="none"
-        className="block w-full max-w-[340px] mx-auto aspect-[9/16] rounded-[14px] border border-brand-edge bg-card"
-      />
-      <ul className="space-y-2">
+    <section id="film" className="container pt-[104px] md:pt-[120px]">
+      <div className="grid md:grid-cols-[1fr_320px] items-center gap-10 md:gap-16">
+        <div className="text-center md:text-left">
+          <p className="text-[13px] font-light uppercase tracking-[.5em] text-[#b4b4c0]">AI drama ads</p>
+          <h1 className="mt-5 text-[38px] md:text-[56px] leading-[1.06] text-balance">
+            People skip your ad. <span className="text-brand-cyan">They'd stay for a good story.</span>
+          </h1>
+          <p className="mt-6 text-[17px] md:text-[19px] leading-relaxed text-foreground">
+            So I put your product inside one. I write, cast and film a short comedy or drama with AI, and your product turns up
+            at the moment the story needs it.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-3">
+            <Cta />
+            <a href="#pricing" className="more">From €290 a film</a>
+          </div>
+          <p className="mt-6 text-[15px] leading-relaxed text-muted-foreground max-w-[460px] mx-auto md:mx-0">
+            I write you five stories first. If none of them would sell your product, I say so and you pay nothing.
+          </p>
+        </div>
+        <div className="relative w-full max-w-[300px] md:max-w-none mx-auto">
+          <video
+            ref={ref}
+            src="/video/drama/helmet-hair.mp4"
+            poster={filmPoster}
+            aria-label="Helmet Hair, the whole film, with captions"
+            width={720}
+            height={1280}
+            controls={started}
+            onPlay={() => setStarted(true)}
+            playsInline
+            preload="none"
+            className="block w-full aspect-[9/16] rounded-[14px] border border-brand-edge bg-card"
+          />
+          {!started && (
+            <button type="button" onClick={() => play()} className="group absolute inset-0 flex flex-col items-center justify-end pb-10 rounded-[14px]">
+              <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-background transition-transform group-hover:scale-105">
+                <Play className="h-6 w-6 translate-x-0.5" fill="currentColor" aria-hidden="true" />
+              </span>
+              <span className="mt-3 text-[14px] font-semibold text-white [text-shadow:0_1px_4px_#000]">Watch it, 2 minutes, sound on</span>
+            </button>
+          )}
+        </div>
+      </div>
+      <p className="mt-14 md:mt-16 mb-6 text-[15px] text-foreground">
+        This one sells canvas prints for Motor Portraits, one of my own stores. Press a moment to see how.
+      </p>
+      <Row label="Five moments of the film" cols="md:grid-cols-5">
         {moments.map((m) => (
           <li key={m.at}>
-            <button type="button" onClick={() => jump(m.at)} className="group w-full flex items-center gap-5 rounded-[10px] p-2.5 text-left hover:bg-card transition-colors">
-              <img src={m.img} alt="" loading="lazy" className="h-[84px] w-[60px] flex-none object-cover rounded-md border border-border" />
-              <span className="flex-1">
-                <span className="block text-[17px] font-bold text-white">{m.title}</span>
-                <span className="block mt-1 text-[15px] leading-snug text-foreground">{m.body}</span>
+            <button type="button" onClick={() => play(m.at)} className="group block w-full text-left">
+              <span className="relative block">
+                <img src={m.img} alt="" className="w-full aspect-[4/5] object-cover rounded-[10px] border border-border group-hover:border-white transition-colors" />
+                <span className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-sm bg-background/90 px-2 py-1 text-[12px] tabular-nums text-brand-cyan">
+                  <Play className="h-2.5 w-2.5" fill="currentColor" aria-hidden="true" />
+                  <span className="sr-only">Play from </span>
+                  {mmss(m.at)}
+                </span>
               </span>
-              <span className="flex items-center gap-1.5 text-[13px] tabular-nums text-brand-cyan">
-                <Play className="h-3 w-3" fill="currentColor" aria-hidden="true" />
-                <span className="sr-only">Play from </span>
-                {mmss(m.at)}
-              </span>
+              <span className="mt-3 block text-[16px] font-bold leading-snug text-white">{m.title}</span>
+              <span className="mt-1 block text-[14px] leading-snug text-foreground">{m.body}</span>
             </button>
           </li>
         ))}
-      </ul>
-    </div>
+      </Row>
+    </section>
   );
 };
 
-/** What is checked, pinned to a still. `x`, `y`: the spot on the picture; the words sit at the same height. */
-const pins: { side: "left" | "right"; x: string; y: string; title: string; body: string }[] = [
-  { side: "left", x: "44%", y: "21%", title: "The face", body: "The same man from the first shot to the last, who blinks and looks away like one." },
-  { side: "left", x: "28%", y: "54%", title: "The hands", body: "He holds things the way you'd hold them when nobody is looking." },
-  { side: "right", x: "87%", y: "16%", title: "The sound", body: "On a porch he sounds like he's on a porch. Studio voices give it away." },
-  { side: "right", x: "62%", y: "50%", title: "The product", body: "It has a job in the plot. If the story works without it, I write another one." },
-];
-
-const Pin = ({ p }: { p: (typeof pins)[number] }) => (
-  <div>
-    <h3 className="text-[19px]">{p.title}</h3>
-    <p className="mt-1.5 text-[15px] leading-relaxed text-foreground">{p.body}</p>
-  </div>
-);
-
 const DramaAds = () => {
-  const [paused, setPaused] = useState(false);
   usePageMeta(
     "AI drama ads from €290 | Rihards Zeila",
     "I write, cast and film a short comedy or drama with AI, and your product turns up when the story needs it. One to six minutes, done for you.",
@@ -362,94 +392,53 @@ const DramaAds = () => {
 
   return (
     <div className="min-h-screen">
-      <Navigation />
+      {/* No site menu here: its links lead away from the offer. */}
+      <header className="fixed top-0 inset-x-0 z-50 bg-background/95 backdrop-blur-sm">
+        <div className="container flex h-[64px] items-center justify-between gap-4">
+          <Link to="/" aria-label="Rihards Zeila, home">
+            <img src={signature} alt="" width={184} height={40} className="h-8 md:h-10 w-auto" />
+          </Link>
+          <Cta className="text-[13px] text-white border border-white rounded px-3 py-2 whitespace-nowrap hover:bg-white hover:text-background transition-colors" />
+        </div>
+      </header>
       <main>
-        <section className="container pt-[128px] md:pt-[168px]">
-          <SectionHeader
-            page
-            kicker="AI drama ads"
-            title={
-              <>
-                People skip your ad. <span className="text-brand-cyan">They'd stay for a good story.</span>
-              </>
-            }
-            lead="So I put your product inside one. I write, cast and film a short comedy or drama with AI, and your product turns up at the moment the story needs it."
-          />
-          <div className="flex flex-wrap justify-center gap-3 mt-8">
-            <a href="#film" className="btn-primary">Watch the film</a>
-            <a href="#pricing" className="btn-secondary">From €290</a>
-          </div>
-
-          <ul
-            aria-label="Five openings of one film"
-            tabIndex={0}
-            className="mt-14 flex gap-4 overflow-x-auto snap-x md:grid md:grid-cols-5 md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {openings.map((o, i) => (
-              <li key={o.label} className="snap-start shrink-0 basis-[52%] md:basis-auto">
-                <LoopClip src={`/video/drama/opening-${i + 1}.mp4`} poster={o.img} label={o.label} paused={paused} />
-              </li>
-            ))}
-          </ul>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-            <span>One film, five ways to begin it.</span>
-            <button type="button" onClick={() => setPaused(!paused)} className="inline-flex items-center gap-1.5 hover:text-white">
-              {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
-              {paused ? "Play the clips" : "Pause the clips"}
-            </button>
-          </div>
-        </section>
+        <Hero />
 
         <Section id="why" band>
           <SectionHeader kicker="Why a story" title="It's ten at night and she's on her phone." />
-          <div className="mt-16 space-y-20 md:space-y-24">
+          <div className="mt-14 grid md:grid-cols-3 gap-x-10 gap-y-14">
             <Scene visual={<Phone><PlainAd /></Phone>}>
               <p>
-                She's on the sofa with the TV on, and nobody is watching the TV. She would love what you sell. Then your ad comes
-                up, with a nice photo, a discount and a button.
+                She would love what you sell. Then your ad comes up, with a nice photo, a discount and a button.{" "}
+                <span className="font-semibold text-white">She knows it's an ad before she has read a word, and she's gone.</span>
               </p>
-              <p className="font-semibold text-white text-balance">She knows it's an ad before she has read a word, and she's gone.</p>
             </Scene>
             <Scene
-              flip
               visual={
                 <Phone>
-                  <LoopClip src="/video/drama/opening-1.mp4" poster={o1} label="The opening of Helmet Hair" paused={paused} />
+                  <LoopClip src="/video/drama/opening-1.mp4" poster={o1} label="The opening of Helmet Hair" />
                 </Phone>
               }
             >
               <p>
                 The next video is an old man in the back of a van. His wife told him she was at water aerobics, and he's holding
-                her swimsuit.
+                her swimsuit. <span className="font-semibold text-white">Now she has to know where his wife is.</span>
               </p>
-              <p className="font-semibold text-white text-balance">Now she has to know where his wife is.</p>
             </Scene>
-            <Scene visual={<Frame src={viewer} alt="A woman on a sofa at night, caught up in something on her phone" ratio="aspect-[4/5]" />}>
+            <Scene visual={<img src={viewer} alt="A woman on a sofa at night, caught up in something on her phone" loading="lazy" className="w-[240px] md:w-full aspect-[4/5] object-cover rounded-[10px] border border-border" />}>
               <p>
-                She's still there when a parcel turns up on the porch, when he marches into a riding school to find the other man,
-                and when the rider takes off the helmet.
-              </p>
-              <p>
-                Along the way she has had a good look at a painting of a motorcycle, because it was the only clue he had. So when
-                somebody finally asks who made it, she wants to know too.
+                Two minutes later she's still there. The only clue he has is a painting of a motorcycle, so when somebody finally
+                asks who made it, <span className="font-semibold text-white">she wants to know too.</span>
               </p>
             </Scene>
           </div>
-          <p className="mt-20 md:mt-24 text-center text-[34px] md:text-[52px] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
+          <p className="mt-14 md:mt-20 text-center text-[34px] md:text-[52px] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
             That answer is <span className="text-brand-cyan whitespace-nowrap">the ad.</span>
           </p>
+          <div className="mt-8 text-center"><Cta /></div>
         </Section>
 
-        <Section id="film">
-          <SectionHeader
-            kicker="The film"
-            title="Here's what she was watching."
-            lead="“Helmet Hair” is two minutes long and sells Motor Portraits, one of my own stores, which puts people's cars and motorcycles on canvas. Nobody in it exists. Turn the sound on."
-          />
-          <Film />
-        </Section>
-
-        <Section id="outcomes" band>
+        <Section id="outcomes">
           <SectionHeader kicker="What you get out of it" title="What a story does for what you sell." />
           <div className="mt-14 grid md:grid-cols-5 gap-7">
             <Tile
@@ -499,21 +488,6 @@ const DramaAds = () => {
             </Tile>
             <Tile
               className="md:col-span-2"
-              title="You're the odd one out in the feed."
-              body="Everyone around you has a product photo and a discount. You have a man holding up a swimsuit."
-            >
-              <div className="grid grid-cols-3 gap-2 max-w-[250px] w-full mx-auto">
-                {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) =>
-                  i === 4 ? (
-                    <img key={i} src={o1} alt="" loading="lazy" className="h-full w-full object-cover rounded-md ring-2 ring-brand-cyan" />
-                  ) : (
-                    <PlainAd key={i} small />
-                  ),
-                )}
-              </div>
-            </Tile>
-            <Tile
-              className="md:col-span-2"
               title="All you say is yes or no."
               body="Send a link to the product. I write it, cast it, film it and cut it, and you see every shot as a still before I film."
             >
@@ -527,18 +501,18 @@ const DramaAds = () => {
               </div>
             </Tile>
             <Tile
-              className="md:col-span-3"
+              className="md:col-span-5"
               title="One film keeps giving you new ads."
               body="The first seconds decide who stays, so every film comes with more than one beginning. When people have seen it too often, the same story comes back with a new cast, or as a cartoon."
             >
-              <div className="w-full flex items-center gap-2 sm:gap-3" aria-hidden="true">
+              <div className="w-full max-w-[640px] mx-auto flex items-center gap-2 sm:gap-3" aria-hidden="true">
                 <div className="grid grid-cols-5 gap-1.5 sm:gap-2 flex-1">
                   {openings.map((o) => (
                     <img key={o.label} src={o.img} alt="" loading="lazy" className="w-full aspect-[9/16] object-cover rounded-md border border-brand-cyan" />
                   ))}
                 </div>
                 <Plus className="h-5 w-5 flex-none text-muted-foreground" />
-                <div className="relative w-[26%]">
+                <div className="relative w-[20%]">
                   <img src={f1989} alt="" loading="lazy" className="w-full aspect-[9/16] object-cover rounded-md border border-border" />
                   <span className="absolute inset-x-0 bottom-2 text-center text-[12px] font-semibold text-white [text-shadow:0_1px_3px_#000]">The film</span>
                 </div>
@@ -547,7 +521,7 @@ const DramaAds = () => {
           </div>
         </Section>
 
-        <Section id="live">
+        <Section id="live" band>
           <SectionHeader
             kicker="Already running"
             title="A face cream's most-shown ad is almost seven minutes long."
@@ -606,72 +580,71 @@ const DramaAds = () => {
           </figure>
         </Section>
 
-        <Section id="kinds" band>
+        <Section id="how">
+          <SectionHeader kicker="How it works" title="About three weeks, and most of it is my work." />
+          <ol className="relative mt-16 grid md:grid-cols-4 gap-x-8 gap-y-9">
+            <span aria-hidden="true" className="absolute bg-brand-edge left-[5px] top-2 bottom-8 w-px md:left-0 md:right-0 md:top-[5px] md:bottom-auto md:w-auto md:h-px" />
+            {steps.map((s, i) => (
+              <li key={s.title} className="relative pl-8 md:pl-0 md:pt-8">
+                <span aria-hidden="true" className={`absolute left-0 top-1.5 md:top-0 h-[11px] w-[11px] rounded-full border-2 border-brand-cyan ${i === steps.length - 1 ? "bg-brand-cyan" : "bg-background"}`} />
+                <h3 className="text-[19px]">{s.title}</h3>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-foreground">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </Section>
+
+        <Section id="pricing" band>
           <SectionHeader
-            kicker="Kinds of film"
-            title="Eight things people already watch for fun."
-            lead="Your ad borrows one of them. If you have something else in mind, a nature documentary or a job interview gone wrong, that works too."
+            kicker="Prices"
+            title="Start with one film for €290."
+            lead="AI video studios publish $900 to $3,000 for one minute. Every film here comes with five story ideas, the script, the cast and their voices, a still for every shot, ad texts and full rights."
           />
-          <ul className="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-10">
-            {kinds.map((k) => (
-              <li key={k.title}>
-                {k.img ? <Frame src={k.img} alt="" ratio="aspect-[4/5]" /> : <Chat />}
-                <h3 className="mt-4 text-[16px] sm:text-[17px] leading-snug">{k.title}</h3>
-                <p className="mt-1 text-[14px] sm:text-[15px] leading-snug text-foreground">{k.body}</p>
+          <ul className="mt-14 grid md:grid-cols-2 gap-7">
+            {plans.map((p) => (
+              <li key={p.name} className={`panel bg-background p-6 lg:p-8 flex flex-col ${p.tag ? "border-t-2 border-t-brand-cyan" : ""}`}>
+                <h3 className="text-xl">
+                  {p.name}
+                  {p.tag && <span className="tag ml-3 -mt-1">{p.tag}</span>}
+                </h3>
+                <p className="mt-4 text-[15px] text-muted-foreground">
+                  <span className="text-[44px] font-extrabold text-white tracking-[-0.03em] mr-2">{p.price}</span>
+                  {p.per}
+                </p>
+                <p className="mt-3 text-[15px] leading-relaxed text-foreground">{p.body}</p>
+                <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <span className="flex-none text-[15px] font-semibold text-white">{p.videos} videos</span>
+                  <span className="flex gap-[3px]" aria-hidden="true">
+                    {Array.from({ length: p.videos }, (_, i) => (
+                      <span key={i} className={`rounded-[2px] bg-brand-cyan w-[7px] ${i % 2 ? "h-[9px]" : "h-[13px]"}`} />
+                    ))}
+                  </span>
+                </div>
+                <p className="mt-3 mb-8 text-[14px] leading-relaxed text-muted-foreground">{p.more}</p>
+                <Cta className={`${p.tag ? "btn-primary" : "btn-secondary"} mt-auto w-full`} />
               </li>
             ))}
           </ul>
-        </Section>
-
-        <Section id="animated">
-          <SectionHeader
-            kicker="Animated films"
-            title="Or let cartoon characters have the argument."
-            lead="A dog can accuse people of things an actor can't. Same kind of story, in whichever look suits your brand, at the same price."
-          />
-          <Rail label="Six animated looks" noun="look" className="mt-14">
-            {animated.map((a) => (
-              <figure key={a.line}>
-                <Frame src={a.img} alt={`${a.style}. ${a.what}`} />
-                <figcaption className="mt-4">
-                  <span className="num">{a.style}</span>
-                  <p className="mt-2 text-[15px] font-semibold text-white">“{a.line}”</p>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-foreground">{a.what}</p>
-                  <p className="mt-1.5 text-[13px] text-muted-foreground">Could sell: {a.sells}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </Rail>
-          <p className="mt-8 text-center text-sm text-muted-foreground">I made these six frames for this page, to show the looks.</p>
-        </Section>
-
-        <Section id="included" band>
-          <SectionHeader
-            kicker="In your folder"
-            title="One story, twelve videos ready to run."
-            lead="This is the six-minute film. Five beginnings and a 60-second cut, each in the two sizes Facebook and Instagram want."
-          />
-          <div className="mt-14 max-w-[860px] mx-auto" aria-hidden="true">
-            {[
-              ["aspect-[9/16]", "Reels and Stories"],
-              ["aspect-[4/5]", "The feed"],
-            ].map(([ratio, label], row) => (
-              <div key={label} className={row ? "mt-6" : ""}>
-                <div className="grid grid-cols-6 gap-1.5 sm:gap-3">
-                  {[...openings.map((o) => o.img), f1989].map((img, i) => (
-                    <div key={i} className="relative">
-                      <img src={img} alt="" loading="lazy" className={`w-full ${ratio} object-cover rounded-md border border-border`} />
-                      {i === 5 && <span className="absolute top-1 right-1 sm:top-2 sm:right-2 rounded-sm bg-brand-cyan px-1 sm:px-1.5 text-[10px] sm:text-[12px] font-semibold text-background">60 s</span>}
-                    </div>
-                  ))}
-                </div>
-                <p className="mt-2.5 text-[13px] text-muted-foreground">{label}</p>
-              </div>
-            ))}
+          <div id="hooks" className="panel bg-background mt-7 p-6 lg:p-7 flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
+            <div className="flex-1">
+              <span className="num">Add to any film</span>
+              <h3 className="text-xl mt-3">Five more openings</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-foreground">
+                The first seconds decide who stays. You get five new ones, written, filmed and cut onto your film in both
+                sizes: 10 more videos to test. Add them when you order, or later, once you know which film works.
+              </p>
+            </div>
+            <div className="md:w-[220px] flex-none">
+              <p className="text-[15px] text-muted-foreground">
+                <span className="text-[36px] font-extrabold text-white tracking-[-0.03em] mr-2">€149</span>
+                per film
+              </p>
+              <Cta className="btn-secondary mt-4 w-full" />
+            </div>
           </div>
           <div className="mt-14 grid md:grid-cols-2 gap-x-14 gap-y-6 max-w-[860px] mx-auto text-[17px] leading-relaxed text-foreground">
             <p>
-              You also get what it takes to run them: ad texts and headlines, ten stills for image ads, and a plan for what to test
+              The six-minute film also comes with what it takes to run it: ad texts and headlines, ten stills for image ads, and a plan for what to test
               first, on what budget, and when to switch an ad off. Two weeks in we look at your numbers together.
             </p>
             <p>
@@ -701,114 +674,44 @@ const DramaAds = () => {
               ))}
             </div>
           </details>
-        </Section>
-
-        <Section id="checks">
-          <SectionHeader
-            kicker="Quality"
-            title="Where AI films give themselves away."
-            lead="“Helmet Hair” took seven versions. These are the things I film again until they're right."
-          />
-          <div className="mt-14 grid md:grid-cols-[1fr_320px_1fr] items-center gap-10">
-            <div className="hidden md:block relative self-stretch text-right">
-              {pins.filter((p) => p.side === "left").map((p) => (
-                <div key={p.title} className="absolute inset-x-0 -mt-2.5" style={{ top: p.y }}><Pin p={p} /></div>
-              ))}
-            </div>
-            <div className="relative max-w-[320px] mx-auto w-full">
-              <Frame src={fClue} alt="Walt on his porch, holding the painting of a motorcycle" />
-              {pins.map((p) => (
-                <span
-                  key={p.title}
-                  aria-hidden="true"
-                  className={`absolute flex items-center ${p.side === "right" ? "flex-row" : "flex-row-reverse"}`}
-                  style={p.side === "left" ? { right: `calc(100% - ${p.x})`, top: p.y, left: -28 } : { left: p.x, top: p.y, right: -28 }}
-                >
-                  <span className="h-3 w-3 flex-none rounded-full bg-brand-cyan ring-4 ring-background/60" />
-                  <span className="hidden md:block h-px flex-1 bg-brand-cyan" />
-                </span>
-              ))}
-            </div>
-            <div className="hidden md:block relative self-stretch">
-              {pins.filter((p) => p.side === "right").map((p) => (
-                <div key={p.title} className="absolute inset-x-0 -mt-2.5" style={{ top: p.y }}><Pin p={p} /></div>
-              ))}
-            </div>
-            <div className="md:hidden grid gap-6">{pins.map((p) => <Pin key={p.title} p={p} />)}</div>
-          </div>
-        </Section>
-
-        <Section id="how">
-          <SectionHeader kicker="How it works" title="About three weeks, and most of it is my work." />
-          <ol className="relative mt-16 grid md:grid-cols-4 gap-x-8 gap-y-9">
-            <span aria-hidden="true" className="absolute bg-brand-edge left-[5px] top-2 bottom-8 w-px md:left-0 md:right-0 md:top-[5px] md:bottom-auto md:w-auto md:h-px" />
-            {steps.map((s, i) => (
-              <li key={s.title} className="relative pl-8 md:pl-0 md:pt-8">
-                <span aria-hidden="true" className={`absolute left-0 top-1.5 md:top-0 h-[11px] w-[11px] rounded-full border-2 border-brand-cyan ${i === steps.length - 1 ? "bg-brand-cyan" : "bg-background"}`} />
-                <h3 className="text-[19px]">{s.title}</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-foreground">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </Section>
-
-        <Section id="pricing" band>
-          <SectionHeader
-            kicker="Prices"
-            title="Start with one film for €290."
-            lead="AI video studios publish $900 to $3,000 for one minute. Every film here comes with five story ideas, the script, the cast and their voices, a still for every shot, ad texts and full rights."
-          />
-          <ul className="mt-14 grid md:grid-cols-2 gap-7">
-            {plans.map((p) => (
-              <li key={p.name} className={`panel bg-background p-6 lg:p-8 flex flex-col ${p.featured ? "border-t-2 border-t-brand-cyan" : ""}`}>
-                <h3 className="text-xl">
-                  {p.name}
-                  {p.tag && <span className="tag ml-3 -mt-1">{p.tag}</span>}
-                </h3>
-                <p className="mt-4 text-[15px] text-muted-foreground">
-                  <span className="text-[44px] font-extrabold text-white tracking-[-0.03em] mr-2">{p.price}</span>
-                  {p.per}
-                </p>
-                <p className="mt-3 text-[15px] leading-relaxed text-foreground">{p.body}</p>
-                <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <span className="flex-none text-[15px] font-semibold text-white">{p.videos} videos</span>
-                  <span className="flex gap-[3px]" aria-hidden="true">
-                    {Array.from({ length: p.videos }, (_, i) => (
-                      <span key={i} className={`rounded-[2px] bg-brand-cyan w-[7px] ${i % 2 ? "h-[9px]" : "h-[13px]"}`} />
-                    ))}
-                  </span>
-                </div>
-                <p className="mt-3 mb-8 text-[14px] leading-relaxed text-muted-foreground">{p.more}</p>
-                <button onClick={toContact} className={`${p.featured ? "btn-primary" : "btn-secondary"} mt-auto w-full`}>
-                  Tell me what you sell
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div id="hooks" className="panel bg-background mt-7 p-6 lg:p-7 flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
-            <div className="flex-1">
-              <span className="num">Add to any film</span>
-              <h3 className="text-xl mt-3">Five more openings</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-foreground">
-                The first seconds decide who stays. You get five new ones, written, filmed and cut onto your film in both
-                sizes: 10 more videos to test. Add them when you order, or later, once you know which film works.
-              </p>
-            </div>
-            <div className="md:w-[220px] flex-none">
-              <p className="text-[15px] text-muted-foreground">
-                <span className="text-[36px] font-extrabold text-white tracking-[-0.03em] mr-2">€149</span>
-                per film
-              </p>
-              <button onClick={toContact} className="btn-secondary mt-4 w-full">Add five openings</button>
-            </div>
-          </div>
           <p className="mt-8 text-center text-sm text-muted-foreground max-w-[640px] mx-auto">
             AI generation costs are included. Ad spend is yours. You get two rounds of changes on
             the script and stills before I film, and one on the finished cut.
           </p>
         </Section>
 
-        <Section id="me">
+        <Section id="kinds">
+          <SectionHeader
+            kicker="Pick a story"
+            title="Your ad borrows something people already watch for fun."
+          />
+          <div className="mt-14">
+            <Row label="Kinds of film" cols="md:grid-cols-4 md:gap-y-10">
+              {kinds.map((k) => (
+                <li key={k.title}>
+                  {k.img ? <Frame src={k.img} alt="" ratio="aspect-[4/5]" /> : <Chat />}
+                  <h3 className="mt-4 text-[17px] leading-snug">{k.title}</h3>
+                  <p className="mt-1 text-[15px] leading-snug text-foreground">{k.body}</p>
+                </li>
+              ))}
+            </Row>
+          </div>
+          <h3 className="mt-16 text-center text-[24px] md:text-[28px]">Or let cartoon characters have the argument, at the same price.</h3>
+          <div className="mt-8">
+            <Row label="Six animated looks" cols="md:grid-cols-6 md:gap-4">
+              {animated.map((a) => (
+                <li key={a.line}>
+                  <Frame src={a.img} alt={`${a.style}. ${a.what}`} />
+                  <p className="mt-3 text-[15px] md:text-[14px] font-semibold leading-snug text-white">“{a.line}”</p>
+                  <p className="mt-1.5 text-[13px] text-muted-foreground">{a.style}. Could sell {a.sells}.</p>
+                </li>
+              ))}
+            </Row>
+          </div>
+          <p className="mt-8 text-center text-sm text-muted-foreground">I made the cartoon frames for this page, to show the looks.</p>
+        </Section>
+
+        <Section id="me" band>
           <div className="grid md:grid-cols-[220px_1fr] items-center gap-10 md:gap-14 max-w-[860px] mx-auto">
             <img src={portrait} alt="Rihards Zeila" width={220} height={220} loading="lazy" className="h-[180px] w-[180px] md:h-[220px] md:w-[220px] mx-auto rounded-full border-[3px] border-brand-cyan object-cover" />
             <div>
@@ -838,19 +741,10 @@ const DramaAds = () => {
 
         <ContactForm
           type="drama-ads"
-          intro="A link to the product is enough to start. I reply within two business days."
-          placeholder="What do you sell, who buys it, and what do your ads look like today?"
-          band={
-            <CtaBand
-              kicker="Next step"
-              title="What do you sell?"
-              lead="Send me the link. I'll tell you whether a story would sell it and what I would open on. If a plain short ad would do better, I'll tell you that instead."
-            >
-              <button onClick={() => document.getElementById("name")?.focus()} className="btn-primary">
-                Write to me
-              </button>
-            </CtaBand>
-          }
+          short
+          title="What do you sell?"
+          intro="Send me the link. I'll tell you whether a story would sell it and what I would open on. If a plain short ad would do better, I'll tell you that instead."
+          placeholder="A link to the product, and a line about who buys it"
         />
       </main>
       <Footer />
