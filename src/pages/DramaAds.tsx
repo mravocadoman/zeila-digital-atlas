@@ -329,7 +329,7 @@ const Hero = () => {
             <a href="#pricing" className="more">From €290 a film</a>
           </div>
           <p className="mt-6 text-[15px] leading-relaxed text-muted-foreground text-balance max-w-[460px] mx-auto md:mx-0">
-            I write you five stories for your product, and you pick the one I film.
+            I write you five stories for your product, you pick one, and the film is ready in under a week.
           </p>
         </div>
         <div className="relative w-full max-w-[300px] md:max-w-none mx-auto">
@@ -581,7 +581,7 @@ const DramaAds = () => {
         </Section>
 
         <Section id="how">
-          <SectionHeader kicker="How it works" title="About three weeks, and most of it is my work." />
+          <SectionHeader kicker="How it works" title="Your film is ready in under a week." />
           <ol className="relative mt-16 grid md:grid-cols-4 gap-x-8 gap-y-9">
             <span aria-hidden="true" className="absolute bg-brand-edge left-[5px] top-2 bottom-8 w-px md:left-0 md:right-0 md:top-[5px] md:bottom-auto md:w-auto md:h-px" />
             {steps.map((s, i) => (

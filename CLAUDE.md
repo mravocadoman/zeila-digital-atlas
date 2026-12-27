@@ -45,6 +45,7 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   - Copy, prices and counts are in `pages/DramaAds.tsx`, preview tags in `vite.config.ts`, the picture is `public/og/drama-ads.jpg`.
   - "Helmet Hair" is the finished film for Motor Portraits (version seven). The web copies are in `public/video/drama/` (the film at 720p,
     five silent openings); the masters are in his Documents. `LoopClip` plays the silent ones only while they are on screen.
+  - Delivery is "under a week" (his word, 27 December; it was three weeks).
   - **No "you pay nothing" promise** and no guarantee of results (he took it off on 27 December: the product itself may be the problem).
   - No results are claimed until an ad has produced some. The `animated` and `kinds` pictures were drawn for the page (no client, no
     film); never name a film studio beside them. The `live` chart is a dated snapshot of Koriderm's Ad Library page (27 Dec 2026):
