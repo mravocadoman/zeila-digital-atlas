@@ -29,6 +29,13 @@ const blogPreviews = (): Plugin => ({
       url: `${SITE}/blog`,
       image: `${SITE}/og/blog.jpg`,
     });
+    // The AI drama ads offer. Keep the words in step with src/pages/DramaAds.tsx.
+    write("drama-ads", {
+      title: "AI drama ads from €490 | Rihards Zeila",
+      description: "Comedy and drama films of one to six minutes that sell your product, made with AI from script to final cut, with up to five openings to test.",
+      url: `${SITE}/drama-ads`,
+      image: `${SITE}/og/drama-ads.jpg`,
+    });
     for (const file of readdirSync(src).filter((f) => f.endsWith(".md"))) {
       const a = parseArticle(file.slice(0, -3), readFileSync(path.join(src, file), "utf8"));
       write(`blog/${a.slug}`, {

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,7 +9,15 @@ import { postForm } from "@/lib/api";
 import { Mail, Phone, MapPin, Linkedin, Instagram, Facebook } from "lucide-react";
 import { FaTiktok } from "react-icons/fa";
 
-const ContactForm = () => {
+/** A page with its own offer (/drama-ads) passes its band, a fixed inquiry type and its own prompts. */
+type ContactFormProps = { band?: ReactNode; type?: string; intro?: string; placeholder?: string };
+
+const ContactForm = ({
+  band,
+  type: fixedType = "",
+  intro = "Tell me about the account and where it’s stuck. I reply within two business days.",
+  placeholder = "Where does your week go, and what is stuck?",
+}: ContactFormProps) => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Spam traps. Bots fill every field they find and submit instantly; people
@@ -19,7 +27,7 @@ const ContactForm = () => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    type: "",
+    type: fixedType,
     message: "",
     source: "",
     spend: ""
@@ -37,7 +45,7 @@ const ContactForm = () => {
         title: "Message sent",
         description: "Thanks. I'll reply within two business days."
       });
-      setFormData({ name: "", email: "", type: "", message: "", source: "", spend: "" });
+      setFormData({ name: "", email: "", type: fixedType, message: "", source: "", spend: "" });
       setBotField("");
       mountedAt.current = Date.now();
       return;
@@ -75,7 +83,7 @@ const ContactForm = () => {
         description: "Thanks. I'll reply within two business days."
       });
 
-      setFormData({ name: "", email: "", type: "", message: "", source: "", spend: "" });
+      setFormData({ name: "", email: "", type: fixedType, message: "", source: "", spend: "" });
     } catch (error) {
       console.error("Error sending email:", error);
       toast({
@@ -95,15 +103,17 @@ const ContactForm = () => {
   /* The close: the band asks for the call, the form below takes anything else. */
   return (
     <section id="contact" className="container section">
-      <CtaBand
-        kicker="Next step"
-        title="Show me one week of your marketing."
-        lead="You can keep checking the numbers by hand and find the losing campaign next week. Or one automation can do it every morning from next week, and your team owns it. Thirty minutes. If it would not pay for itself, I say so on the call."
-      >
-        <Link to="/apply?from=band" className="btn-primary">
-          Book a 30-minute call
-        </Link>
-      </CtaBand>
+      {band ?? (
+        <CtaBand
+          kicker="Next step"
+          title="Show me one week of your marketing."
+          lead="You can keep checking the numbers by hand and find the losing campaign next week. Or one automation can do it every morning from next week, and your team owns it. Thirty minutes. If it would not pay for itself, I say so on the call."
+        >
+          <Link to="/apply?from=band" className="btn-primary">
+            Book a 30-minute call
+          </Link>
+        </CtaBand>
+      )}
 
       <div className="mt-14 grid lg:grid-cols-[1fr_1.6fr] gap-7">
         <div className="panel p-6 lg:p-8">
@@ -144,7 +154,7 @@ const ContactForm = () => {
         <div className="panel p-6 lg:p-8">
           <h3 className="text-xl mb-1">Or send a message</h3>
           <p className="text-sm text-muted-foreground mb-6">
-            Tell me about the account and where it’s stuck. I reply within two business days.
+            {intro}
           </p>
             <form onSubmit={handleSubmit} className="space-y-4 lg:space-y-5">
               {/* Honeypot. Positioned off-screen rather than display:none, which
@@ -205,22 +215,24 @@ const ContactForm = () => {
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="type" className={label}>
-                  {"What it's about"}
-                </label>
-                <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
-                  <SelectTrigger className={field} id="type">
-                    <SelectValue placeholder={"What are you after?"} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="project">{"Consulting project"}</SelectItem>
-                    <SelectItem value="corporate-training">{"Team training / workshop"}</SelectItem>
-                    <SelectItem value="speaking">{"Speaking engagement"}</SelectItem>
-                    <SelectItem value="other">{"Something else"}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              {!fixedType && (
+                <div>
+                  <label htmlFor="type" className={label}>
+                    {"What it's about"}
+                  </label>
+                  <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
+                    <SelectTrigger className={field} id="type">
+                      <SelectValue placeholder={"What are you after?"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="project">{"Consulting project"}</SelectItem>
+                      <SelectItem value="corporate-training">{"Team training / workshop"}</SelectItem>
+                      <SelectItem value="speaking">{"Speaking engagement"}</SelectItem>
+                      <SelectItem value="other">{"Something else"}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
@@ -269,7 +281,7 @@ const ContactForm = () => {
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   className={`${field} min-h-[120px]`}
-                  placeholder={"Where does your week go, and what is stuck?"}
+                  placeholder={placeholder}
                   required
                 />
               </div>

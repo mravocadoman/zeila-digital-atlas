@@ -35,6 +35,13 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   universities and EU programmes. Has its own `.wwm-*` token scope and injects its own
   fonts (Fraunces / Inter Tight / JetBrains Mono) in a `useEffect`. **Deliberately not
   restyled** to match the homepage — it targets a different buyer.
+- `/drama-ads` (added 2026-12-27): the offer for AI drama ads, 1 to 6 minute story films made from script to finished files
+  (EUR 490 / 1,490 / 2,490 / 3,900 a month, five more openings for any film EUR 149, set under the published rates of AI video studios). Prices, counts and promises live at
+  the top of `pages/DramaAds.tsx`; its preview tags are in `vite.config.ts`, its picture is `public/og/drama-ads.jpg`. The
+  frames are the storyboard of "Helmet Hair", made for Motor Portraits. The six
+  `animated` frames were drawn for the page as style samples (no client, no film); never name a film studio beside them. No results are claimed until an ad has produced some.
+  The `live` chart is a dated snapshot of Koriderm's Ad Library page (27 Dec 2026): re-read it and change the date together.
+  Its form is `ContactForm` with `type="drama-ads"` (in `RZ_TYPES`), because `/apply` turns away anyone under EUR 10K a month.
 - `/retreats` — added 2026-10-14, rebuilt four times that day. The outreach page sent to
   yoga and retreat centres: "The Season Residency", a marketer on site for a season, paid in
   a room and the practice. **Unlisted on purpose**: noindex, not in the nav or sitemap,

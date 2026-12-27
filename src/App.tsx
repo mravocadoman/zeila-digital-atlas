@@ -15,6 +15,7 @@ const Builds = lazy(() => import("./pages/Builds"));
 const BuildProject = lazy(() => import("./pages/BuildProject"));
 const Newsletter = lazy(() => import("./pages/Newsletter"));
 const Apply = lazy(() => import("./pages/Apply"));
+const DramaAds = lazy(() => import("./pages/DramaAds"));
 import NotFound from "./pages/NotFound";
 
 /** /lv/about -> /about, /lv -> /, keeping any #section. .htaccess does the same with a 301. */
@@ -45,6 +46,7 @@ const App = () => (
           <Route path="/builds/:slug" element={<BuildProject />} />
           <Route path="/newsletter" element={<Newsletter />} />
           <Route path="/apply" element={<Apply />} />
+          <Route path="/drama-ads" element={<DramaAds />} />
           {/* The Latvian mirror is gone (2026-11-21); old /lv links land on the English page */}
           <Route path="/lv/*" element={<FromLatvian />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
