@@ -19,7 +19,7 @@ const DramaBand = () => (
         <h2 className="mt-5 text-[28px] md:text-[36px] leading-[1.12]">AI drama ads: your product inside a story people want to finish.</h2>
         <p className="mt-4 text-foreground">
           An old man calls in a TV crew because his wife says she's at water aerobics and he's holding her swimsuit. Two
-          minutes later you know exactly what the shop sells. I write, cast and film stories like that with AI, from €290.
+          minutes later you know exactly what the shop sells. I write, cast and film stories like that with AI, from €345.
         </p>
         <Link to="/drama-ads" className="btn-primary mt-7">See AI drama ads</Link>
       </div>

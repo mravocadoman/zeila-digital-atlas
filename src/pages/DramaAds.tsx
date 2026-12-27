@@ -153,7 +153,7 @@ const steps = [
 const plans = [
   {
     name: "One minute",
-    price: "€290",
+    price: "€345",
     per: "per film",
     videos: 4,
     body: "One scene, two people, one twist. The cheapest way to find out whether a story sells your product.",
@@ -326,7 +326,7 @@ const Hero = () => {
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-3">
             <Cta />
-            <a href="#pricing" className="more">From €290 a film</a>
+            <a href="#pricing" className="more">From €345 a film</a>
           </div>
           <p className="mt-6 text-[15px] leading-relaxed text-muted-foreground text-balance max-w-[460px] mx-auto md:mx-0">
             I write you five stories for your product, you pick one, and the film is ready in under a week.
@@ -383,7 +383,7 @@ const Hero = () => {
 
 const DramaAds = () => {
   usePageMeta(
-    "AI drama ads from €290 | Rihards Zeila",
+    "AI drama ads from €345 | Rihards Zeila",
     "I write, cast and film a short comedy or drama with AI, and your product turns up when the story needs it. One to six minutes, done for you.",
   );
   useEffect(() => {
@@ -597,7 +597,7 @@ const DramaAds = () => {
         <Section id="pricing" band>
           <SectionHeader
             kicker="Prices"
-            title="Start with one film for €290."
+            title="Start with one film for €345."
             lead="AI video studios publish $900 to $3,000 for one minute. Every film here comes with five story ideas, the script, the cast and their voices, a still for every shot, ad texts and full rights."
           />
           <ul className="mt-14 grid md:grid-cols-2 gap-7">
