@@ -35,13 +35,18 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   universities and EU programmes. Has its own `.wwm-*` token scope and injects its own
   fonts (Fraunces / Inter Tight / JetBrains Mono) in a `useEffect`. **Deliberately not
   restyled** to match the homepage — it targets a different buyer.
-- `/drama-ads` (added 2026-12-27): the offer for AI drama ads, 1 to 6 minute story films made from script to finished files
-  (EUR 490 / 1,490 / 2,490 / 3,900 a month, five more openings for any film EUR 149, set under the published rates of AI video studios). Prices, counts and promises live at
-  the top of `pages/DramaAds.tsx`; its preview tags are in `vite.config.ts`, its picture is `public/og/drama-ads.jpg`. The
-  frames are the storyboard of "Helmet Hair", made for Motor Portraits. The six
-  `animated` frames were drawn for the page as style samples (no client, no film); never name a film studio beside them. No results are claimed until an ad has produced some.
-  The `live` chart is a dated snapshot of Koriderm's Ad Library page (27 Dec 2026): re-read it and change the date together.
-  Its form is `ContactForm` with `type="drama-ads"` (in `RZ_TYPES`), because `/apply` turns away anyone under EUR 10K a month.
+- `/drama-ads` (added 2026-12-27, rebuilt the same day): the offer for AI drama ads, 1 to 6 minute films made from script to finished
+  files (EUR 490 / 1,490 / 2,490 / 3,900 a month, five more openings for any film EUR 149, set under the published rates of AI video
+  studios). It reads as a sales page with a story: why, the film, what the buyer gets out of it, proof, kinds, folder, checks, prices.
+  His notes: start with why, and no walls of numbered or bulleted text, so pictures carry it and the full list is folded.
+  - Copy, prices and counts are in `pages/DramaAds.tsx`, preview tags in `vite.config.ts`, the picture is `public/og/drama-ads.jpg`.
+  - "Helmet Hair" is the finished film for Motor Portraits (version six). The web copies are in `public/video/drama/` (the film at 720p,
+    five silent openings); the masters are in his Documents. `LoopClip` plays the silent ones only while they are on screen.
+  - No results are claimed until an ad has produced some. The `animated` and `kinds` pictures were drawn for the page (no client, no
+    film); never name a film studio beside them. The `live` chart is a dated snapshot of Koriderm's Ad Library page (27 Dec 2026):
+    re-read it and change the date together.
+  - The way in is `DramaBand` on the homepage, after the five offers. The form is `ContactForm` with `type="drama-ads"` (in `RZ_TYPES`),
+    because `/apply` turns away anyone under EUR 10K a month.
 - `/retreats` — added 2026-10-14, rebuilt four times that day. The outreach page sent to
   yoga and retreat centres: "The Season Residency", a marketer on site for a season, paid in
   a room and the practice. **Unlisted on purpose**: noindex, not in the nav or sitemap,

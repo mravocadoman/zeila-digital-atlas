@@ -32,7 +32,7 @@ const blogPreviews = (): Plugin => ({
     // The AI drama ads offer. Keep the words in step with src/pages/DramaAds.tsx.
     write("drama-ads", {
       title: "AI drama ads from €490 | Rihards Zeila",
-      description: "Comedy and drama films of one to six minutes that sell your product, made with AI from script to final cut, with up to five openings to test.",
+      description: "I write, cast and film a short comedy or drama with AI, and your product turns up when the story needs it. One to six minutes, done for you.",
       url: `${SITE}/drama-ads`,
       image: `${SITE}/og/drama-ads.jpg`,
     });

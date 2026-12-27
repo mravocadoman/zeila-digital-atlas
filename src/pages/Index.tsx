@@ -6,6 +6,7 @@ import Hero from "@/components/Hero";
 import ProofStrip from "@/components/ProofStrip";
 import WhoFor from "@/components/WhoFor";
 import Engagements from "@/components/Engagements";
+import DramaBand from "@/components/DramaBand";
 import CaseStudies from "@/components/CaseStudies";
 import Process from "@/components/Process";
 import TeachingEdge from "@/components/TeachingEdge";
@@ -45,6 +46,7 @@ const Index = () => {
           <BuildingNow />
         </Suspense>
         <Engagements />
+        <DramaBand />
         <CaseStudies />
         <Process />
         <TeachingEdge />
