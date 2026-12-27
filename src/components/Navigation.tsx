@@ -9,6 +9,7 @@ const anchors = [
   { label: "Process", id: "process" },
 ];
 const pages = [
+  { label: "AI drama ads", to: "/drama-ads" },
   { label: "Build log", to: "/builds" },
   { label: "Blog", to: "/blog" },
   { label: "About", to: "/about" },

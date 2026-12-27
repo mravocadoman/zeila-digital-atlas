@@ -145,7 +145,7 @@ const delivered: { icon: LucideIcon; title: string; items: [string, string][] }[
 
 const steps = [
   { title: "You send a link", body: "To the product, with a few photos and what you're not allowed to claim." },
-  { title: "You pick a story", body: "I write five. If none of them would sell it, I say so and it costs nothing." },
+  { title: "You pick a story", body: "I write five for your product, and you choose the one I film." },
   { title: "You see every shot", body: "The cast, the voices and a still for each shot, with two rounds of changes before I film." },
   { title: "You get the film", body: "One round of changes on the cut, then every file is yours." },
 ];
@@ -328,8 +328,8 @@ const Hero = () => {
             <Cta />
             <a href="#pricing" className="more">From €290 a film</a>
           </div>
-          <p className="mt-6 text-[15px] leading-relaxed text-muted-foreground max-w-[460px] mx-auto md:mx-0">
-            I write you five stories first. If none of them would sell your product, I say so and you pay nothing.
+          <p className="mt-6 text-[15px] leading-relaxed text-muted-foreground text-balance max-w-[460px] mx-auto md:mx-0">
+            I write you five stories for your product, and you pick the one I film.
           </p>
         </div>
         <div className="relative w-full max-w-[300px] md:max-w-none mx-auto">
@@ -715,11 +715,11 @@ const DramaAds = () => {
           <div className="grid md:grid-cols-[220px_1fr] items-center gap-10 md:gap-14 max-w-[860px] mx-auto">
             <img src={portrait} alt="Rihards Zeila" width={220} height={220} loading="lazy" className="h-[180px] w-[180px] md:h-[220px] md:w-[220px] mx-auto rounded-full border-[3px] border-brand-cyan object-cover" />
             <div>
-              <h2 className="text-[28px] md:text-[36px] leading-[1.12] text-center md:text-left">You work with me, and I pay for ads too.</h2>
+              <h2 className="text-[28px] md:text-[36px] leading-[1.12] text-center md:text-left">I've bought ads for 12 years. Now I film them too.</h2>
               <p className="mt-5 text-[17px] leading-relaxed text-foreground">
-                I'm Rihards. I've bought ads for 12 years, up to $5M a year, and taught it for five years on the Riga Business
-                School MBA. I also run my own online stores, and their ads come out of my own pocket. That's why I started making
-                these, and why the first one sells something of mine.
+                I'm Rihards. I've handled up to $5M a year in ads, and taught it for five years on the Riga Business School MBA.
+                I also run my own online stores and pay for their ads myself. That's how this started: the first film sells canvas
+                prints from one of them.
               </p>
             </div>
           </div>
