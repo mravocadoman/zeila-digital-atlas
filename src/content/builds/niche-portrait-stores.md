@@ -2,7 +2,7 @@
 title: Portrait stores in different niches
 type: project
 tags: [build-log]
-updated: 2026-12-25
+updated: 2026-12-27
 slug: niche-portrait-stores
 public: true
 status: live
@@ -26,7 +26,7 @@ The stores:
 - The space-saga store: six characters, each with its own choices, backgrounds and keepsake papers.
 - The wizard-school store: a film-style portrait at a school of magic, with a house and a role to choose.
 - A sports poster store: a kid, a dad or a player as a pro athlete on a magazine cover, rookie card or jersey banner.
-- The anime-ninja store: an anime ninja poster led by a single portrait, with a free ID card.
+- The anime-ninja store: an anime ninja poster where the buyer builds the ninja first, alone or in a squad of up to five, and picks one of six scenes, with a free ID card.
 
 A checkout audit on 6 December found that buyers inside the Facebook app were dropping off at the payment form, which led to the Shopify checkout in the log below.
 
@@ -52,7 +52,7 @@ A checkout audit on 6 December found that buyers inside the Facebook app were dr
 - Printing: print orders sent automatically to the print partner, with status updates, tracking on the order page, retries for orders that stall and an alert to the team in plain words.
 - Staff panel: an attention list, order cards that fit one screen, notes, revision requests, refunds that cannot be paid twice, shipping address fixes and messages to the customer.
 - Staff panel: a search by the Shopify order number the customer quotes, a "customer replied" flag, a metrics view, one login through the main store's staff panel, and assistants who can work every order but not the money pages.
-- Ad tools: a Video Studio that turns a still into an ad clip and makes ad pictures, carousels and videos with a voiceover, ad videos that open on the photo and the finished portrait, a whole ad made in one press, multi-scene story ads, a swipe file of competitors' live ads, a marketing plan per store with ads ready to make, new openings for a working video, talking videos filmed from an approved script, a spoken end card on every upright video, new ads modelled on one that sold, a connection to use it from a Claude chat, and an ads autopilot.
+- Ad tools: a Video Studio that turns a still into an ad clip and makes ad pictures, carousels and videos with a voiceover, ad videos that open on the photo and the finished portrait, a whole ad made in one press, multi-scene story ads, a swipe file of competitors' live ads, a marketing plan per store with ads ready to make, new openings for a working video, talking videos filmed from an approved script, a spoken end card on every upright video with the before photo beside the canvas, story films written with five openings, editing styles learned from several videos, new ads modelled on one that sold, a connection to use it from a Claude chat, and an ads autopilot.
 - Privacy: customer photos deleted after a set time, unfinished orders cleared after 90 days, and a way to erase a customer on request.
 
 ## Next
@@ -66,6 +66,9 @@ A checkout audit on 6 December found that buyers inside the Facebook app were dr
 - [ ] Rockstar song on a pressed CD or vinyl (a pressing service that takes new titles is still to be found)
 
 ## Log
+### 2026-12-27 · Story films, build your own ninja, and an easier photo step on Motor
+The ad studio can now write a story film, a short drama with five different openings. The script is read by a reader who knows nothing about it before anyone asks for filming, a rule learned on Helmet Hair, the first film made for Motor Portraits. It can also learn an editing style from several videos, and the end card now shows the before photo with an arrow to the canvas. On the anime-ninja store, buyers now build the ninja first and choose the poster after, can add up to five ninjas with names, and pick one of six scenes. Motor Portraits now asks for a photo of the vehicle alone, with a person as an optional extra, and each vehicle page's header moves through several vehicles from phone photo to canvas.
+
 ### 2026-12-25 · A simpler ad studio, talking clips that sound real, and one step less at checkout
 The ad studio now has three tabs, for ads, the plan and results, with one card per ad that says where it stands and one list for changing anything in it. It can also write new ads after one that sold. Scripts for talking videos are cut from an improvised conversation, both voices are heard together before filming, and the clip is then acted from that recording. Every upright video ends on the store's own card with the portrait on a canvas and a narrator's call to action. In the stores, the order steps now go straight to the payment page without an extra screen in between.
 

@@ -2,7 +2,7 @@
 title: Rihards Zeila personal site
 type: project
 tags: [build-log]
-updated: 2026-12-22
+updated: 2026-12-27
 slug: rihardszeila
 public: true
 status: live
@@ -19,6 +19,7 @@ The home of my consulting, teaching and speaking work. It started as a one-page 
 ## Features
 - A homepage built around one offer: who it is for, five ways to work together, case studies, a four-step process and a way to apply or book a strategy session.
 - Five ways to work together, from a single strategy session and one first helper up to a full AI marketing team, a monthly run-and-improve option with two published price levels, and team training.
+- A page for AI drama ads, short story films made from script to finished files, with a full film to watch and published prices.
 - Five case studies in a slider that shows three, two or one at a time depending on the screen, each with its headline number.
 - An FAQ that answers the questions people ask before they email: prices, what the AI is allowed to change, tools, languages and timing.
 - A blog of plain-language guides, each written so a non-developer can follow it, with a topic filter, a contents list in each article, a Copy button on every prompt and a correct preview when shared in a chat.
@@ -40,6 +41,9 @@ The home of my consulting, teaching and speaking work. It started as a one-page 
 - [ ] Published prices for the first helper and the full team build
 
 ## Log
+### 2026-12-27 · A new service: AI drama ads
+There is a new page for [AI drama ads](https://rihardszeila.com/drama-ads), short films of one to six minutes where the story comes first and the product can appear late. It opens on why a story holds people, then shows a finished film made for Motor Portraits, what the buyer gets out of it, the kinds of film on offer and published prices. The first version read too dry, so it was rebuilt the same day as a sales page with a story, the starting price came down, and the homepage now links to it.
+
 ### 2026-12-22 · A proper card when the site is shared
 When someone sends a link to the site in a chat or posts it, the preview now shows a card in the site's own black and cyan look, with a title and description that say I am an agentic marketer. Before, the shared link showed an older card that no longer matched the site.
 
