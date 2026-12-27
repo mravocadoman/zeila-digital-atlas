@@ -89,7 +89,7 @@ const Builds = () => {
         </header>
 
         <section className="container section" aria-labelledby="projects">
-          <SectionHeader id="projects" kicker="Projects" title="Projects with a public site" lead="Live first, then the most recently changed." />
+          <SectionHeader id="projects" kicker="Projects" title="Stores, sites and apps" lead="Live first, then the most recently changed." />
           <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-14">
             {sites.map((b) => (
               <SiteCard key={b.slug} b={b} />

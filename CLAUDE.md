@@ -131,6 +131,9 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
     hand-made abstract card that `--shots` skips, as the live site shows the real name) and `niche-portrait-stores`
     (every other brand, cover from motorportraits.art). They are public twins of the private vault logs
     `starfleet.md` and `portrait-stores.md`; new entries go in both, rewritten alias-only for the public one.
+  - The ad studio is a log of its own since 27 December 2026 (`ad-studio`, no `url`: never print its address, and never what an ad costs to
+    make, as /drama-ads sells them; the `new-ad.jpg` screenshot has the prices painted out). It lives in the store repo, so its front
+    matter has `paths`, and the sync counts only the changes that touched those files.
   - The homepage carries one section after Case studies, `components/builds/BuildingNow.tsx`: the three newest
     updates as the same screenshot cards the build log uses (`BuildCard` in `BuildParts.tsx`), lazy-loaded in its
     own chunk. Keep it to three.

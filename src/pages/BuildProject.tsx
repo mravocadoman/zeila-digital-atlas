@@ -57,7 +57,7 @@ const BuildProject = () => {
                   <a href={build.url || undefined} target="_blank" rel="noopener" className="block">
                     <img
                       src={`/builds/${build.slug}/home.jpg`}
-                      alt={`The ${build.title} home page`}
+                      alt={build.url ? `The ${build.title} home page` : build.title}
                       className="w-full h-auto rounded-[10px] border border-border bg-card"
                       width="1600"
                       height="1000"

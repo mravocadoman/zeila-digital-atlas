@@ -28,14 +28,15 @@ const meta = (raw) =>
   );
 
 // Commits per month across a project's folders; worktrees of one repo share hashes, so dedupe.
-const months = (repos) => {
+// `paths` counts only what touched those files, for a project that lives inside a bigger repo (the ad studio).
+const months = (repos, paths) => {
   const seen = new Set();
   const out = {};
   for (const r of repos) {
     const dir = r.startsWith("~/") ? path.join(HOME, r.slice(2)) : path.join(REPOS, r);
     let log = "";
     try {
-      log = execFileSync("git", ["-C", dir, "log", "--all", "--no-merges", "--format=%H %as"], { encoding: "utf8" });
+      log = execFileSync("git", ["-C", dir, "log", "--all", "--no-merges", "--format=%H %as", "--", ...paths], { encoding: "utf8" });
     } catch {
       continue; // not a git folder
     }
@@ -59,13 +60,14 @@ for (const file of fs.readdirSync(VAULT).filter((f) => f.endsWith(".md") && !f.s
   const slug = m.slug || file.slice(0, -3);
   const b = parseBuild(slug, raw); // throws on a malformed file
   // Check everything a visitor sees, not the local folder names.
-  const visible = raw.replace(/^(repos|repo):.*$/gm, "");
+  const visible = raw.replace(/^(repos|repo|paths):.*$/gm, "");
   const hit = visible.match(FORBIDDEN);
   if (hit) throw new Error(`${file}: "${hit[0]}" must not reach the public site`);
-  // The copy ships in the JS bundle, so the local folder names (repo, repos) stay behind.
-  fs.writeFileSync(path.join(OUT, `${slug}.md`), raw.replace(/^(repos|repo):.*\n/gm, ""));
+  // The copy ships in the JS bundle, so the local folder names (repo, repos, paths) stay behind.
+  fs.writeFileSync(path.join(OUT, `${slug}.md`), raw.replace(/^(repos|repo|paths):.*\n/gm, ""));
   kept.add(`${slug}.md`);
-  stats[slug] = { months: months((m.repos || "").split(",").map((s) => s.trim()).filter(Boolean)) };
+  const list = (v) => (v || "").split(",").map((s) => s.trim()).filter(Boolean);
+  stats[slug] = { months: months(list(m.repos), list(m.paths)) };
 
   // Hand-made covers: this site's 2025 vs today image, and the main portrait store's abstract card
   // (its live site shows the real store name, which stays private).
