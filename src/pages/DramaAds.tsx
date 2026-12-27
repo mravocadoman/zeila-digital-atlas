@@ -145,7 +145,7 @@ const delivered: { icon: LucideIcon; title: string; items: [string, string][] }[
 const steps = [
   { title: "You send a link", body: "To the product, with a few photos and what you're not allowed to claim." },
   { title: "You pick a story", body: "I write five. If none of them would sell it, I say so and it costs nothing." },
-  { title: "You see every shot", body: "The cast, the voices and a still for each shot. Change whatever you like." },
+  { title: "You see every shot", body: "The cast, the voices and a still for each shot, with two rounds of changes before I film." },
   { title: "You get the film", body: "One round of changes on the cut, then every file is yours." },
 ];
 
@@ -803,8 +803,8 @@ const DramaAds = () => {
             </div>
           </div>
           <p className="mt-8 text-center text-sm text-muted-foreground max-w-[640px] mx-auto">
-            AI generation costs are included. Ad spend is yours. Changes are free until you approve the stills, then there is
-            one round on the finished cut.
+            AI generation costs are included. Ad spend is yours. You get two rounds of changes on
+            the script and stills before I film, and one on the finished cut.
           </p>
         </Section>
 
