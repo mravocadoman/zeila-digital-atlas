@@ -40,7 +40,7 @@ import aFelt from "@/assets/drama/a-felt.webp";
  * The AI drama ads offer (Rihards, 2026-12-27). Rebuilt the same day as a sales page that opens on a story: why, what the
  * buyer gets out of it, the film itself, proof, then the offer. Pictures carry it: "too much numbered/bulleted text" was
  * his note, so the lists live folded in "Everything in the folder".
- * "Helmet Hair" is the finished film for Motor Portraits (version six, his yes on 2026-12-27; the clips are in
+ * "Helmet Hair" is the finished film for Motor Portraits (version seven, his yes on 2026-12-27; the clips are in
  * public/video/drama). It has not run as an ad, and the FAQ says so: add numbers only once an ad has produced them.
  * Prices are set under the published rates of AI video studios (December 2026: 1 minute $900 to $3,000, 3 minutes $2,700 to
  * $5,000, 6 minutes $5,400 to $8,000). The preview tags in vite.config.ts repeat the title and description.
@@ -58,7 +58,7 @@ const moments: { at: number; img: string; title: string; body: string }[] = [
   { at: 0, img: o1, title: "A question", body: "If the swimsuit is here, where is his wife?" },
   { at: 43, img: fParcel, title: "Your product, as a clue", body: "A parcel comes for her. He opens it to find out who she's seeing." },
   { at: 75, img: fWife, title: "The turn", body: "He came for the other man and got it completely wrong." },
-  { at: 92, img: f1989, title: "The part that stings", body: "She asked him for one in 1989. He laughed." },
+  { at: 91, img: f1989, title: "The part that stings", body: "She asked him for one in 1989. He laughed." },
   { at: 116, img: fOffer, title: "The offer", body: "Seven seconds, once somebody in the story has asked for it." },
 ];
 
@@ -79,7 +79,7 @@ const animated: { img: string; style: string; line: string; what: string; sells:
 const measured = [
   { name: "A supplement ad, 5:44 long", total: 344, product: 204, sell: 318, at: "3:24" },
   { name: "A hidden-camera ad, 4:08 long", total: 248, product: 132, sell: 223, at: "2:12" },
-  { name: "Helmet Hair, 2:03 long", total: 123, product: 46, sell: 116, at: "0:46" },
+  { name: "Helmet Hair, 2:02 long", total: 122, product: 46, sell: 116, at: "0:46" },
 ];
 
 const LONG = 180;
@@ -152,7 +152,7 @@ const steps = [
 const plans = [
   {
     name: "One minute",
-    price: "€490",
+    price: "€290",
     per: "per film",
     videos: 4,
     body: "One scene, two people, one twist. The cheapest way to find out whether a story sells your product.",
@@ -161,7 +161,7 @@ const plans = [
   },
   {
     name: "Three minutes",
-    price: "€1,490",
+    price: "€690",
     per: "per film",
     videos: 6,
     body: "Time to care about two or three people before your product turns up.",
@@ -169,7 +169,7 @@ const plans = [
   },
   {
     name: "Six minutes",
-    price: "€2,490",
+    price: "€1,190",
     per: "per film",
     videos: 12,
     body: "Room for a real plot, with a suspicion, a wrong turn and a payoff.",
@@ -178,11 +178,11 @@ const plans = [
   },
   {
     name: "Two films a month",
-    price: "€3,900",
+    price: "€1,990",
     per: "a month",
     videos: 24,
     body: "Two six-minute films, written from what last month's numbers showed. The cast can come back, like a series.",
-    more: "€1,080 less than two single films, plus two new openings for last month's best one. Stop any month.",
+    more: "€390 less than two single films, plus two new openings for last month's best one. Stop any month.",
   },
 ];
 
@@ -353,7 +353,7 @@ const Pin = ({ p }: { p: (typeof pins)[number] }) => (
 const DramaAds = () => {
   const [paused, setPaused] = useState(false);
   usePageMeta(
-    "AI drama ads from €490 | Rihards Zeila",
+    "AI drama ads from €290 | Rihards Zeila",
     "I write, cast and film a short comedy or drama with AI, and your product turns up when the story needs it. One to six minutes, done for you.",
   );
   useEffect(() => {
@@ -377,7 +377,7 @@ const DramaAds = () => {
           />
           <div className="flex flex-wrap justify-center gap-3 mt-8">
             <a href="#film" className="btn-primary">Watch the film</a>
-            <a href="#pricing" className="btn-secondary">From €490</a>
+            <a href="#pricing" className="btn-secondary">From €290</a>
           </div>
 
           <ul
@@ -677,7 +677,7 @@ const DramaAds = () => {
             <p>
               At published studio rates the film alone comes to{" "}
               <span className="font-semibold text-white">$5,400 to $8,000</span>. Here all of it is{" "}
-              <span className="font-semibold text-white">€2,490</span>, and every file is yours, on any channel, for good.
+              <span className="font-semibold text-white">€1,190</span>, and every file is yours, on any channel, for good.
             </p>
           </div>
           <details className="group mt-12 max-w-[860px] mx-auto border-y border-border">
@@ -707,7 +707,7 @@ const DramaAds = () => {
           <SectionHeader
             kicker="Quality"
             title="Where AI films give themselves away."
-            lead="“Helmet Hair” took six versions. These are the things I film again until they're right."
+            lead="“Helmet Hair” took seven versions. These are the things I film again until they're right."
           />
           <div className="mt-14 grid md:grid-cols-[1fr_320px_1fr] items-center gap-10">
             <div className="hidden md:block relative self-stretch text-right">
@@ -755,7 +755,7 @@ const DramaAds = () => {
         <Section id="pricing" band>
           <SectionHeader
             kicker="Prices"
-            title="Start with one film for €490."
+            title="Start with one film for €290."
             lead="AI video studios publish $900 to $3,000 for one minute. Every film here comes with five story ideas, the script, the cast and their voices, a still for every shot, ad texts and full rights."
           />
           <ul className="mt-14 grid md:grid-cols-2 gap-7">
