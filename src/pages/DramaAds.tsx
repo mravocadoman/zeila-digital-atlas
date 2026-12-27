@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Check, Clapperboard, FileText, Link2, Megaphone, Package, Play, Plus, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Check, FileText, Link2, Megaphone, MessageSquare, Mic, Package, Play, Plus, RefreshCw, Smartphone, Users, type LucideIcon } from "lucide-react";
 import { usePageMeta } from "@/i18n/lang";
 import { useReveal } from "@/hooks/use-reveal";
 import Footer from "@/components/Footer";
 import ContactForm from "@/components/ContactForm";
 import LoopClip from "@/components/LoopClip";
-import { SectionHeader, SubHead } from "@/components/system";
+import { IconTile, SectionHeader } from "@/components/system";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import signature from "@/assets/logo-signature.svg";
 import portrait from "@/assets/rihards-portrait.webp";
@@ -40,11 +40,12 @@ import aFelt from "@/assets/drama/a-felt.webp";
  * The AI drama ads offer (Rihards, 2026-12-27). A sales page that reads as a story, and since 27 December in the order that
  * landing page tests favour (he asked for "something that is proven to convert"): the film, the price and the one button on the
  * first screen, no site menu, one action all the way down, prices halfway, a three-field form. Before that it was 26 phone
- * screens long with the prices on the 18th. Pictures carry it, and the lists live folded in "Everything in the folder".
+ * screens long with the prices on the 18th. Pictures carry it.
  * "Helmet Hair" is the finished film for Motor Portraits (version seven; the files are in public/video/drama). It has not run
  * as an ad, and the FAQ says so: add numbers only once an ad has produced them.
- * Prices are set under the published rates of AI video studios (December 2026: 1 minute $900 to $3,000, 3 minutes $2,700 to
- * $5,000, 6 minutes $5,400 to $8,000). The preview tags in vite.config.ts repeat the title and description.
+ * Every plan has a launch price and a regular one (his wish, 27 December: the lower prices as a temporary discount). The page
+ * gives the reason and the end: until the first films have ad results. No countdown and no "was": the regular price is what
+ * comes after. When it ends, put `regular` into `price`. The preview tags in vite.config.ts repeat the lowest price.
  */
 const openings = [
   { img: o1, label: "Walt finds his wife's swimsuit" },
@@ -105,43 +106,37 @@ const kinds: { img?: string; title: string; body: string }[] = [
   { title: "Text messages", body: "Two people, one chat, read out loud." },
 ];
 
-/** Everything handed over with the six-minute film. The counts in `plans` follow from this list. */
-/** Everything handed over with the six-minute film. The counts in `plans` and the hero follow from this list. */
-const delivered: { icon: LucideIcon; title: string; items: [string, string][] }[] = [
-  {
-    icon: FileText,
-    title: "Before filming",
-    items: [
-      ["Five story ideas", "Written for your product. You film one and keep the other four."],
-      ["A full script", "Read cold by a second AI that knows nothing about it, then rewritten wherever it got lost."],
-      ["A cast of your own", "Invented people who look like your buyers. Bring them back in the next film."],
-      ["A voice for each of them", "Several takes of every line, so the joke lands."],
-      ["A still for every shot", "Well over a hundred on a six-minute film. You approve them before I film."],
-    ],
-  },
-  {
-    icon: Clapperboard,
-    title: "The film",
-    items: [
-      ["Up to six minutes, finished", "Filmed and cut, with voices and sound. Faulty shots are made again at my cost."],
-      ["Five openings", "That gives you five complete ads to test against each other."],
-      ["A 60-second cut", "The same story for the places that want it short."],
-      ["Two sizes of each", "Vertical for Reels and Stories, 4:5 for the feed."],
-      ["With and without captions", "So you can translate it or reuse it later."],
-    ],
-  },
-  {
-    icon: Megaphone,
-    title: "Everything to run it",
-    items: [
-      ["Five ad texts, five headlines", "Each one sells from a different angle."],
-      ["Ten stills from the film", "Ready to use as image ads for people who watched."],
-      ["A test plan", "What to run first, on what budget, when to switch an ad off, and what to change once one works."],
-      ["A call two weeks in", "We look at your numbers together and decide what to change."],
-      ["Full rights", "Every file is yours, on any channel, with no end date."],
-    ],
-  },
+/** In every film. The first three things (stories, stills, openings) are the picture tiles above this list. */
+const included: { icon: LucideIcon; title: string; body: string }[] = [
+  { icon: FileText, title: "A full script", body: "Read by a second AI that knows nothing about it, then rewritten wherever it got lost." },
+  { icon: Users, title: "A cast of your own", body: "Invented people who look like your buyers. They can come back in the next film." },
+  { icon: Mic, title: "A voice for each of them", body: "Several takes of every line, so the joke lands." },
+  { icon: Smartphone, title: "Two sizes of everything", body: "Upright for Reels and Stories, 4:5 for the feed. One of the studios above charges about €370 for a second size." },
+  { icon: Megaphone, title: "Ad texts and headlines", body: "Each one sells from a different angle, ready to paste into Meta." },
+  { icon: MessageSquare, title: "Three rounds of changes", body: "Two on the script and stills before I film, one on the finished cut." },
+  { icon: RefreshCw, title: "Faulty shots made again", body: "When a hand or a face goes wrong, I film it again at my cost." },
+  { icon: BadgeCheck, title: "Full rights", body: "Every file is yours, on any channel, with no end date." },
 ];
+
+/** What the bigger plans add. The counts in `plans` follow from this. */
+const extras: { name: string; items: string[] }[] = [
+  { name: "Three minutes adds", items: ["A third opening", "A plan for what to test first, on what budget, and when to switch an ad off"] },
+  { name: "Six minutes also adds", items: ["Two more openings, five in all", "A 60-second cut of the same story", "Ten stills to run as image ads", "Every video with and without captions", "A call two weeks in, on your numbers"] },
+  { name: "Every month also adds", items: ["Two new openings for last month's best film", "The same cast again, like a series", "Stories written from what your numbers showed"] },
+];
+
+/**
+ * What the same length costs at two AI video studios that publish their prices, in euros. Read on their own pages on 27 December
+ * 2026: The Scene Makers, about $900 a finished minute; Gisteo, $3,000 for the first minute and $500 for every 30 seconds more.
+ * Turned into euros at the ECB rate of 24 December (1 EUR = 1.0695 USD) and rounded to ten. Change the date, the rate and the
+ * numbers together, here and in `plans`.
+ */
+const compare = [
+  { length: "One minute", low: 840, high: 2800, mine: 345 },
+  { length: "Three minutes", low: 2520, high: 4680, mine: 690 },
+  { length: "Six minutes", low: 5050, high: 7480, mine: 1190 },
+];
+const euro = (n: number) => `€${n.toLocaleString("en-US")}`;
 
 const steps = [
   { title: "You send a link", body: "To the product, with a few photos and what you're not allowed to claim." },
@@ -154,6 +149,8 @@ const plans = [
   {
     name: "One minute",
     price: "€345",
+    regular: "€690",
+    studios: "€840 to €2,800",
     per: "per film",
     videos: 4,
     body: "One scene, two people, one twist. The cheapest way to find out whether a story sells your product.",
@@ -163,6 +160,8 @@ const plans = [
   {
     name: "Three minutes",
     price: "€690",
+    regular: "€1,490",
+    studios: "€2,520 to €4,680",
     per: "per film",
     videos: 6,
     body: "Time to care about two or three people before your product turns up.",
@@ -171,6 +170,8 @@ const plans = [
   {
     name: "Six minutes",
     price: "€1,190",
+    regular: "€2,490",
+    studios: "€5,050 to €7,480",
     per: "per film",
     videos: 12,
     body: "Room for a real plot, with a suspicion, a wrong turn and a payoff.",
@@ -179,6 +180,7 @@ const plans = [
   {
     name: "Two films a month",
     price: "€1,990",
+    regular: "€3,900",
     per: "a month",
     videos: 24,
     body: "Two six-minute films, written from what last month's numbers showed. The cast can come back, like a series.",
@@ -190,6 +192,10 @@ const faqs = [
   {
     q: "Do you have results to show?",
     a: "Not yet, and I'd rather say so. My first film is finished, you can watch it on this page, and it hasn't run as an ad yet. What I bring is 12 years of buying ads, up to $5M a year, so the film is planned around what makes an ad pay. It is also part of why the price is where it is.",
+  },
+  {
+    q: "Why is it so much cheaper than a studio?",
+    a: "I'm one person working with AI tools, so you aren't paying for a team. These are also launch prices. I don't have ad results to show yet, so the first clients pay about half. Once the first films have run as ads, the regular prices start.",
   },
   {
     q: "Won't it look like AI?",
@@ -329,7 +335,8 @@ const Hero = () => {
             <a href="#pricing" className="more">From €345 a film</a>
           </div>
           <p className="mt-6 text-[15px] leading-relaxed text-muted-foreground text-balance max-w-[460px] mx-auto md:mx-0">
-            I write you five stories for your product, you pick one, and the film is ready in under a week.
+            I write you five stories, you pick one, and the film is ready in under a week. At two AI video studios that publish their prices,
+            one minute comes to <span className="text-white">€840 to €2,800</span>.
           </p>
         </div>
         <div className="relative w-full max-w-[300px] md:max-w-none mx-auto">
@@ -598,7 +605,7 @@ const DramaAds = () => {
           <SectionHeader
             kicker="Prices"
             title="Start with one film for €345."
-            lead="AI video studios publish $900 to $3,000 for one minute. Every film here comes with five story ideas, the script, the cast and their voices, a still for every shot, ad texts and full rights."
+            lead="These are launch prices, about half of the regular ones. I don't have ad results to show you yet, so the first clients pay less. The regular prices start once the first films have run as ads."
           />
           <ul className="mt-14 grid md:grid-cols-2 gap-7">
             {plans.map((p) => (
@@ -611,7 +618,10 @@ const DramaAds = () => {
                   <span className="text-[44px] font-extrabold text-white tracking-[-0.03em] mr-2">{p.price}</span>
                   {p.per}
                 </p>
-                <p className="mt-3 text-[15px] leading-relaxed text-foreground">{p.body}</p>
+                <p className="mt-1 text-[15px] text-muted-foreground">
+                  <span className="font-semibold text-brand-cyan">Launch price.</span> {p.regular} after that.
+                </p>
+                <p className="mt-4 text-[15px] leading-relaxed text-foreground">{p.body}</p>
                 <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
                   <span className="flex-none text-[15px] font-semibold text-white">{p.videos} videos</span>
                   <span className="flex gap-[3px]" aria-hidden="true">
@@ -620,7 +630,13 @@ const DramaAds = () => {
                     ))}
                   </span>
                 </div>
-                <p className="mt-3 mb-8 text-[14px] leading-relaxed text-muted-foreground">{p.more}</p>
+                <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">{p.more}</p>
+                {p.studios && (
+                  <p className="mt-5 border-t border-border pt-4 text-[14px] text-muted-foreground">
+                    <a className="text-link" href="#compare">At two AI video studios</a>: <span className="font-semibold text-white">{p.studios}</span>
+                  </p>
+                )}
+                <div className="h-7" />
                 <Cta className={`${p.tag ? "btn-primary" : "btn-secondary"} mt-auto w-full`} />
               </li>
             ))}
@@ -642,42 +658,93 @@ const DramaAds = () => {
               <Cta className="btn-secondary mt-4 w-full" />
             </div>
           </div>
-          <div className="mt-14 grid md:grid-cols-2 gap-x-14 gap-y-6 max-w-[860px] mx-auto text-[17px] leading-relaxed text-foreground">
-            <p>
-              The six-minute film also comes with what it takes to run it: ad texts and headlines, ten stills for image ads, and a plan for what to test
-              first, on what budget, and when to switch an ad off. Two weeks in we look at your numbers together.
-            </p>
-            <p>
-              At published studio rates the film alone comes to{" "}
-              <span className="font-semibold text-white">$5,400 to $8,000</span>. Here all of it is{" "}
-              <span className="font-semibold text-white">€1,190</span>, and every file is yours, on any channel, for good.
-            </p>
-          </div>
-          <details className="group mt-12 max-w-[860px] mx-auto border-y border-border">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-bold text-white hover:text-brand-cyan [&::-webkit-details-marker]:hidden">
-              Everything in the folder, item by item
-              <Plus className="h-5 w-5 flex-none text-brand-cyan transition-transform group-open:rotate-45" aria-hidden="true" />
-            </summary>
-            <div className="pb-8 space-y-10">
-              {delivered.map((g) => (
-                <div key={g.title}>
-                  <SubHead icon={g.icon} title={g.title} />
-                  <dl className="mt-4 grid sm:grid-cols-2 gap-x-10 gap-y-4">
-                    {g.items.map(([name, detail]) => (
-                      <div key={name}>
-                        <dt className="text-[15px] font-semibold text-white">{name}</dt>
-                        <dd className="text-[15px] leading-relaxed text-foreground">{detail}</dd>
+          <p className="mt-8 text-center text-sm text-muted-foreground max-w-[640px] mx-auto">
+            AI generation costs are included. Ad spend is yours.
+          </p>
+        </Section>
+
+        <Section id="compare">
+          <SectionHeader kicker="The difference" title="Six minutes here cost less than two at a studio." />
+          <figure className="mt-14 max-w-[820px] mx-auto">
+            <ul className="space-y-10">
+              {compare.map((c) => (
+                <li key={c.length}>
+                  <h3 className="text-[19px]">{c.length}</h3>
+                  <dl className="mt-3 space-y-2">
+                    {[
+                      { who: "Pricier studio", n: c.high },
+                      { who: "Cheaper studio", n: c.low },
+                      { who: "Here", n: c.mine, mine: true },
+                    ].map((b) => (
+                      <div key={b.who} className="grid grid-cols-[7.25rem_1fr] md:grid-cols-[8.5rem_1fr] items-center gap-3">
+                        <dt className={`text-[14px] ${b.mine ? "font-semibold text-white" : "text-muted-foreground"}`}>{b.who}</dt>
+                        <dd className="flex items-center gap-3">
+                          <span aria-hidden="true" className={`flex-none h-[18px] rounded-r ${b.mine ? "bg-brand-cyan" : "bg-brand-outline"}`} style={{ width: `${(b.n / 7480) * 64}%` }} />
+                          <span className={`text-[15px] tabular-nums ${b.mine ? "font-bold text-brand-cyan" : "text-foreground"}`}>{euro(b.n)}</span>
+                        </dd>
                       </div>
                     ))}
                   </dl>
-                </div>
+                </li>
               ))}
-            </div>
-          </details>
-          <p className="mt-8 text-center text-sm text-muted-foreground max-w-[640px] mx-auto">
-            AI generation costs are included. Ad spend is yours. You get two rounds of changes on
-            the script and stills before I film, and one on the finished cut.
-          </p>
+            </ul>
+            <figcaption className="mt-10 text-[13px] leading-relaxed text-muted-foreground">
+              Worked out from the prices on two studios' own pages on 27 December 2026,{" "}
+              <a className="text-link" href="https://gisteo.com/ai-video-production-services/" target="_blank" rel="noopener">Gisteo</a> and{" "}
+              <a className="text-link" href="https://scenemakers.club/ai-video-ad-cost" target="_blank" rel="noopener">The Scene Makers</a>, and
+              turned from dollars into euros. My prices are the launch ones, for one film.
+            </figcaption>
+          </figure>
+        </Section>
+
+        <Section id="included" band>
+          <SectionHeader kicker="What you get" title="All of this comes with every film." />
+          <div className="mt-14 grid md:grid-cols-3 gap-7">
+            <Tile className="bg-background" title="Five stories to choose from" body="Written for your product. You film one and keep the other four.">
+              <div className="grid grid-cols-5 gap-1.5" aria-hidden="true">
+                {[kDoorbell, kCourt, kCrime, kPhone, kDrama].map((k) => (
+                  <img key={k} src={k} alt="" loading="lazy" className="w-full aspect-[9/16] object-cover rounded" />
+                ))}
+              </div>
+            </Tile>
+            <Tile className="bg-background" title="A still of every shot" body="You see the whole film in pictures and change what you like before I film it.">
+              <img src={board} alt="" loading="lazy" className="w-full rounded" />
+            </Tile>
+            <Tile className="bg-background" title="Two to five openings" body="The first seconds decide who stays, so each opening is a complete ad you can test.">
+              <div className="grid grid-cols-5 gap-1.5" aria-hidden="true">
+                {openings.map((o) => (
+                  <img key={o.label} src={o.img} alt="" loading="lazy" className="w-full aspect-[9/16] object-cover rounded" />
+                ))}
+              </div>
+            </Tile>
+          </div>
+          <ul className="mt-14 grid sm:grid-cols-2 gap-x-14 gap-y-8">
+            {included.map((f) => (
+              <li key={f.title} className="flex gap-4">
+                <IconTile icon={f.icon} />
+                <div>
+                  <h3 className="text-[17px] leading-snug">{f.title}</h3>
+                  <p className="mt-1 text-[15px] leading-relaxed text-foreground">{f.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="panel bg-background mt-14 p-6 md:p-8 grid md:grid-cols-3 gap-x-10 gap-y-8">
+            {extras.map((e) => (
+              <div key={e.name}>
+                <h3 className="text-[17px]">{e.name}</h3>
+                <ul className="mt-3 space-y-2">
+                  {e.items.map((t) => (
+                    <li key={t} className="flex gap-2.5 text-[15px] leading-snug text-foreground">
+                      <Check className="mt-0.5 h-4 w-4 flex-none text-brand-cyan" aria-hidden="true" />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="mt-12 text-center"><Cta /></div>
         </Section>
 
         <Section id="kinds">
