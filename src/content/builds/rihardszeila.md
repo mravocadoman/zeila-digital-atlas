@@ -2,7 +2,7 @@
 title: Rihards Zeila personal site
 type: project
 tags: [build-log]
-updated: 2026-12-27
+updated: 2026-12-28
 slug: rihardszeila
 public: true
 status: live
@@ -42,7 +42,7 @@ The home of my consulting, teaching and speaking work. It started as a one-page 
 
 ## Log
 ### 2026-12-27 · A new service: AI drama ads
-There is a new page for [AI drama ads](https://rihardszeila.com/drama-ads), short films of one to six minutes where the story comes first and the product can appear late. It opens on why a story holds people, then shows a finished film made for Motor Portraits, what the buyer gets out of it, the kinds of film on offer and published prices. The first version read too dry, so it was rebuilt the same day as a sales page with a story, the starting price came down, and the homepage now links to it.
+There is a new page for [AI drama ads](https://rihardszeila.com/drama-ads), short films of one to six minutes where the story comes first and the product can appear late. It opens on why a story holds people, then shows a finished film made for Motor Portraits, what the buyer gets out of it, the kinds of film on offer and published prices. The first version read too dry, so it was rebuilt the same day as a sales page with a story, the starting price came down, and the homepage and the site menu now link to it. The page also shows a launch price beside each regular one, compares them with what two film studios publish, lists what every film includes, and promises a film in under a week.
 
 ### 2026-12-22 · A proper card when the site is shared
 When someone sends a link to the site in a chat or posts it, the preview now shows a card in the site's own black and cyan look, with a title and description that say I am an agentic marketer. Before, the shared link showed an older card that no longer matched the site.

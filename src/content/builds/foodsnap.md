@@ -2,7 +2,7 @@
 title: FoodSnap
 type: project
 tags: [build-log]
-updated: 2026-12-25
+updated: 2026-12-28
 slug: foodsnap
 public: true
 status: live
@@ -20,6 +20,8 @@ FoodSnap is a food diary that does the counting for you. You photograph a meal, 
 - Snap a photo of a meal, or describe it in words, and get calories, protein, carbs, fat, sugar and fiber.
 - Daily targets worked out from your body, goal and gender, with separate targets for training days and rest days. The app knows your usual training days and switches targets on its own.
 - Fix any estimate by hand, change the portion, or save a meal as a favorite for one-tap logging.
+- Your usual meals offered for the time of day, logged in one tap, and a rough entry for a day you forgot.
+- An evening reminder in the phone app, only on days with nothing logged.
 - Portion memory: correct a portion once and the app remembers your usual serving of that food.
 - Log a meal for an earlier time if you forgot, up to 30 days back.
 - AI meal ideas that fill the macros you still have left for the day.
@@ -43,6 +45,9 @@ FoodSnap is a food diary that does the counting for you. You photograph a meal, 
 - [ ] Release the iPhone version
 
 ## Log
+### 2026-12-28 · Log your usual meal in one tap
+FoodSnap now looks at what you ate over the last year and offers your usual meals for that time of day under "Same as usual", so a repeat meal is one tap, with an undo. If you logged nothing on a day, you can mark it as a light, normal or heavy one, sized from your own full days, so the gap does not spoil your averages. The phone app can remind you at 20:00, only on days without a meal. You can also change your password in the settings, and signing in with Google is built and appears once it is switched on.
+
 ### 2026-12-25 · What your evenings do to your sleep, and a simpler app
 FoodSnap can now compare the nights after alcohol, a late meal, overeating or a workout with your other nights, and show what changes in your sleep and resting heart rate. It needs at least three days of each before it says anything. Logging a meal got shorter: the advice about plates and forks and the portion notes are gone, and the app returns to your day after saving. The gut tab was removed, a blank screen when opening a meal was fixed, and the health page shows calories eaten against calories burned. The app also moved off the website builder it started on, to hosting and a database I control, and the iPhone version, not released yet, is set up to read Apple Health.
 

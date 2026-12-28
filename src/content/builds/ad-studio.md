@@ -2,7 +2,7 @@
 title: The AI ad studio
 type: project
 tags: [build-log]
-updated: 2026-12-27
+updated: 2026-12-28
 slug: ad-studio
 public: true
 status: live
@@ -28,12 +28,14 @@ It began as a small page that made one picture move. Most of what it does now ca
 - Several scenes: a storyboard from up to ten pictures, each scene drawn before any video is made, then joined and voiced.
 - Story films: a short drama with five openings, written, read by a reader who knows nothing about it, and written again.
 - Openings: every video starts on something worth looking at, with the product in view within two seconds, and a working video can get a new opening without remaking the rest.
-- End card: every upright video ends on the store's own card, with the before photo, an arrow to the canvas and a narrator.
+- Slide posts: carousels that teach, rank or settle something, with their facts looked up before I see them.
+- End card: every upright video ends on the store's own moving card, with the before photo, an arrow to the canvas and a narrator.
 - Voices: voiceovers that sound said and not read, a new voice on a finished video, and your own clip turned into a character saying the line.
 - Changes: one list for changing anything in an ad, from a word on the picture to the way somebody holds the canvas.
 - Checks: the studio watches and listens to its own videos for broken hands, wrong words, a mouth moving on somebody else's line and a canvas out of shape.
 - Competitors: the ads they are running now, saved with one press, and any video taken apart shot by shot and rebuilt as ours.
 - Styles: an editing style learned from two to twenty videos and used on our own.
+- Second reader: every plan and text is read again, and lines I have banned are taken out.
 - Results: which ads sold, what was learned, and new ads written after a winner.
 - Sending: a paused ad in Meta under the store's own Page, with a new ad set and starting interests if there is none.
 - Claude: ads can be planned, drawn and filmed from any Claude chat, within the same daily limits.
@@ -46,6 +48,9 @@ It began as a small page that made one picture move. Most of what it does now ca
 - [ ] Results that update themselves from Meta
 
 ## Log
+### 2026-12-28 · No more boring gift ads, and posts worth saving
+I sent back three ads about the person who already has everything: no hook, and nothing waiting at the end. The studio no longer suggests that angle, and every carousel now needs a reason to swipe and an answer on the last card. A list of banned wordings kept missing new ones, so a second reader now goes through every plan and text and takes them out before I see them. There is also a new kind of ad, the slide post: a carousel that teaches, ranks or settles something, still worth saving with the product's card taken out, and with its facts looked up on the web first. Each ad in a batch can now use a different way to persuade, a text that sold can be tried in up to five other looks, and new videos end on a moving card.
+
 ### 2026-12-27 · Five openings that look different from each other
 The openings of one video used to differ mostly in what was said. Now each starts with a different kind of picture, and what is seen, said and written on the screen each add something. In a blind test on three stores the new openings won 21 of 24 votes. Four new kinds of hook joined the library, such as a small mistake somebody makes on camera. Story films kept their old openings, because in the same test those did better.
 
