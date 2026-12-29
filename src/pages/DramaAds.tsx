@@ -418,7 +418,7 @@ const DramaAds = () => {
 
         <Section id="for-pillows">
           <div className="grid md:grid-cols-[320px_1fr] items-center gap-10 md:gap-16">
-            <Film src="/video/drama/for-pillows.mp4" poster={pillowsPoster} label="For Pillows, the whole film, with captions" cta="Watch it, 84 seconds, sound on" />
+            <Film src="/video/drama/for-pillows.mp4?v=2" poster={pillowsPoster} label="For Pillows, the whole film, with captions" cta="Watch it, 84 seconds, sound on" />
             <div className="text-center md:text-left order-first md:order-none">
               <p className="text-[13px] font-light uppercase tracking-[.5em] text-[#b4b4c0]">A second film</p>
               <h2 className="mt-5 text-[32px] md:text-[44px] leading-[1.1] text-balance">He mortgaged the house for pillows.</h2>

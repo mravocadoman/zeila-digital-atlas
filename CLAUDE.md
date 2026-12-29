@@ -46,7 +46,7 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   - Copy, prices and counts are in `pages/DramaAds.tsx`, preview tags in `vite.config.ts`, the picture is `public/og/drama-ads.jpg`.
   - "Helmet Hair" is the finished film for Motor Portraits (version seven). The web copies are in `public/video/drama/` (the film at 720p,
     five silent openings); the masters are in his Documents.
-    "For Pillows" (`for-pillows.mp4`, 84 seconds, added 29 December in his pick, piano and violin) is the ad for this page itself; the words beside it keep the ending secret. `LoopClip` plays the silent ones only while they are on screen.
+    "For Pillows" (`for-pillows.mp4`, 84 seconds, added 29 December in his pick, piano and violin) is the ad for this page itself; the words beside it keep the ending secret. The server lets browsers keep an mp4 for a year: when a film changes, raise `?v=` in its `src`. `LoopClip` plays the silent ones only while they are on screen.
   - Delivery is "under a week" (his word, 27 December; it was three weeks).
   - **No "you pay nothing" promise** and no guarantee of results (he took it off on 27 December: the product itself may be the problem).
   - No results are claimed until an ad has produced some, and the page never says that there are none ("don't say this on a sales page", 27 December). The `animated` and `kinds` pictures were drawn for the page (no client, no
