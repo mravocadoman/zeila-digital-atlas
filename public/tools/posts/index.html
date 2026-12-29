@@ -246,6 +246,17 @@
     })();
     S.busy[id] = work; touch(); await work; delete S.busy[id]; touch();
   }
+  // ---- X and Threads from the finished text ---------------------------------------------
+  /** The post the versions were made from: itself, or for a short X post the one its notes name ("X OF <id>"). */
+  const source = (p) => { const m = p.notes.match(/^X OF ([0-9a-f]+)/); return S.posts.find((x) => x.id === (m ? m[1] : p.id)); };
+  const stale = (p) => !!p.adapted && !!source(p) && source(p).hash !== p.adapted;
+  const canRepurpose = (p) => p.account === "me" && p.kind === "post" && !p.trashed && !!p.text.trim() && p.networks.some((n) => n === "linkedin" || n === "facebook");
+  /** Opens Claude with the job typed in. What you typed here is saved first, so Claude reads your version. The rules are not on this public site. */
+  async function repurpose(id) {
+    await save(id); if (unsaved(id)) return toast("Your last change is not saved yet. Try again in a moment.");
+    const ask = `Repurpose this Post Desk post to X and Threads: ${id}\n\nUse the repurpose-post skill. If you do not have it, follow the tab "X versions" of my private Claude Doc with the post editor's rules. Start from the text as it is in Post Desk now.`;
+    location.href = (/Mac/.test(navigator.platform) && !navigator.maxTouchPoints ? "claude://code/new?q=" : "https://claude.ai/new?q=") + encodeURIComponent(ask);
+  }
   const unsaved = (id) => !!(S.edits[id] || S.going[id]);
   const saveAll = (keepalive) => Promise.all(Object.keys(S.edits).filter((id) => !S.stuck[id]?.other).map((id) => save(id, keepalive)));
   addEventListener("pagehide", () => saveAll(true));
@@ -353,6 +364,7 @@
         pictures(p, locked),
         S.net === "post" && nets.some((n) => p.networks.includes(n) && ["linkedin", "facebook"].includes(n)) && el("label", { class: "comment" }, el("small", {}, "First comment"), area({ placeholder: "A link, for example", disabled: dis }, p.comment, (v) => edit(id, { comment: v })))),
       el("p", { class: "hint", id: "count" }),
+      canRepurpose(p) && el("div", { class: "set" }, btn("Repurpose to X and Threads", () => repurpose(id), { class: "btn" }), el("span", { class: "hint" }, "Opens Claude, which works from the text as it is now. Press send there.")),
       p.account === "ms" && el("div", { class: "ask" },
         el("label", { class: "t" }, "Keyword to comment", el("input", { class: "word", value: p.keyword, maxlength: "20", placeholder: "None", autocomplete: "off", spellcheck: "false", disabled: dis, oninput: (e) => { const v = e.target.value.replace(/[^\p{L}\p{N}]/gu, ""); if (v !== e.target.value) e.target.value = v; edit(id, { keyword: v.toUpperCase() }); } })),
         el("label", { class: "t" }, "Link of the guide they get", el("input", { type: "url", value: p.guide, maxlength: "600", placeholder: "https://marketingaskola.lv/…", autocomplete: "off", spellcheck: "false", disabled: dis, oninput: (e) => edit(id, { guide: e.target.value.trim() }) })),
@@ -426,6 +438,8 @@
     const sent = p.trashed ? [] : outOn(p), late = sent.filter((n) => p.zernio[n].old);
     if (sent.length) add("ok", el("span", {}, "Out on ", ...sent.flatMap((n, i) => [i ? ", " : "", p.zernio[n].url ? el("a", { href: p.zernio[n].url, target: "_blank", rel: "noopener" }, NAMES[n]) : NAMES[n]]), "."));
     if (late.length) add("red", `Your last change may not have reached ${names(late)} in time. Check what went out there.`);
+    if (!p.trashed && !p.sent && stale(p)) { const from = source(p); add("", from.id === id ? "The text changed after its X and Threads versions were made." : `The post this came from changed after this was made: “${name(from)}”.`,
+      p.approved ? "Take the approval back to have it made again." : btn("Repurpose again", () => repurpose(from.id), { class: "link" })); }
     if (p.approved && !p.trashed) {
       const nets = D.nets(p), bad = nets.filter((n) => p.zernio[n]?.error || !p.zernio[n]?.status), good = nets.filter((n) => !bad.includes(n) && !sent.includes(n));
       if (good.length) add("ok", D.past(p, riga()) ? `Being sent to ${names(good)} now.` : `Goes out ${when(p)} (Riga) on ${good.map((n) => NAMES[n]).join(", ")}. What you change here changes there too.` + (p.account === "ms" && p.keyword && !good.some((n) => p.zernio[n].dm?.error || !p.zernio[n].dm) ? ` The answer to ${p.keyword} is set up.` : ""));

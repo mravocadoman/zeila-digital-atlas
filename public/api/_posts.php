@@ -52,7 +52,7 @@ function posts_store(callable $f) {
   $file = "$dir/posts.json";
   $s = is_file($file) ? json_decode((string) file_get_contents($file), true) : ['posts' => []];
   if (!is_array($s['posts'] ?? null)) throw new PostsError(500, 'storage'); // damaged: never write over it
-  foreach ($s['posts'] as $i => $p) $s['posts'][$i] += ['keyword' => '', 'guide' => '']; // posts from before 2026-12-24 have neither
+  foreach ($s['posts'] as $i => $p) $s['posts'][$i] += ['keyword' => '', 'guide' => '', 'adapted' => posts_basis($s['posts'], $p)]; // older posts have none of these
   $was = $s;
   $out = $f($s);
   if ($s !== $was) {
@@ -68,6 +68,15 @@ function posts_store(callable $f) {
   fclose($lock);
   return $out;
 }
+/** The post a short X post was made from: its notes start with "X OF <id>". Empty for any other post. */
+function posts_source(array $p): string { return preg_match('/^X OF ([0-9a-f]+)/', $p['notes'], $m) ? $m[1] : ''; }
+/** Which wording the X and Threads versions belong to, as a hash (`adapted`). The page compares it with the text as it stands now. */
+function posts_basis(array $posts, array $p): string {
+  $from = posts_source($p);
+  if ($from === '') return $p['x'] || $p['threads'] ? md5($p['text']) : '';
+  foreach ($posts as $q) if ($q['id'] === $from) return md5($q['text']);
+  return '';
+}
 function posts_at(array $s, string $id): int {
   foreach ($s['posts'] as $i => $p) if ($p['id'] === $id) return $i;
   throw new PostsError(404, 'not_found');
@@ -79,11 +88,11 @@ function posts_list(): array {
   usort($all, fn($a, $b) => [$a['date'] ?: '9', $a['time']] <=> [$b['date'] ?: '9', $b['time']]); // stable, so the order holds
   return $all;
 }
-/** Changes one post. $f gets the post and returns it; a real change counts one version up. */
+/** Changes one post. $f gets the post (and all of them) and returns it; a real change counts one version up. */
 function posts_change(string $id, callable $f): array {
   return posts_store(function (array &$s) use ($id, $f) {
     $i = posts_at($s, $id);
-    $new = $f($s['posts'][$i]);
+    $new = $f($s['posts'][$i], $s['posts']);
     if ($new !== $s['posts'][$i]) $s['posts'][$i] = array_replace($new, ['rev' => $new['rev'] + 1, 'updated' => posts_now()]);
     return $s['posts'][$i];
   });
@@ -126,8 +135,7 @@ function posts_new(array $set): array {
 }
 function posts_create(array $set): array {
   $new = posts_new($set);
-  posts_store(function (array &$s) use ($new) { $s['posts'][] = $new; });
-  return $new;
+  return posts_store(function (array &$s) use ($new) { return $s['posts'][] = $new + ['adapted' => posts_basis($s['posts'], $new)]; });
 }
 /** Whether every network it goes to has it. */
 function posts_done(array $p): bool {
@@ -142,11 +150,15 @@ function posts_may(array $p, array $new): void {
 }
 /** $approved false: only while it waits for a yes, which is all Claude may change. */
 function posts_save(string $id, int $rev, $set, bool $approved = true): array {
-  $p = posts_change($id, function (array $p) use ($rev, $set, $approved) {
+  $p = posts_change($id, function (array $p, array $all) use ($rev, $set, $approved) {
     if ($p['approved'] && !$approved) throw new PostsError(409, 'approved');
     if ($p['rev'] !== $rev) throw new PostsError(409, 'changed', ['post' => posts_view($p)]);
     $new = array_replace($p, posts_fields($set, $p['account'])); // in place, so only a real change is one
     posts_may($p, $new);
+    // Versions made by Claude, or started by hand, belong to the text of this moment. A word changed in them later does not make them newer.
+    $short = posts_source($new) !== ''; $own = $new['x'] || $new['threads'];
+    $made = $short ? !$approved && isset($set['text']) : !$own || !($p['x'] || $p['threads']) || !$approved && (isset($set['x']) || isset($set['threads']));
+    if ($made) $new['adapted'] = posts_basis($all, $new);
     return $new;
   });
   return $p['approved'] ? posts_sync($id) : $p;
@@ -494,7 +506,7 @@ function posts_refresh(bool $all): array {
 /** A post as the page and Claude see it: with the threads it would become and what is missing. */
 function posts_view(array $p): array {
   $p['zernio'] = (object) array_map(fn($e) => array_intersect_key($e, ['id' => 1, 'status' => 1, 'url' => 1, 'error' => 1, 'old' => 1, 'dm' => 1]), array_filter($p['zernio'], fn($e) => isset($e['id']) || isset($e['error'])));
-  return $p + ['auto' => ['x' => posts_split($p['text'], 280), 'threads' => posts_split($p['text'], 500)], 'problems' => posts_problems($p)];
+  return $p + ['hash' => md5($p['text']), 'auto' => ['x' => posts_split($p['text'], 280), 'threads' => posts_split($p['text'], 500)], 'problems' => posts_problems($p)];
 }
 
 /** Keeps an uploaded picture or PDF and gives its public address. A photo is saved anew, so where and when it was taken stays out. */

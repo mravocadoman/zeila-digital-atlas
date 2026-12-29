@@ -51,6 +51,16 @@ try {
   const one = 'A single paragraph. '.repeat(40).trim(), s1 = await ok({ do: 'create', set: { text: one } }); assert.equal(s1.auto.x.map((p) => p.replace(/^\d+\/ /, '')).join(' '), one);
   assert.deepEqual((await ok({ do: 'create', set: { text: 'Short.' } })).auto, { x: ['Short.'], threads: ['Short.'] });
 
+  // Versions for X and Threads remember which text they were made from, so a later edit of the text shows.
+  const md5 = (t) => createHash('md5').update(t).digest('hex'), r1 = await ok({ do: 'create', set: { text: 'One' } }), change = (p, set) => ok({ do: 'save', id: p.id, rev: p.rev, set });
+  assert.deepEqual([r1.adapted, r1.hash], ['', md5('One')]);
+  const r2 = await change(r1, { x: ['One on X'] }); assert.equal(r2.adapted, md5('One'));
+  const short = await ok({ do: 'create', set: { text: 'Short', networks: ['x'], notes: `X OF ${r1.id}: list` } }); assert.equal(short.adapted, md5('One'));
+  const r3 = await change(r2, { text: 'Two' }); assert.deepEqual([r3.adapted, r3.hash], [md5('One'), md5('Two')]);
+  const r4 = await change(r3, { x: ['A typo fixed by hand'] }); assert.equal(r4.adapted, md5('One')); assert.equal((await change(short, { text: 'Shorter' })).adapted, md5('One')); // still made from the old text
+  assert.equal((await change(r4, { x: [] })).adapted, '');
+  for (const p of [r1, short]) await ok({ do: 'trash', id: p.id });
+
   // Order: dates move between posts, the ones without a date keep the order given.
   const b = await ok({ do: 'create', set: { title: 'B', text: 'b' } }), c = await ok({ do: 'create', set: { title: 'C', text: 'c' } });
   const o = await ok({ do: 'order', order: [c.id, b.id], dates: { [t.id]: { date: day(7), time: '10:30' } } });

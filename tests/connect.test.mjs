@@ -138,6 +138,13 @@ try {
 
   // Writing a new one: a draft, whatever is sent along.
   const n = await tool('create_post', { title: 'New', text: 'Words', date: day(9), media: ['https://x.co/b.jpg'] }); assert.deepEqual([n.version, n.approved, n.date, n.account, n.networks.length], [1, false, day(9), 'me', 4]); assert.ok(kept().posts.some((p) => p.id === n.post && !p.approved));
+  { // Claude's own new version counts as made from the text as it is now, also a short post saved again word for word.
+    const of = (id) => kept().posts.find((p) => p.id === id).adapted, s = await tool('create_post', { text: 'Short', notes: `X OF ${n.post}: list`, networks: ['x'] }), first = of(s.post);
+    const m = await tool('edit_post', { post: n.post, version: 1, x: ['On X'] }), made = of(n.post); assert.ok(made && made === first);
+    const c = await tool('edit_post', { post: n.post, version: m.version, text: 'Other words' }); assert.equal(of(n.post), made);
+    await tool('edit_post', { post: n.post, version: c.version, x: ['On X again'] }); assert.notEqual(of(n.post), made); assert.equal(of(s.post), first);
+    await tool('edit_post', { post: s.post, version: 1, text: 'Short' }); assert.equal(of(s.post), of(n.post));
+  }
   const i = await tool('create_post', { kind: 'idea', title: 'Think of it', notes: 'Why' }); assert.equal(i.kind, 'idea');
   assert.match((await tool('create_post', { text: 'x', approved: true })).error, /approved/); assert.match((await tool('create_post', {})).error, /nothing/i);
 
