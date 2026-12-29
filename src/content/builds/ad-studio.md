@@ -2,7 +2,7 @@
 title: The AI ad studio
 type: project
 tags: [build-log]
-updated: 2026-12-28
+updated: 2026-12-29
 slug: ad-studio
 public: true
 status: live
@@ -26,7 +26,7 @@ It began as a small page that made one picture move. Most of what it does now ca
 - Talking videos: three scripts to choose from, heard in both voices before filming, then acted from that recording.
 - Gift videos: somebody sees their portrait for the first time while the person filming talks with them.
 - Several scenes: a storyboard from up to ten pictures, each scene drawn before any video is made, then joined and voiced.
-- Story films: a short drama with five openings, written, read by a reader who knows nothing about it, and written again.
+- Story films: a short drama with five openings, or a cheeky cartoon for adults, written, read by ten AI viewers before anything is filmed, and written again.
 - Openings: every video starts on something worth looking at, with the product in view within two seconds, and a working video can get a new opening without remaking the rest.
 - Slide posts: carousels that teach, rank or settle something, with their facts looked up before I see them.
 - End card: every upright video ends on the store's own moving card, with the before photo, an arrow to the canvas and a narrator.
@@ -48,6 +48,9 @@ It began as a small page that made one picture move. Most of what it does now ca
 - [ ] Results that update themselves from Meta
 
 ## Log
+### 2026-12-29 · Ten viewers read the story before anything is filmed
+Finding a fault in a finished film means paying to film it again. Now ten AI viewers, seven ordinary people and three professionals, read every story film and every video with several scenes while it is still only text. The shots that lose several of them are shown on the page, and one button sends them back to the writer. On the script of a film already made, they named 10 or 11 of the 12 faults that were found only after filming, where the single reader before them named 4 or 5. Story films also changed: somebody in the quarrel now hides something they are ashamed of, and what the product is gets explained before the quarrel is settled. There is a second kind of story film too, a cheeky cartoon for adults that can sell any product.
+
 ### 2026-12-28 · No more boring gift ads, and posts worth saving
 I sent back three ads about the person who already has everything: no hook, and nothing waiting at the end. The studio no longer suggests that angle, and every carousel now needs a reason to swipe and an answer on the last card. A list of banned wordings kept missing new ones, so a second reader now goes through every plan and text and takes them out before I see them. There is also a new kind of ad, the slide post: a carousel that teaches, ranks or settles something, still worth saving with the product's card taken out, and with its facts looked up on the web first. Each ad in a batch can now use a different way to persuade, a text that sold can be tried in up to five other looks, and new videos end on a moving card.
 

@@ -2,7 +2,7 @@
 title: Portrait stores in different niches
 type: project
 tags: [build-log]
-updated: 2026-12-28
+updated: 2026-12-29
 slug: niche-portrait-stores
 public: true
 status: live
@@ -14,7 +14,7 @@ tagline: The main store's model copied into new niches to test and scale: motor,
 
 # Portrait stores in different niches
 
-One shared engine that turns a customer photo into a themed portrait, as a download, poster or canvas, with a separate brand site for each niche. It was built after the sci-fi crew portrait store proved the idea, copying its proven funnel and order handling, and it started as a 30 day test with one brand. It now runs ten live stores from one back office, so a new niche can be tested in days and the ones that sell can be scaled.
+One shared engine that turns a customer photo into a themed portrait, as a canvas or a poster with the file as an add-on, with a separate brand site for each niche. It was built after the sci-fi crew portrait store proved the idea, copying its proven funnel and order handling, and it started as a 30 day test with one brand. It now runs ten live stores from one back office, so a new niche can be tested in days and the ones that sell can be scaled.
 
 The stores:
 
@@ -34,8 +34,8 @@ A checkout audit on 6 December found that buyers inside the Facebook app were dr
 - Ordering: one photo of each person or one photo of everyone, the newest iPhone photos accepted, and Next works while photos are still uploading.
 - Ordering: pay now and send photos later through a personal link, with reminders until the photos arrive.
 - Ordering: a second person or a second style, a style picture that opens large, and ad links that open on the right subject.
-- Free preview: a free portrait before paying on most brands; Freedom Factory instead lets the buyer approve before anything prints.
-- Formats: a digital file, canvas prints, matte posters on Rockstar and a black-framed canvas, with size and frame chosen inside one card per kind, each painted in the exact shape of its print.
+- Free preview: every visitor in every store sees a free portrait before paying, can email it to themselves and finds it again after a reload.
+- Formats: canvas prints up to 24 x 36 inches, plain or in a black frame, matte posters on Rockstar and the digital file as an add-on, with size and frame chosen inside one card per kind, each painted in the exact shape of its print.
 - Formats: wide paintings printed wide, and Furrealist's 12 month pet wall calendar with one approval for all twelve pages.
 - Keepsakes: a pit pass on Motor, a keepsake scroll and a free family crest designed by heraldic rules on Heritage, a museum label and certificate on Furrealist, character papers on the space-saga store and a backstage pass on Rockstar.
 - Rockstar extras: an original song about the customer with lyrics they can edit and approve, an arena announcer intro, a spoken dedication in the buyer's own voice, a song plaque with a scan-to-play code, a tour shirt and a Headliner bundle.
@@ -66,6 +66,9 @@ A checkout audit on 6 December found that buyers inside the Facebook app were dr
 - [ ] Rockstar song on a pressed CD or vinyl (a pressing service that takes new titles is still to be found)
 
 ## Log
+### 2026-12-29 · Ten AI shoppers said no, so every store changed
+Ten AI shoppers, one per store, were asked whether they would buy, and none would. The fixes are live: every visitor in every store now sees a free preview of their own portrait before paying, can email it to themselves and finds it again after a reload, and a likely arrival date stands beside the prices. Sample pictures that contradicted their captions were drawn again, and rooms show canvases at their true size. The digital file is no longer sold by itself: a large 24 x 36 inch canvas, plain or framed, took its place, and the file stays as an add-on to a print. The wizard-school store got a shorter page and a choice of props, backdrop and companion, and an order for two people no longer risks leaving one out. The anime-ninja store has more outfits and one question less, the horse store dropped a long set of optional questions, and Heritage Portraits and, as a trial, the space-saga store now suggest the smaller canvas first.
+
 ### 2026-12-28 · The main store's order steps everywhere, and a free preview for every space-saga visitor
 Every store's order steps now follow the layout that works on the main store, each in its own look, with the choice to send photos later in view without scrolling. On the space-saga store every visitor now sees a free preview before paying: in a two-week test, visitors who got it went on to buy about four times as often. Motor Portraits, Freedom Factory, the sports poster store and the anime-ninja store no longer sell paper posters, which almost nobody bought, and every brand now recommends a canvas; Rockstar Portraits keeps its posters. The anime-ninja store swapped its free ID card for a mission scroll, a different mission for each of the six posters, which visitors can already try with their own name on the page; rewriting it on the order page and the printed copy wait for one last update. Every store can now show where visitors hesitate on a page, with customer photos and typed details hidden from the recordings.
 

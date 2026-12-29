@@ -2,7 +2,7 @@
 title: Sci-fi crew portrait store
 type: project
 tags: [build-log]
-updated: 2026-12-28
+updated: 2026-12-29
 slug: sci-fi-portraits
 public: true
 status: live
@@ -51,6 +51,9 @@ Rihards' main store, and the one every other portrait store was copied from. A c
 - [ ] Launch prices on canvases abroad end on 4 January
 
 ## Log
+### 2026-12-29 · A copy update half undone, and a second landing page on test
+Ten AI reviewers read the landing page and the order steps, and their clearer wording went live in the night. By midday fewer people were going from the review step to payment than the week before, so the size, photo and review steps went back to their old wording and layout. The steps before them keep the new version, because more people got through them. A second version of the landing page is now on test: prices and how it works come earlier, shipping stands on the US canvas cards, repeated sections are gone, and half of the visitors from Meta ads see it.
+
 ### 2026-12-28 · Cleaner high-resolution files, and no more paper posters
 The high-resolution file a customer downloads is now a plain enlargement of the picture they approved, because the AI enlarger used before sometimes painted stains into a clean portrait. Files made earlier are being compared with the approved picture and replaced where they were stained, and extra styles made automatically no longer come out blocky. A question a customer sends while asking for changes now always reaches the team lead and waits for a reply, after some had raised no alert since 8 December. The team lead also gets one plain message when a customer's email cannot be delivered or a payment dispute opens. Paper posters are off sale, because almost nobody chose them over a canvas.
 
