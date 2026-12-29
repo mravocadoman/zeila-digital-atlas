@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { BadgeCheck, Check, FileText, Link2, Megaphone, MessageSquare, Mic, Package, Play, Plus, RefreshCw, Smartphone, Users, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Check, FileText, Link2, Megaphone, MessageSquare, Mic, Music, Package, Play, Plus, RefreshCw, Smartphone, Users, type LucideIcon } from "lucide-react";
 import { usePageMeta } from "@/i18n/lang";
 import { useReveal } from "@/hooks/use-reveal";
 import Navigation from "@/components/Navigation";
@@ -114,6 +114,7 @@ const included: { icon: LucideIcon; title: string; body: string }[] = [
   { icon: FileText, title: "A full script", body: "Read by a second AI that knows nothing about it, then rewritten wherever it got lost." },
   { icon: Users, title: "A cast of your own", body: "Invented people who look like your buyers. They can come back in the next film." },
   { icon: Mic, title: "A voice for each of them", body: "Several takes of every line, so the joke lands." },
+  { icon: Music, title: "Music and sound effects", body: "Music where the story turns and the effects you'd expect to hear, all cleared for use in ads." },
   { icon: Smartphone, title: "Two sizes of everything", body: "Upright for Reels and Stories, 4:5 for the feed. One of the studios above charges about €370 for a second size." },
   { icon: Megaphone, title: "Ad texts and headlines", body: "Each one sells from a different angle, ready to paste into Meta." },
   { icon: MessageSquare, title: "Three rounds of changes", body: "Two on the script and stills before I film, one on the finished cut." },
@@ -738,7 +739,7 @@ const DramaAds = () => {
               </div>
             </Tile>
           </div>
-          <ul className="mt-14 grid sm:grid-cols-2 gap-x-14 gap-y-8">
+          <ul className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8">
             {included.map((f) => (
               <li key={f.title} className="flex gap-4">
                 <IconTile icon={f.icon} />
