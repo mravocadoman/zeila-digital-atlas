@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { BadgeCheck, Check, FileText, Link2, Megaphone, MessageSquare, Mic, Package, Play, Plus, RefreshCw, Smartphone, Users, type LucideIcon } from "lucide-react";
 import { usePageMeta } from "@/i18n/lang";
 import { useReveal } from "@/hooks/use-reveal";
@@ -15,6 +15,7 @@ import o3 from "@/assets/drama/o3.webp";
 import o4 from "@/assets/drama/o4.webp";
 import o5 from "@/assets/drama/o5.webp";
 import filmPoster from "@/assets/drama/poster.webp";
+import pillowsPoster from "@/assets/drama/poster-pillows.webp";
 import fParcel from "@/assets/drama/f-parcel.webp";
 import fWife from "@/assets/drama/f-wife.webp";
 import f1989 from "@/assets/drama/f-1989.webp";
@@ -43,6 +44,8 @@ import aFelt from "@/assets/drama/a-felt.webp";
  * "Helmet Hair" is the finished film for Motor Portraits (version seven; the files are in public/video/drama). It has not run
  * as an ad. The page neither claims results nor says that there are none (he took that off on 27 December: "don't say this on a
  * sales page"): add numbers only once an ad has produced them.
+ * "For Pillows" (added 29 December, his pick of the versions: piano and violin) is the ad for this very page. The words beside it
+ * don't give the ending away.
  * Every plan has a launch price and a regular one (his wish, 27 December: the lower prices as a temporary discount). The page
  * says they are for the first clients. They end once the first films have run as ads (not said on the page). No countdown and no "was": the regular price is what
  * comes after. When it ends, put `regular` into `price`. The preview tags in vite.config.ts repeat the lowest price.
@@ -195,7 +198,7 @@ const faqs = [
   },
   {
     q: "Won't it look like AI?",
-    a: "Watch the film with the sound on and see for yourself. It took seven versions. I film a shot again when a face changes between shots, when hands hold something the way nobody would, or when a voice on a porch sounds like a studio. I pay for those repeats.",
+    a: "Watch the two films with the sound on and see for yourself. The first one took seven versions. I film a shot again when a face changes between shots, when hands hold something the way nobody would, or when a voice on a porch sounds like a studio. I pay for those repeats.",
   },
   {
     q: "Which products does this work for?",
@@ -303,16 +306,52 @@ const Row = ({ label, cols, children }: { label: string; cols: string; children:
   </ul>
 );
 
+/** A film with its own play button. The file loads on play, and starting one film pauses the other. */
+const Film = ({ src, poster, label, cta, videoRef }: { src: string; poster: string; label: string; cta: string; videoRef?: RefObject<HTMLVideoElement> }) => {
+  const own = useRef<HTMLVideoElement>(null);
+  const ref = videoRef ?? own;
+  const [started, setStarted] = useState(false);
+  const onPlay = () => {
+    setStarted(true);
+    document.querySelectorAll<HTMLVideoElement>("video[data-film]").forEach((v) => v !== ref.current && v.pause());
+  };
+  return (
+    <div className="relative w-full max-w-[300px] md:max-w-none mx-auto">
+      <video
+        ref={ref}
+        data-film
+        src={src}
+        poster={poster}
+        aria-label={label}
+        width={720}
+        height={1280}
+        controls={started}
+        onPlay={onPlay}
+        playsInline
+        preload="none"
+        className="block w-full aspect-[9/16] rounded-[14px] border border-brand-edge bg-card"
+      />
+      {!started && (
+        <button type="button" onClick={() => ref.current?.play().catch(() => {})} className="group absolute inset-0 flex flex-col items-center justify-end pb-10 rounded-[14px]">
+          <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-background transition-transform group-hover:scale-105">
+            <Play className="h-6 w-6 translate-x-0.5" fill="currentColor" aria-hidden="true" />
+          </span>
+          <span className="mt-3 text-[14px] font-semibold text-white [text-shadow:0_1px_4px_#000]">{cta}</span>
+        </button>
+      )}
+    </div>
+  );
+};
+
 /** First screen: the promise, the button, the price and the film itself, then its five moments. The file loads on play. */
 const Hero = () => {
   const ref = useRef<HTMLVideoElement>(null);
-  const [started, setStarted] = useState(false);
-  const play = (at?: number) => {
+  const play = (at: number) => {
     const v = ref.current;
     if (!v) return;
-    if (at !== undefined) v.currentTime = at;
+    v.currentTime = at;
     v.play().catch(() => {});
-    if (at !== undefined) v.scrollIntoView({ behavior: "smooth", block: "center" });
+    v.scrollIntoView({ behavior: "smooth", block: "center" });
   };
   return (
     <section id="film" className="container pt-[104px] md:pt-[120px]">
@@ -335,29 +374,7 @@ const Hero = () => {
             one minute comes to <span className="text-white">€840 to €2,800</span>.
           </p>
         </div>
-        <div className="relative w-full max-w-[300px] md:max-w-none mx-auto">
-          <video
-            ref={ref}
-            src="/video/drama/helmet-hair.mp4"
-            poster={filmPoster}
-            aria-label="Helmet Hair, the whole film, with captions"
-            width={720}
-            height={1280}
-            controls={started}
-            onPlay={() => setStarted(true)}
-            playsInline
-            preload="none"
-            className="block w-full aspect-[9/16] rounded-[14px] border border-brand-edge bg-card"
-          />
-          {!started && (
-            <button type="button" onClick={() => play()} className="group absolute inset-0 flex flex-col items-center justify-end pb-10 rounded-[14px]">
-              <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-background transition-transform group-hover:scale-105">
-                <Play className="h-6 w-6 translate-x-0.5" fill="currentColor" aria-hidden="true" />
-              </span>
-              <span className="mt-3 text-[14px] font-semibold text-white [text-shadow:0_1px_4px_#000]">Watch it, 2 minutes, sound on</span>
-            </button>
-          )}
-        </div>
+        <Film videoRef={ref} src="/video/drama/helmet-hair.mp4" poster={filmPoster} label="Helmet Hair, the whole film, with captions" cta="Watch it, 2 minutes, sound on" />
       </div>
       <p className="mt-14 md:mt-16 mb-6 text-[15px] text-foreground">
         This one sells canvas prints for Motor Portraits, one of my own stores. Press a moment to see how.
@@ -398,6 +415,21 @@ const DramaAds = () => {
       <Navigation />
       <main>
         <Hero />
+
+        <Section id="for-pillows">
+          <div className="grid md:grid-cols-[320px_1fr] items-center gap-10 md:gap-16">
+            <Film src="/video/drama/for-pillows.mp4" poster={pillowsPoster} label="For Pillows, the whole film, with captions" cta="Watch it, 84 seconds, sound on" />
+            <div className="text-center md:text-left order-first md:order-none">
+              <p className="text-[13px] font-light uppercase tracking-[.5em] text-[#b4b4c0]">A second film</p>
+              <h2 className="mt-5 text-[32px] md:text-[44px] leading-[1.1] text-balance">He mortgaged the house for pillows.</h2>
+              <p className="mt-6 text-[17px] md:text-[19px] leading-relaxed text-foreground">
+                Helmet Hair is a comedy. This one isn't. His ads ate the money, his wife has packed a suitcase, and what the film
+                is selling only comes out at the end.
+              </p>
+              <p className="mt-4 text-[17px] md:text-[19px] leading-relaxed text-white">Stay for the last line. It's about you.</p>
+            </div>
+          </div>
+        </Section>
 
         <Section id="why" band>
           <SectionHeader kicker="Why a story" title="It's ten at night and she's on her phone." />
@@ -516,65 +548,6 @@ const DramaAds = () => {
           </div>
         </Section>
 
-        <Section id="live" band>
-          <SectionHeader
-            kicker="Already running"
-            title="A face cream's most-shown ad is almost seven minutes long."
-            lead="Koriderm keeps paying for long ones: 13 of its 20 most-shown live ads run longer than three minutes, and the top two have been running since October."
-          />
-          <figure className="mt-14 max-w-[820px] mx-auto">
-            <div className="relative h-[240px] flex items-end gap-0.5 sm:gap-1.5 border-b border-brand-edge" aria-hidden="true">
-              {live.map(([n, since], i) => (
-                <span
-                  key={i}
-                  title={`No. ${i + 1}: ${n ? mmss(n) : "no video"}, running since ${since}`}
-                  className="group flex-1 h-full flex items-end"
-                >
-                  <span
-                    className={`relative w-full rounded-t group-hover:opacity-80 ${n > LONG ? "bg-brand-cyan" : "bg-muted-foreground"}`}
-                    style={{ height: `${(n / liveMax) * 100}%` }}
-                  >
-                    {(i === 0 || n === liveMax) && (
-                      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 text-[13px] text-white tabular-nums">{mmss(n)}</span>
-                    )}
-                  </span>
-                </span>
-              ))}
-              <span
-                className="absolute inset-x-0 border-t border-dashed border-white/70 pointer-events-none"
-                style={{ bottom: `${(LONG / liveMax) * 100}%` }}
-              />
-            </div>
-            <div className="mt-2 flex justify-between text-[13px] text-muted-foreground" aria-hidden="true">
-              <span>Most shown</span>
-              <span>20th</span>
-            </div>
-            <ul className="mt-5 flex flex-wrap gap-x-7 gap-y-2 text-[13px] text-muted-foreground" aria-hidden="true">
-              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-brand-cyan" />Longer than three minutes</li>
-              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-muted-foreground" />Shorter</li>
-              <li className="flex items-center gap-2"><span className="w-5 border-t border-dashed border-white/70" />Three minutes</li>
-            </ul>
-            <ol className="sr-only">
-              {live.map(([n, since], i) => (
-                <li key={i}>{n ? mmss(n) : "No video"}, running since {since}</li>
-              ))}
-            </ol>
-            <figcaption className="mt-6 text-sm leading-relaxed text-muted-foreground">
-              Video length of Koriderm's 20 most-shown live ads, read from the{" "}
-              <a
-                className="text-link"
-                target="_blank"
-                rel="noopener noreferrer"
-                href="https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&media_type=all&search_type=page&sort_data[mode]=total_impressions&sort_data[direction]=desc&view_all_page_id=964998840030543"
-              >
-                Meta Ad Library
-              </a>{" "}
-              on 27 December 2026. One of the 20 has no video. They are not a client of mine, and the library doesn't show
-              what an ad earns.
-            </figcaption>
-          </figure>
-        </Section>
-
         <Section id="how">
           <SectionHeader kicker="How it works" title="Your film is ready in under a week." />
           <ol className="relative mt-16 grid md:grid-cols-4 gap-x-8 gap-y-9">
@@ -681,6 +654,65 @@ const DramaAds = () => {
               <a className="text-link" href="https://gisteo.com/ai-video-production-services/" target="_blank" rel="noopener">Gisteo</a> and{" "}
               <a className="text-link" href="https://scenemakers.club/ai-video-ad-cost" target="_blank" rel="noopener">The Scene Makers</a>, and
               turned from dollars into euros. My prices are the launch ones, for one film.
+            </figcaption>
+          </figure>
+        </Section>
+
+        <Section id="live">
+          <SectionHeader
+            kicker="Already running"
+            title="A face cream's most-shown ad is almost seven minutes long."
+            lead="Koriderm keeps paying for long ones: 13 of its 20 most-shown live ads run longer than three minutes, and the top two have been running since October."
+          />
+          <figure className="mt-14 max-w-[820px] mx-auto">
+            <div className="relative h-[240px] flex items-end gap-0.5 sm:gap-1.5 border-b border-brand-edge" aria-hidden="true">
+              {live.map(([n, since], i) => (
+                <span
+                  key={i}
+                  title={`No. ${i + 1}: ${n ? mmss(n) : "no video"}, running since ${since}`}
+                  className="group flex-1 h-full flex items-end"
+                >
+                  <span
+                    className={`relative w-full rounded-t group-hover:opacity-80 ${n > LONG ? "bg-brand-cyan" : "bg-muted-foreground"}`}
+                    style={{ height: `${(n / liveMax) * 100}%` }}
+                  >
+                    {(i === 0 || n === liveMax) && (
+                      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 text-[13px] text-white tabular-nums">{mmss(n)}</span>
+                    )}
+                  </span>
+                </span>
+              ))}
+              <span
+                className="absolute inset-x-0 border-t border-dashed border-white/70 pointer-events-none"
+                style={{ bottom: `${(LONG / liveMax) * 100}%` }}
+              />
+            </div>
+            <div className="mt-2 flex justify-between text-[13px] text-muted-foreground" aria-hidden="true">
+              <span>Most shown</span>
+              <span>20th</span>
+            </div>
+            <ul className="mt-5 flex flex-wrap gap-x-7 gap-y-2 text-[13px] text-muted-foreground" aria-hidden="true">
+              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-brand-cyan" />Longer than three minutes</li>
+              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-muted-foreground" />Shorter</li>
+              <li className="flex items-center gap-2"><span className="w-5 border-t border-dashed border-white/70" />Three minutes</li>
+            </ul>
+            <ol className="sr-only">
+              {live.map(([n, since], i) => (
+                <li key={i}>{n ? mmss(n) : "No video"}, running since {since}</li>
+              ))}
+            </ol>
+            <figcaption className="mt-6 text-sm leading-relaxed text-muted-foreground">
+              Video length of Koriderm's 20 most-shown live ads, read from the{" "}
+              <a
+                className="text-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&media_type=all&search_type=page&sort_data[mode]=total_impressions&sort_data[direction]=desc&view_all_page_id=964998840030543"
+              >
+                Meta Ad Library
+              </a>{" "}
+              on 27 December 2026. One of the 20 has no video. They are not a client of mine, and the library doesn't show
+              what an ad earns.
             </figcaption>
           </figure>
         </Section>

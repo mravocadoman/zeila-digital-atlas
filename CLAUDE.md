@@ -41,11 +41,12 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   prices with their date and sources: re-read their pages and change the date, rate and numbers together. It reads as a sales page with a story.
   His notes: start with why, and no walls of numbered or bulleted text, so pictures carry it (he asked for a visible list of what is included later that day).
   - **Order since 27 December** (he asked for a layout "proven to convert"): the film, the price and the button on the first screen, the site's
-    own menu like every other page (he asked for it that day, after a version without one), one action on every button of the page ("Send me your link"), then why, outcomes, proof,
-    steps, prices, the studio comparison, what is included, kinds, about, questions, a three-field form (`ContactForm short`). Keep the prices within the first nine phone screens.
+    own menu like every other page (he asked for it that day, after a version without one), one action on every button of the page ("Send me your link"), then the second film, why, outcomes,
+    steps, prices, the studio comparison, the `live` chart (moved below the prices on 29 December to keep them early), what is included, kinds, about, questions, a three-field form (`ContactForm short`). Keep the prices within the first nine phone screens.
   - Copy, prices and counts are in `pages/DramaAds.tsx`, preview tags in `vite.config.ts`, the picture is `public/og/drama-ads.jpg`.
   - "Helmet Hair" is the finished film for Motor Portraits (version seven). The web copies are in `public/video/drama/` (the film at 720p,
-    five silent openings); the masters are in his Documents. `LoopClip` plays the silent ones only while they are on screen.
+    five silent openings); the masters are in his Documents.
+    "For Pillows" (`for-pillows.mp4`, 84 seconds, added 29 December in his pick, piano and violin) is the ad for this page itself; the words beside it keep the ending secret. `LoopClip` plays the silent ones only while they are on screen.
   - Delivery is "under a week" (his word, 27 December; it was three weeks).
   - **No "you pay nothing" promise** and no guarantee of results (he took it off on 27 December: the product itself may be the problem).
   - No results are claimed until an ad has produced some, and the page never says that there are none ("don't say this on a sales page", 27 December). The `animated` and `kinds` pictures were drawn for the page (no client, no
