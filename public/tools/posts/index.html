@@ -134,7 +134,7 @@
   <main class="work" id="work" style="max-width:none;margin:0;padding:0"></main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<input type="file" id="file" accept="image/jpeg,image/png,image/gif,image/webp,application/pdf" multiple hidden>
+<input type="file" id="file" accept="image/jpeg,image/png,image/gif,image/webp,application/pdf,video/mp4" multiple hidden>
 
 <!-- Change ?v= when either file changes: the server lets browsers keep them for an hour. -->
 <script src="/tools/posts/core.js?v=5"></script>
@@ -178,7 +178,7 @@
 
   // ---- the server ---------------------------------------------------------------
   const SAY = { past: "That moment has passed. Pick a later one.", approved: "Take the approval back first.", sent: "It is already out, so only the notes can change.", trashed: "It is in Deleted. Bring it back first.", idea: "Turn it into a post first.",
-    no_zernio: "Zernio is not connected yet, so nothing can be scheduled.", still_scheduled: "Zernio still has it, so it is still going out. Try again in a minute.", notion: "Notion did not answer, so nothing was brought over yet.", notion_key: "Notion's key has expired, so nothing was brought over yet.", zernio: "Zernio did not answer, so nothing was brought over yet.", storage: "The server could not keep that. Nothing was changed.", not_found: "That post is gone. Reload the page.", "Invalid file": "That file is not a picture or a PDF." };
+    no_zernio: "Zernio is not connected yet, so nothing can be scheduled.", still_scheduled: "Zernio still has it, so it is still going out. Try again in a minute.", notion: "Notion did not answer, so nothing was brought over yet.", notion_key: "Notion's key has expired, so nothing was brought over yet.", zernio: "Zernio did not answer, so nothing was brought over yet.", storage: "The server could not keep that. Nothing was changed.", not_found: "That post is gone. Reload the page.", "Invalid file": "That file is not a picture, a PDF or an mp4." };
   const say = (e) => toast(e.problems?.join(" ") || (e.why && `${e.why} It was not taken out.`) || SAY[e.code] || "The server did not answer. Try again in a minute.");
   async function api(body, keepalive) {
     let r, j;
@@ -396,7 +396,7 @@
       const n = el("div", { class: "pic", draggable: locked ? null : "true", ondragstart: (e) => { box.from = i; e.dataTransfer.setData("text/plain", ""); }, ondragover: (e) => { if (box.from != null) { e.preventDefault(); clear(); n.classList.add("over"); } }, ondrop: (e) => { if (box.from == null) return; e.preventDefault(); const m = [...get(id).media]; m.splice(i, 0, m.splice(box.from, 1)[0]); set(m); }, ondragend: clear },
         thumb(url), !locked && el("span", {}, i > 0 && btn("←", () => swap(i - 1), { "aria-label": `Move picture ${i + 1} forward` }), i < p.media.length - 1 && btn("→", () => swap(i + 1), { "aria-label": `Move picture ${i + 1} back` }), btn("×", () => set(get(id).media.filter((_, k) => k !== i)), { class: "x", "aria-label": `Remove picture ${i + 1}` })));
       return n;
-    }), !locked && btn(p.media.length ? "Add more" : "Add pictures or a PDF", () => $("file").click(), { class: "pic add" }));
+    }), !locked && btn(p.media.length ? "Add more" : "Add pictures, a PDF or an mp4", () => $("file").click(), { class: "pic add" }));
     return box;
   }
   /** A photo leaves the browser at 2000 px as a JPEG, so a 12 MB original never travels. A small PNG, a GIF and a PDF go as they are. */

@@ -509,12 +509,12 @@ function posts_view(array $p): array {
   return $p + ['hash' => md5($p['text']), 'auto' => ['x' => posts_split($p['text'], 280), 'threads' => posts_split($p['text'], 500)], 'problems' => posts_problems($p)];
 }
 
-/** Keeps an uploaded picture or PDF and gives its public address. A photo is saved anew, so where and when it was taken stays out. */
+/** Keeps an uploaded picture, PDF or mp4 and gives its public address. A photo is saved anew, so where and when it was taken stays out; an mp4 is kept as it is. */
 function posts_upload(array $file): string {
   $from = $file['tmp_name'] ?? '';
   if (!is_string($from) || ($file['error'] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file($from)) throw new PostsError(400, 'Invalid file');
   $type = @getimagesize($from)[2] ?? 0;
-  $kind = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif'][$type] ?? (file_get_contents($from, false, null, 0, 5) === '%PDF-' ? 'pdf' : '');
+  $kind = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif'][$type] ?? (preg_match('/^(?:(%PDF-)|.{4}ftyp(?:iso|mp4|avc1|M4V ))/s', (string) file_get_contents($from, false, null, 0, 12), $m) ? (isset($m[1]) ? 'pdf' : 'mp4') : '');
   if ($kind === '') throw new PostsError(400, 'Invalid file');
   $dir = posts_dir() . '/media';
   umask(0077);

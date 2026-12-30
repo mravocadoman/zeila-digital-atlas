@@ -218,7 +218,8 @@ try {
   const jpg = fs.readFileSync(new URL('../public/og-home.jpg', import.meta.url)), exif = Buffer.concat([jpg.subarray(0, 2), Buffer.from('ffe1000e', 'hex'), Buffer.from('Exif\0\0GPSGPS'), jpg.subarray(2)]);
   const up = await ok(file(exif, 'a.jpg')); assert.match(up.url, /^https?:\/\/[^/]+\/api\/media\.php\/[0-9a-f]{32}\.jpg$/); const back = await fetch(up.url.replace(/^https?:\/\/[^/]+/, site)); assert.equal(back.headers.get('content-type'), 'image/jpeg'); const bytes = Buffer.from(await back.arrayBuffer()); assert.ok(bytes.length > 10000 && !bytes.includes('GPSGPS'));
   assert.match((await ok(file('%PDF-1.7 x', 'a.pdf'))).url, /\.pdf$/);
-  for (const [bytes2, name] of [['<?php echo 1;', 'a.jpg'], ['<svg onload=alert(1)>', 'a.svg'], ['', 'a.jpg']]) assert.equal((await ask(file(bytes2, name))).status, 400, name);
+  const film = await ok(file(Buffer.concat([Buffer.from('00000020', 'hex'), Buffer.from('ftypisom'), Buffer.alloc(40)]), 'a.mp4')); assert.match(film.url, /\.mp4$/); assert.equal((await fetch(film.url.replace(/^https?:\/\/[^/]+/, site))).headers.get('content-type'), 'video/mp4');
+  for (const [bytes2, name] of [['\0\0\0\x20ftypheic\0\0\0\0', 'a.heic'], ['<?php echo 1;', 'a.jpg'], ['<svg onload=alert(1)>', 'a.svg'], ['', 'a.jpg']]) assert.equal((await ask(file(bytes2, name))).status, 400, name);
   assert.equal((await ask(file(jpg, 'a.jpg'), { cookie: '' })).status, 401);
   for (const bad of ['posts.json', '../posts.json', '..%2Fposts.json', '0'.repeat(32) + '.jpg', '']) assert.equal((await fetch(site + '/api/media.php/' + bad)).status, 404, bad);
 
