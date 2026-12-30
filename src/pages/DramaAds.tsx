@@ -16,6 +16,7 @@ import o4 from "@/assets/drama/o4.webp";
 import o5 from "@/assets/drama/o5.webp";
 import filmPoster from "@/assets/drama/poster.webp";
 import pillowsPoster from "@/assets/drama/poster-pillows.webp";
+import truckPoster from "@/assets/drama/poster-truck.webp";
 import fParcel from "@/assets/drama/f-parcel.webp";
 import fWife from "@/assets/drama/f-wife.webp";
 import f1989 from "@/assets/drama/f-1989.webp";
@@ -45,7 +46,7 @@ import aFelt from "@/assets/drama/a-felt.webp";
  * as an ad. The page neither claims results nor says that there are none (he took that off on 27 December: "don't say this on a
  * sales page"): add numbers only once an ad has produced them.
  * "For Pillows" (added 29 December, his pick of the versions: piano and violin) is the ad for this very page. The words beside it
- * don't give the ending away.
+ * don't give the ending away. "The proposal truck" (his pick, 30 December) is a 23-second canvas ad for Motor Portraits.
  * Every plan has a launch price and a regular one (his wish, 27 December: the lower prices as a temporary discount). The page
  * says they are for the first clients. They end once the first films have run as ads (not said on the page). No countdown and no "was": the regular price is what
  * comes after. When it ends, put `regular` into `price`. The preview tags in vite.config.ts repeat the lowest price.
@@ -56,6 +57,30 @@ const openings = [
   { img: o3, label: "Walt looks for the owner of the motorcycle" },
   { img: o4, label: "Carla, the producer, with a coffee" },
   { img: o5, label: "Walt's wall of photographs" },
+];
+
+/** The other films, under the first one. To add one: the mp4 (720p) in public/video/drama, its first good frame as the poster, a row here. */
+const films = [
+  {
+    id: "for-pillows",
+    src: "/video/drama/for-pillows.mp4?v=2",
+    poster: pillowsPoster,
+    label: "For Pillows, the whole film, with captions",
+    cta: "Watch it, 84 seconds",
+    title: "He mortgaged the house for pillows.",
+    body: "His ads ate the money, his wife has packed a suitcase, and what the film is selling only comes out at the end.",
+    last: "Stay for the last line. It's about you.",
+  },
+  {
+    id: "proposal-truck",
+    src: "/video/drama/proposal-truck.mp4",
+    poster: truckPoster,
+    label: "The proposal truck, a short canvas ad for Motor Portraits",
+    cta: "Watch it, 23 seconds",
+    title: "He proposed in this truck.",
+    body: "His daughter knows the story, so she had the truck painted for him. She doesn't know what her mom said first.",
+    last: "A canvas ad for Motor Portraits, told in 23 seconds.",
+  },
 ];
 
 /** Moments of the film, under the player: a press jumps there. */
@@ -199,7 +224,7 @@ const faqs = [
   },
   {
     q: "Won't it look like AI?",
-    a: "Watch the two films with the sound on and see for yourself. The first one took seven versions. I film a shot again when a face changes between shots, when hands hold something the way nobody would, or when a voice on a porch sounds like a studio. I pay for those repeats.",
+    a: "Watch the films with the sound on and see for yourself. The first one took seven versions. I film a shot again when a face changes between shots, when hands hold something the way nobody would, or when a voice on a porch sounds like a studio. I pay for those repeats.",
   },
   {
     q: "Which products does this work for?",
@@ -297,11 +322,11 @@ const Scene = ({ visual, children }: { visual: ReactNode; children: ReactNode })
 );
 
 /** A row of pictures: it scrolls sideways on phones, so eight of them don't cost eight screens. */
-const Row = ({ label, cols, children }: { label: string; cols: string; children: ReactNode }) => (
+const Row = ({ label, cols, basis = "[&>li]:basis-[58%]", children }: { label: string; cols: string; basis?: string; children: ReactNode }) => (
   <ul
     aria-label={label}
     tabIndex={0}
-    className={`flex gap-4 overflow-x-auto snap-x sm:gap-6 md:grid md:overflow-visible ${cols} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>li]:snap-start [&>li]:shrink-0 [&>li]:basis-[58%]`}
+    className={`flex gap-4 overflow-x-auto snap-x sm:gap-6 md:grid md:overflow-visible ${cols} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>li]:snap-start [&>li]:shrink-0 ${basis}`}
   >
     {children}
   </ul>
@@ -417,18 +442,21 @@ const DramaAds = () => {
       <main>
         <Hero />
 
-        <Section id="for-pillows">
-          <div className="grid md:grid-cols-[320px_1fr] items-center gap-10 md:gap-16">
-            <Film src="/video/drama/for-pillows.mp4?v=2" poster={pillowsPoster} label="For Pillows, the whole film, with captions" cta="Watch it, 84 seconds, sound on" />
-            <div className="text-center md:text-left order-first md:order-none">
-              <p className="text-[13px] font-light uppercase tracking-[.5em] text-[#b4b4c0]">A second film</p>
-              <h2 className="mt-5 text-[32px] md:text-[44px] leading-[1.1] text-balance">He mortgaged the house for pillows.</h2>
-              <p className="mt-6 text-[17px] md:text-[19px] leading-relaxed text-foreground">
-                Helmet Hair is a comedy. This one isn't. His ads ate the money, his wife has packed a suitcase, and what the film
-                is selling only comes out at the end.
-              </p>
-              <p className="mt-4 text-[17px] md:text-[19px] leading-relaxed text-white">Stay for the last line. It's about you.</p>
-            </div>
+        <Section id="more-films">
+          <SectionHeader kicker="More films" title="A marriage on the edge, and a proposal." />
+          <div className="mt-12 md:mt-14">
+            <Row label="More films" cols="md:grid-cols-2 md:gap-10" basis="[&>li]:basis-[82%]">
+              {films.map((f) => (
+                <li key={f.id} id={f.id} className="md:grid md:grid-cols-[230px_1fr] md:items-center md:gap-7">
+                  <Film src={f.src} poster={f.poster} label={f.label} cta={f.cta} />
+                  <div className="mt-6 md:mt-0">
+                    <h3 className="text-[22px] md:text-[24px] leading-tight">{f.title}</h3>
+                    <p className="mt-3 text-[15px] leading-relaxed text-foreground">{f.body}</p>
+                    <p className="mt-3 text-[15px] leading-relaxed text-white">{f.last}</p>
+                  </div>
+                </li>
+              ))}
+            </Row>
           </div>
         </Section>
 
