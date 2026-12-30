@@ -2,7 +2,7 @@
 title: Portrait stores in different niches
 type: project
 tags: [build-log]
-updated: 2026-12-29
+updated: 2026-12-30
 slug: niche-portrait-stores
 public: true
 status: live
@@ -33,7 +33,8 @@ A checkout audit on 6 December found that buyers inside the Facebook app were dr
 ## Features
 - Ordering: one photo of each person or one photo of everyone, the newest iPhone photos accepted, and Next works while photos are still uploading.
 - Ordering: pay now and send photos later through a personal link, with reminders until the photos arrive.
-- Ordering: a second person or a second style, a style picture that opens large, and ad links that open on the right subject.
+- Ordering: the form asks who is in the portrait before the photos, with the price of each extra person and a place for each one's photo.
+- Ordering: a second style, a style picture that opens large, and ad links that open on the right subject.
 - Free preview: every visitor in every store sees a free portrait before paying, can email it to themselves and finds it again after a reload.
 - Formats: canvas prints up to 24 x 36 inches, plain or in a black frame, matte posters on Rockstar and the digital file as an add-on, with size and frame chosen inside one card per kind, each painted in the exact shape of its print.
 - Formats: wide paintings printed wide, and Furrealist's 12 month pet wall calendar with one approval for all twelve pages.
@@ -66,6 +67,11 @@ A checkout audit on 6 December found that buyers inside the Facebook app were dr
 - [ ] Rockstar song on a pressed CD or vinyl (a pressing service that takes new titles is still to be found)
 
 ## Log
+### 2026-12-30 · Who is in the picture is asked before the photos
+A second person used to be offered at the very end of the order, after the preview had already been drawn without them and with no place left to add their photo. Every store now asks who is in the portrait first, with the price of each extra person beside it, and gives each person their own place for a photo. Furrealist and its horse store now lead with the pet or the horse alone, and a person beside it is a paid extra. Size pictures hang on each store's own wall and are large enough to compare, and a frame added to a bigger canvas now shows the right price.
+
+Two more checks of all ten stores also found orders that would have come out wrong. On Freedom Factory the ride shown as chosen was never saved, so the poster got a different one. On the sports poster store a second player's name could be left off, and the large number was only the first player's. Both are fixed. Rockstar's contract was redrawn and its backstage file dropped, and from 5 January buyers of the space-saga store and Rockstar are asked for a review once, a week after their portrait arrives.
+
 ### 2026-12-29 · Ten AI shoppers said no, so every store changed
 Ten AI shoppers, one per store, were asked whether they would buy, and none would. The fixes are live: every visitor in every store now sees a free preview of their own portrait before paying, can email it to themselves and finds it again after a reload, and a likely arrival date stands beside the prices. Sample pictures that contradicted their captions were drawn again, and rooms show canvases at their true size. The digital file is no longer sold by itself: a large 24 x 36 inch canvas, plain or framed, took its place, and the file stays as an add-on to a print. The wizard-school store got a shorter page and a choice of props, backdrop and companion, and an order for two people no longer risks leaving one out. The anime-ninja store has more outfits and one question less, the horse store dropped a long set of optional questions, and Heritage Portraits and, as a trial, the space-saga store now suggest the smaller canvas first.
 

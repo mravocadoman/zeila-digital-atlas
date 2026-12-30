@@ -2,7 +2,7 @@
 title: The content engine
 type: project
 tags: [build-log]
-updated: 2026-12-29
+updated: 2026-12-30
 slug: content-engine
 public: true
 status: live
@@ -42,6 +42,8 @@ A system that keeps my LinkedIn going. Claude drafts the posts and draws the car
 ## Log
 ### 2026-12-29 · One button for the X and Threads versions
 A post for LinkedIn is too long for X and Threads, so each one needs its own shorter version. Post Desk now has a Repurpose button for that. It saves the post and opens Claude with the job already typed in, so the short versions are made from the text after my edits and not from the first draft. If I change the post afterwards, the page tells me that the short versions were made from an older text.
+
+Since 30 December a video file can be added to a post in Post Desk too, next to pictures and PDFs.
 
 ### 2026-12-24 · Edit posts from any Claude chat
 Post Desk, the page where I review my posts, now connects to Claude, so I can ask any chat to find a post, change its text or move its date. Approving, removing and publishing stay on the page itself, and an approved post cannot be changed from a chat. Post Desk also shows a post's own photo or graphic, so I see it the way readers will.

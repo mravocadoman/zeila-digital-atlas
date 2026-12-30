@@ -2,7 +2,7 @@
 title: The AI ad studio
 type: project
 tags: [build-log]
-updated: 2026-12-29
+updated: 2026-12-30
 slug: ad-studio
 public: true
 status: live
@@ -51,8 +51,12 @@ It began as a small page that made one picture move. Most of what it does now ca
 ### 2026-12-29 · Ten viewers read the story before anything is filmed
 Finding a fault in a finished film means paying to film it again. Now ten AI viewers, seven ordinary people and three professionals, read every story film and every video with several scenes while it is still only text. The shots that lose several of them are shown on the page, and one button sends them back to the writer. On the script of a film already made, they named 10 or 11 of the 12 faults that were found only after filming, where the single reader before them named 4 or 5. Story films also changed: somebody in the quarrel now hides something they are ashamed of, and what the product is gets explained before the quarrel is settled. There is a second kind of story film too, a cheeky cartoon for adults that can sell any product.
 
+On 30 December the ten viewers got one more question: at which shot did they know who is against whom? The quarrel now has to be there within the first three seconds of the film and of every opening, where the writer used to have ten. If half of the viewers only see it from the fourth second on, the page says so and the script goes back to be fixed.
+
 ### 2026-12-28 · No more boring gift ads, and posts worth saving
 I sent back three ads about the person who already has everything: no hook, and nothing waiting at the end. The studio no longer suggests that angle, and every carousel now needs a reason to swipe and an answer on the last card. A list of banned wordings kept missing new ones, so a second reader now goes through every plan and text and takes them out before I see them. There is also a new kind of ad, the slide post: a carousel that teaches, ranks or settles something, still worth saving with the product's card taken out, and with its facts looked up on the web first. Each ad in a batch can now use a different way to persuade, a text that sold can be tried in up to five other looks, and new videos end on a moving card.
+
+Two days later I loosened the gift rule. The trouble was never one gift ad, it was that every second idea was one: 27 of the 91 angles planned for ten stores were about gifts. Now about one new ad in eight may use the angle, and anyone who picks it on purpose still gets it.
 
 ### 2026-12-27 · Five openings that look different from each other
 The openings of one video used to differ mostly in what was said. Now each starts with a different kind of picture, and what is seen, said and written on the screen each add something. In a blind test on three stores the new openings won 21 of 24 votes. Four new kinds of hook joined the library, such as a small mistake somebody makes on camera. Story films kept their old openings, because in the same test those did better.
