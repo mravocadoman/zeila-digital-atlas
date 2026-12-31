@@ -2,7 +2,7 @@
 title: Portrait stores in different niches
 type: project
 tags: [build-log]
-updated: 2026-12-30
+updated: 2026-12-31
 slug: niche-portrait-stores
 public: true
 status: live
@@ -34,7 +34,7 @@ A checkout audit on 6 December found that buyers inside the Facebook app were dr
 - Ordering: one photo of each person or one photo of everyone, the newest iPhone photos accepted, and Next works while photos are still uploading.
 - Ordering: pay now and send photos later through a personal link, with reminders until the photos arrive.
 - Ordering: the form asks who is in the portrait before the photos, with the price of each extra person and a place for each one's photo.
-- Ordering: a second style, a style picture that opens large, and ad links that open on the right subject.
+- Ordering: a second style, a style picture that opens large, and ads that open on what they showed, with separate pages for the different ads on the anime-ninja and horse stores.
 - Free preview: every visitor in every store sees a free portrait before paying, can email it to themselves and finds it again after a reload.
 - Formats: canvas prints up to 24 x 36 inches, plain or in a black frame, matte posters on Rockstar and the digital file as an add-on, with size and frame chosen inside one card per kind, each painted in the exact shape of its print.
 - Formats: wide paintings printed wide, and Furrealist's 12 month pet wall calendar with one approval for all twelve pages.
@@ -67,6 +67,11 @@ A checkout audit on 6 December found that buyers inside the Facebook app were dr
 - [ ] Rockstar song on a pressed CD or vinyl (a pressing service that takes new titles is still to be found)
 
 ## Log
+### 2026-12-31 · Test shoppers walked from the ad to the payment page
+AI shoppers followed the ads of five stores all the way to the payment page, and much of what stopped them is fixed. An ad now opens on what it showed: the anime-ninja store and the horse store have pages for their different ads, a Heritage Portraits ad with a woman opens on a woman, and a sports poster ad about a grandpa opens on him. The horse store first asks who is in the painting, just the horse, one person with it or two, and then shows every style that way. An order for two riders used to be painted with only one, and that is fixed. On the space-saga store, two people can now be two different characters.
+
+In every store the free preview now carries one large PREVIEW below the faces instead of some twenty small ones that hid the portrait. "Start over" really clears the old choices, and the sizes and the frame offer are in view sooner on laptops and phones. A preview already drawn is kept when the buyer tries another style.
+
 ### 2026-12-30 · Who is in the picture is asked before the photos
 A second person used to be offered at the very end of the order, after the preview had already been drawn without them and with no place left to add their photo. Every store now asks who is in the portrait first, with the price of each extra person beside it, and gives each person their own place for a photo. Furrealist and its horse store now lead with the pet or the horse alone, and a person beside it is a paid extra. Size pictures hang on each store's own wall and are large enough to compare, and a frame added to a bigger canvas now shows the right price.
 

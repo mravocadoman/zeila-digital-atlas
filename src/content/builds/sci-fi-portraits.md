@@ -2,7 +2,7 @@
 title: Sci-fi crew portrait store
 type: project
 tags: [build-log]
-updated: 2026-12-29
+updated: 2026-12-31
 slug: sci-fi-portraits
 public: true
 status: live
@@ -29,6 +29,7 @@ Rihards' main store, and the one every other portrait store was copied from. A c
 - International stores: separate stores for the US, Australia, New Zealand, the UK, the EU, Canada and Germany, with local prices and canvases printed near the buyer.
 - After the order: offers for a bigger canvas, a frame, other styles, crew members, extra copies, and a tip for the artist.
 - After the order: patch shirts, hoodies and a Christmas sweatshirt made from the customer's own approved portrait, offered by email.
+- More to buy: a 24-page hardcover story book that tells a real person's life as sci-fi stories, read and approved by the buyer before it is printed.
 - After the order: a gifts shop with the customer's portrait on a blanket, puzzle, snow globe, ornament, LED plaque, metal print, engraved necklace, dog tag, cuff and whiskey glasses.
 - More to buy: two more sci-fi themes and an astronaut collection on the same site, plus a pets page.
 - More to buy: a ready-made tees and hoodies shop on the site, and an Etsy shop with the same designs.
@@ -49,8 +50,14 @@ Rihards' main store, and the one every other portrait store was copied from. A c
 - [ ] Reconnect a way to read Etsy orders and views
 - [ ] Fill in the Etsy shop title, announcement, icon and sections
 - [ ] Launch prices on canvases abroad end on 4 January
+- [ ] Send the story book email to the first past customers
 
 ## Log
+### 2026-12-31 · A hardcover book that turns a real life into space stories
+The store now sells something other than a picture: a 24-page hardcover where true things about a person become ten short illustrated stories set in a sci-fi crew. The buyer says who it is about and types a few true things, or orders first and emails the photo and the stories later, and two people can share the lead. The buyer reads the whole book within a week, has three free rounds of changes, and nothing prints before a yes.
+
+Test readers went through the email, the page and the form several times, and what stopped them was changed. Delivery to a US door is now about three weeks instead of five, because most of the five was padding, and three complete sample books can be read on the page. The email that shows past customers their own portrait drawn as a book cover is ready, but it has not been sent yet.
+
 ### 2026-12-29 · A copy update half undone, and a second landing page on test
 Ten AI reviewers read the landing page and the order steps, and their clearer wording went live in the night. By midday fewer people were going from the review step to payment than the week before, so the size, photo and review steps went back to their old wording and layout. The steps before them keep the new version, because more people got through them. A second version of the landing page is now on test: prices and how it works come earlier, shipping stands on the US canvas cards, repeated sections are gone, and half of the visitors from Meta ads see it.
 

@@ -2,7 +2,7 @@
 title: Marketinga Skola agency site
 type: project
 tags: [build-log]
-updated: 2026-12-16
+updated: 2026-12-31
 slug: marketingaskola
 public: true
 status: live
@@ -40,6 +40,9 @@ The website of my Latvian digital marketing agency. It sells ad management, SEO,
 - [ ] A fresh look at search results in mid-December to see whether the new page titles brought more clicks
 
 ## Log
+### 2026-12-31 · A black background across the whole site
+The site moved from navy to black, with neutral greys for the cards and bands. The pictures that had been drawn for the navy background were recoloured to match.
+
 ### 2026-11-24 · Rough guide posts taken down
 Seven short AI guides that went up between late October and early November were removed because they added no value next to the rest of the blog. Anyone following an old link from a social post now lands on the service page that guide was about.
 
