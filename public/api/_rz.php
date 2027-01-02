@@ -183,7 +183,7 @@ function rz_reply(int $status, array $body): void {
   http_response_code($status);
   header('Content-Type: application/json; charset=utf-8');
   header('Cache-Control: no-store');
-  echo json_encode($body);
+  echo json_encode($body, JSON_UNESCAPED_SLASHES);
   exit;
 }
 /** A small private JSON file in rz-desk/ above the web root: read it, let $f change it, write it back. One request at a time. */
