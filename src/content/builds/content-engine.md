@@ -2,7 +2,7 @@
 title: The content engine
 type: project
 tags: [build-log]
-updated: 2026-12-30
+updated: 2027-01-02
 slug: content-engine
 public: true
 status: live
@@ -23,6 +23,8 @@ A system that keeps my LinkedIn going. Claude drafts the posts and draws the car
 - Posts, first comments and matching carousels or short videos, drawn in my brand colours with contrast checked.
 - A review page (Post Desk) where I read each post, see how it will look on each network, edit the text, approve it, remove it or move it to another day.
 - Any Claude chat can find a post, edit its text or move its date; approving stays with me.
+- A box under each post where I say what should change, and Claude rewrites the text or makes a new picture from it, with the old version one click away.
+- A weekly run that looks at the posts doing well right now, writes new ones and has ten AI readers judge them before I see them.
 - A Repurpose button that has Claude write the X and Threads versions from my edited text.
 - Posts and ideas kept in Post Desk itself, and approved posts scheduled to each network straight from there.
 - One calendar for my own posts and the agency's Latvian posts, with each post's goal, format, opening type and ask recorded.
@@ -40,6 +42,11 @@ A system that keeps my LinkedIn going. Claude drafts the posts and draws the car
 - [ ] Latvian agency posts publish on their own instead of by hand
 
 ## Log
+### 2027-01-02 · My feedback now stays in the system
+I was still unhappy with the posts I was getting, so the way they are made changed. A weekly run now looks at the posts doing well right now, picks topics a reader has lived through, writes, and lets ten AI readers judge the result before it reaches me. Three of them see no picture, because two posts that had passed made no sense to somebody who didn't know the story.
+
+In Post Desk I can now write under any post what should change, and Claude rewrites the text or makes a new picture from it. The old and the new version can be swapped, and everything I say is kept so that the weekly run can learn from it. Posts I never want to see again can be deleted for good. The first full weekly run is due on Monday, 4 January.
+
 ### 2026-12-29 · One button for the X and Threads versions
 A post for LinkedIn is too long for X and Threads, so each one needs its own shorter version. Post Desk now has a Repurpose button for that. It saves the post and opens Claude with the job already typed in, so the short versions are made from the text after my edits and not from the first draft. If I change the post afterwards, the page tells me that the short versions were made from an older text.
 

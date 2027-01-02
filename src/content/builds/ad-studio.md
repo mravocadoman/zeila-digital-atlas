@@ -2,7 +2,7 @@
 title: The AI ad studio
 type: project
 tags: [build-log]
-updated: 2026-12-30
+updated: 2027-01-02
 slug: ad-studio
 public: true
 status: live
@@ -48,6 +48,9 @@ It began as a small page that made one picture move. Most of what it does now ca
 - [ ] Results that update themselves from Meta
 
 ## Log
+### 2027-01-02 · Ads in Latvian, for a store that sells no portraits
+Until now the studio only knew portrait stores. It can now plan, write and draw ads for another kind of product too, and in Latvian: it knows what that store sells, which words belong to it and what its pictures have to look like. Videos for it are not possible yet.
+
 ### 2026-12-29 · Ten viewers read the story before anything is filmed
 Finding a fault in a finished film means paying to film it again. Now ten AI viewers, seven ordinary people and three professionals, read every story film and every video with several scenes while it is still only text. The shots that lose several of them are shown on the page, and one button sends them back to the writer. On the script of a film already made, they named 10 or 11 of the 12 faults that were found only after filming, where the single reader before them named 4 or 5. Story films also changed: somebody in the quarrel now hides something they are ashamed of, and what the product is gets explained before the quarrel is settled. There is a second kind of story film too, a cheeky cartoon for adults that can sell any product.
 

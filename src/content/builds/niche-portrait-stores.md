@@ -2,7 +2,7 @@
 title: Portrait stores in different niches
 type: project
 tags: [build-log]
-updated: 2026-12-31
+updated: 2027-01-02
 slug: niche-portrait-stores
 public: true
 status: live
@@ -14,7 +14,7 @@ tagline: The main store's model copied into new niches to test and scale: motor,
 
 # Portrait stores in different niches
 
-One shared engine that turns a customer photo into a themed portrait, as a canvas or a poster with the file as an add-on, with a separate brand site for each niche. It was built after the sci-fi crew portrait store proved the idea, copying its proven funnel and order handling, and it started as a 30 day test with one brand. It now runs ten live stores from one back office, so a new niche can be tested in days and the ones that sell can be scaled.
+One shared engine that turns a customer photo into a themed portrait, as a canvas or a poster with the file as an add-on, with a separate brand site for each niche. It was built after the sci-fi crew portrait store proved the idea, copying its proven funnel and order handling, and it started as a 30 day test with one brand. It now runs eleven live stores from one back office, so a new niche can be tested in days and the ones that sell can be scaled.
 
 The stores:
 
@@ -27,6 +27,7 @@ The stores:
 - The wizard-school store: a film-style portrait at a school of magic, with a house and a role to choose.
 - A sports poster store: a kid, a dad or a player as a pro athlete on a magazine cover, rookie card or jersey banner.
 - The anime-ninja store: an anime ninja poster where the buyer builds the ninja first, alone or in a squad of up to five, and picks one of six scenes, with a free mission scroll.
+- The army portrait store: your family's own soldier of the Second World War painted from an old photo, in a real uniform with the exact rank.
 
 A checkout audit on 6 December found that buyers inside the Facebook app were dropping off at the payment form, which led to the Shopify checkout in the log below.
 
@@ -67,6 +68,11 @@ A checkout audit on 6 December found that buyers inside the Facebook app were dr
 - [ ] Rockstar song on a pressed CD or vinyl (a pressing service that takes new titles is still to be found)
 
 ## Log
+### 2027-01-02 · A new store for the soldier in the family album
+The eleventh store is open. It paints a family's own American soldier of the Second World War from an old photo, in one of ten real army uniforms and with the exact rank, and a gray print comes back in living color. There are no medals, ribbons or unit patches on purpose. The order was walked from an old photo to the payment page and the preview worked, but nobody has paid yet, and nobody who knows the uniforms has looked at the pictures.
+
+Every portrait in every store now leaves room above the head, because some canvases had the hair too close to the top edge. A large canvas and a black frame stand where the digital file used to lead the page, the file is offered at the review step, and the wizard-school store now has frames for its two smaller canvases too.
+
 ### 2026-12-31 · Test shoppers walked from the ad to the payment page
 AI shoppers followed the ads of five stores all the way to the payment page, and much of what stopped them is fixed. An ad now opens on what it showed: the anime-ninja store and the horse store have pages for their different ads, a Heritage Portraits ad with a woman opens on a woman, and a sports poster ad about a grandpa opens on him. The horse store first asks who is in the painting, just the horse, one person with it or two, and then shows every style that way. An order for two riders used to be painted with only one, and that is fixed. On the space-saga store, two people can now be two different characters.
 

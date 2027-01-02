@@ -2,7 +2,7 @@
 title: Rihards Zeila personal site
 type: project
 tags: [build-log]
-updated: 2026-12-30
+updated: 2027-01-02
 slug: rihardszeila
 public: true
 status: live
@@ -19,7 +19,7 @@ The home of my consulting, teaching and speaking work. It started as a one-page 
 ## Features
 - A homepage built around one offer: who it is for, five ways to work together, case studies, a four-step process and a way to apply or book a strategy session.
 - Five ways to work together, from a single strategy session and one first helper up to a full AI marketing team, a monthly run-and-improve option with two published price levels, and team training.
-- A page for AI drama ads, short story films made from script to finished files, with three films to watch and published prices.
+- A page for AI drama ads, short story films made from script to finished files, with four films to watch and published prices.
 - Five case studies in a slider that shows three, two or one at a time depending on the screen, each with its headline number.
 - An FAQ that answers the questions people ask before they email: prices, what the AI is allowed to change, tools, languages and timing.
 - A blog of plain-language guides, each written so a non-developer can follow it, with a topic filter, a contents list in each article, a Copy button on every prompt and a correct preview when shared in a chat.
@@ -47,6 +47,8 @@ There is a new page for [AI drama ads](https://rihardszeila.com/drama-ads), shor
 On 29 December a second finished film, For Pillows, joined the page right under the first. It is an 84-second story made as the ad for the service itself. The list of what every film includes now names music and sound effects too.
 
 On 30 December a third film joined them, a 23-second canvas ad for Motor Portraits about the truck a man proposed in. The films after the first now sit in a row that swipes on a phone, so the next one will not make the page longer.
+
+On 2 January a fourth film joined the row, Next to Your Mother, a 91-second cartoon made for a sauna brand.
 
 ### 2026-12-22 · A proper card when the site is shared
 When someone sends a link to the site in a chat or posts it, the preview now shows a card in the site's own black and cyan look, with a title and description that say I am an agentic marketer. Before, the shared link showed an older card that no longer matched the site.

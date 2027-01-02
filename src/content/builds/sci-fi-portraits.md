@@ -2,7 +2,7 @@
 title: Sci-fi crew portrait store
 type: project
 tags: [build-log]
-updated: 2026-12-31
+updated: 2027-01-02
 slug: sci-fi-portraits
 public: true
 status: live
@@ -26,9 +26,11 @@ Rihards' main store, and the one every other portrait store was copied from. A c
 - Printing and shipping: digital download, printed canvas in several sizes, a frame option, extra canvas copies and a printed certificate.
 - Printing and shipping: print files enlarged by AI, colour-corrected and checked against the canvas shape before they go to print.
 - Printing and shipping: order emails themed to the chosen era, with the portrait pictured inside and a one-tap order status link.
+- Ordering: pages for captains, with the customer in the captain's chair on an upright or horizontal canvas, and a choice of five alien peoples for one person.
 - International stores: separate stores for the US, Australia, New Zealand, the UK, the EU, Canada and Germany, with local prices and canvases printed near the buyer.
 - After the order: offers for a bigger canvas, a frame, other styles, crew members, extra copies, and a tip for the artist.
 - After the order: patch shirts, hoodies and a Christmas sweatshirt made from the customer's own approved portrait, offered by email.
+- More to buy: one store front with portraits, pets, the story book, clothing and gifts under one menu, and a page where past customers find their own portrait again.
 - More to buy: a 24-page hardcover story book that tells a real person's life as sci-fi stories, read and approved by the buyer before it is printed.
 - After the order: a gifts shop with the customer's portrait on a blanket, puzzle, snow globe, ornament, LED plaque, metal print, engraved necklace, dog tag, cuff and whiskey glasses.
 - More to buy: two more sci-fi themes and an astronaut collection on the same site, plus a pets page.
@@ -50,13 +52,20 @@ Rihards' main store, and the one every other portrait store was copied from. A c
 - [ ] Reconnect a way to read Etsy orders and views
 - [ ] Fill in the Etsy shop title, announcement, icon and sections
 - [ ] Launch prices on canvases abroad end on 4 January
-- [ ] Send the story book email to the first past customers
+- [x] Send the story book email to the first past customers
 
 ## Log
+### 2027-01-02 · A real store front, a captain's chair, and aliens
+Anybody who types the address or finds the store in a search now sees everything it sells: portraits, pets, the story book, clothing and gifts, under one menu. People who come from an ad still get the portrait page, as before. Past customers can find their own portrait again with a code sent by email and see it on the gifts. The landing page and the order steps are back to how they were on 28 December, and the test of the second landing page is over.
+
+There are three new pages for captains, one for each of three eras. The customer sits in the captain's chair, on a large canvas that can be upright or horizontal, and orders in four short steps. One person can also be painted as one of five alien peoples at the same price, in the eras where it fits. No real order for a horizontal canvas or an alien has been checked through to print yet. The team is now asked to leave room above every head, and an upload with too little of it gets a warning before the customer sees it.
+
 ### 2026-12-31 · A hardcover book that turns a real life into space stories
 The store now sells something other than a picture: a 24-page hardcover where true things about a person become ten short illustrated stories set in a sci-fi crew. The buyer says who it is about and types a few true things, or orders first and emails the photo and the stories later, and two people can share the lead. The buyer reads the whole book within a week, has three free rounds of changes, and nothing prints before a yes.
 
 Test readers went through the email, the page and the form several times, and what stopped them was changed. Delivery to a US door is now about three weeks instead of five, because most of the five was padding, and three complete sample books can be read on the page. The email that shows past customers their own portrait drawn as a book cover is ready, but it has not been sent yet.
+
+On 1 January the email with the book cover went to the rest of the past customers, with the subject line that won the first test. Many opened it and few finished the long form, so since 2 January a buyer can order from the first screen and send the stories later. The team also got a page for reading the finished books, and the customer gets the pages by email once they are marked as right.
 
 ### 2026-12-29 · A copy update half undone, and a second landing page on test
 Ten AI reviewers read the landing page and the order steps, and their clearer wording went live in the night. By midday fewer people were going from the review step to payment than the week before, so the size, photo and review steps went back to their old wording and layout. The steps before them keep the new version, because more people got through them. A second version of the landing page is now on test: prices and how it works come earlier, shipping stands on the US canvas cards, repeated sections are gone, and half of the visitors from Meta ads see it.
