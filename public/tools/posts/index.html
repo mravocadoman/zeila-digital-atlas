@@ -261,15 +261,15 @@
   /** Opens Claude with the job typed in. What you typed here is saved first, so Claude reads your version. The rules are not on this public site. */
   async function repurpose(id) {
     await save(id); if (unsaved(id)) return toast("Your last change is not saved yet. Try again in a moment.");
-    claude(`Repurpose this Post Desk post to X and Threads: ${id}\n\nUse the repurpose-post skill. If you do not have it, follow the tab "X versions" of my private Claude Doc with the post editor's rules. Start from the text as it is in Post Desk now.`);
+    claude(`Repurpose this Post Desk post to X and Threads: ${id}\n\nUse the repurpose-post skill. If you do not have it, follow the tab "X versions" of my private Claude Doc "Social posts: story takeaways and writing rules". Start from the text as it is in Post Desk now.`);
   }
   const claude = (job) => { location.href = (/Mac/.test(navigator.platform) && !navigator.maxTouchPoints ? "claude://code/new?q=" : "https://claude.ai/new?q=") + encodeURIComponent(job); };
 
   // ---- what you say about a post ----------------------------------------------------------
   // It is kept with the post, and after it, so the next posts learn from it. Claude reads it there: an address never carries your words.
   const JOBS = {
-    text: (id) => `Rewrite this Post Desk post from my feedback: ${id}\n\nUse the rewrite-post skill. If you do not have it: read the post and its feedback with the Post Desk connector, follow the tabs "Writer" and "Verdicts" of my private Claude Doc with the post editor's rules, and save the new text with edit_post.`,
-    picture: (id) => `Make a picture for this Post Desk post: ${id}\n\nUse the post-picture skill. If you do not have it: read the post and its feedback with the Post Desk connector, follow the tab "Pictures" of my private Claude Doc with the post editor's rules, and show me the picture here.`,
+    text: (id) => `Rewrite this Post Desk post from my feedback: ${id}\n\nUse the rewrite-post skill. If you do not have it: read the post and its feedback with the Post Desk connector, follow the tabs "Writer" and "Verdicts" of my private Claude Doc "Social posts: story takeaways and writing rules", and save the new text with edit_post.`,
+    picture: (id) => `Make a picture for this Post Desk post: ${id}\n\nUse the post-picture skill. If you do not have it: read the post and its feedback with the Post Desk connector, follow the tab "Pictures" of my private Claude Doc "Social posts: story takeaways and writing rules", and show me the picture here.`,
   };
   const words = (id) => (S.words[id] ?? "").trim();
   function setWords(id, v) { if (v) S.words[id] = v; else delete S.words[id]; try { sessionStorage.words = JSON.stringify(S.words); } catch {} }
@@ -420,11 +420,12 @@
         btn(free ? "Only save it" : "Save it", () => (words(id) ? keep(id, "note", () => toast("Saved. The next posts learn from it.")) : document.querySelector(".talk textarea").focus()), { class: free ? "link" : "btn" })),
       el("p", { class: "hint" }, free ? "The buttons start Claude with the job typed in, and you press send there. What you write here is saved, and the next posts learn from it." : `${p.approved && !p.sent ? "Take the approval back to have it changed. " : ""}What you write here is saved, and the next posts learn from it.`),
       p.said.length > 0 && el("ul", { class: "said" }, [...p.said].reverse().map((s) => {
-        const pic = s.about === "picture", k = pic ? "media" : "text", day = new Date(s.at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Riga" }), had = s.now != null && s.was.length > 0;
+        const pic = s.about === "picture", k = pic ? "media" : "text", day = new Date(s.at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Riga" }), had = s.now != null && s.was.length > 0, what = pic ? "picture" : "text", old = same(p[k], s.was);
+        const swap = () => { const here = get(id)[k]; edit(id, { [k]: old ? s.now : s.was }); drawPost(); $("work").scrollTop = 0; toast(`The ${old ? "new" : "old"} ${what} is back.`, "Undo", () => { edit(id, { [k]: here }); drawPost(); }); };
         return el("li", {}, el("p", {}, s.say || (pic ? "A picture" : "The first version")),
-          el("small", {}, `${day}. ${s.about === "note" ? "Saved" : waits(s) ? "Waiting for Claude" : pic ? "Claude made another picture" : "Claude rewrote it"}`),
+          el("small", {}, `${day}. ${s.about === "note" ? "Saved" : waits(s) ? "Waiting for Claude" : pic ? "Claude made a picture" : "Claude rewrote it"}`),
           had && el("details", {}, el("summary", {}, "How it was before"), pic ? el("div", { class: "pics" }, s.was.map((u) => el("div", { class: "pic" }, thumb(u)))) : el("p", {}, s.was)),
-          had && free && !same(p[k], s.was) && btn(pic ? "Bring the old picture back" : "Bring the old text back", () => { edit(id, { [k]: s.was }); drawPost(); $("work").scrollTop = 0; }, { class: "link" }),
+          had && free && btn(old ? `Take the new ${what} again` : `Bring the old ${what} back`, swap, { class: "link" }),
           btn("Forget it", () => act(id, { do: "unsay", said: s.id }), { class: "link" }));
       })));
   }

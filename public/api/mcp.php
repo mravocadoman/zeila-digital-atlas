@@ -15,6 +15,7 @@ Find a post with list_posts, read it with read_post, then change it with edit_po
 Change only what was asked for and keep the rest word for word. Never add a fact, a number or an opinion that Rihards did not give.
 Show the new text in the chat after an edit.
 \"feedback\" in read_post is what Rihards said about that post. Where \"open\" is true, they are waiting for Claude to change it: a new text with edit_post answers what they said about the text, a new picture what they said about the picture. Read all of it with list_feedback before writing new posts.
+What Rihards says about a post in this chat goes in first with save_feedback, word for word, and then you make the edit: the next posts learn from it.
 A picture, PDF or mp4 from this computer goes in with upload_link.
 Approving, deleting and publishing are done by Rihards at https://rihardszeila.com/tools/posts. An approved post cannot be changed here.";
 const MCP_POST = ['type' => 'string', 'description' => 'The post: its id, as list_posts gives it.'];
@@ -56,6 +57,9 @@ const MCP_TOOLS = [
   ['name' => 'move_post', 'title' => 'Move a post', 'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => true, 'openWorldHint' => false],
     'description' => 'Gives a post that is not approved yet another day, another time, or no day. Other posts stay where they are, so check list_posts for one on that day already.',
     'inputSchema' => ['type' => 'object', 'properties' => ['post' => MCP_POST, 'date' => MCP_DAY, 'time' => MCP_TIME, 'asked' => MCP_ASKED], 'required' => ['post', 'date']]],
+  ['name' => 'save_feedback', 'title' => 'Keep what Rihards said about a post', 'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => false, 'openWorldHint' => false],
+    'description' => 'Keeps what Rihards said about a post in this chat, so that the next posts learn from it. Before an edit they ask for: about "text" or "picture", and the edit then answers it. An opinion with nothing to change, also about a post that is out or deleted: "note". Only their own words, never yours or a summary, and not what read_post shows under "feedback" already.',
+    'inputSchema' => ['type' => 'object', 'properties' => ['post' => MCP_POST, 'about' => ['type' => 'string', 'enum' => ['text', 'picture', 'note']], 'said' => ['type' => 'string', 'description' => 'Their words, exactly as they typed them.']], 'required' => ['post', 'about', 'said']]],
   ['name' => 'list_feedback', 'title' => 'What Rihards said about the posts', 'annotations' => ['readOnlyHint' => true, 'openWorldHint' => false],
     'description' => 'What Rihards said about the posts, newest first, to learn from: their words ("said"), the text or the pictures they were about ("before"), what Claude made of it ("after"), and how it stands today if that is different again. "thrown_out" names the posts that were deleted for good: never suggest those again. ' . MCP_SAID . ' at a time.',
     'inputSchema' => ['type' => 'object', 'properties' => [
@@ -103,6 +107,11 @@ function mcp_call(string $name, array $in): array {
     $from = $in['from'] ?? ''; $to = $in['to'] ?? ''; $words = mb_strtolower(rz_str($in, 'search')); $show = $in['show'] ?? 'upcoming';
     $all = array_values(array_filter(posts_list(), fn($p) => mcp_shelf($p) === $show && $p['date'] >= $from && ($to === '' || $p['date'] !== '' && $p['date'] <= $to) && ($words === '' || str_contains(mb_strtolower("$p[title]\n$p[text]"), $words))));
     return ['posts' => array_map(mcp_brief(...), array_slice($all, 0, MCP_PAGE)), 'more' => max(0, count($all) - MCP_PAGE)];
+  }
+  if ($name === 'save_feedback') {
+    if (rz_str($in, 'said') === '') throw new McpRefusal('Send what Rihards said, word for word.');
+    $p = ($in['about'] ?? '') === 'note' ? posts_get($id) : mcp_open($id);
+    return mcp_post(posts_say($id, $p['rev'], $in['about'] ?? null, $in['said']));
   }
   if ($name === 'list_feedback') {
     if (isset($in['since'])) posts_fields(['date' => $in['since']], 'me');

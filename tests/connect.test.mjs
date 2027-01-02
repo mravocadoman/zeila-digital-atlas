@@ -115,7 +115,7 @@ try {
   assert.equal((await rpc('resources/list')).json.error.code, -32601); assert.equal((await rpc('tools/call', { name: 'approve_post' })).json.error.code, -32602);
   for (const body of ['x', '[]', '5']) assert.equal((await ask('/api/mcp.php', { method: 'POST', body, headers: { authorization: 'Bearer ' + bearer } })).status, 400);
   const tools = (await rpc('tools/list')).json.result.tools;
-  assert.deepEqual(tools.map((t) => [t.name, t.annotations.readOnlyHint]), [['list_posts', true], ['read_post', true], ['create_post', false], ['edit_post', false], ['move_post', false], ['list_feedback', true], ['upload_link', false]]);
+  assert.deepEqual(tools.map((t) => [t.name, t.annotations.readOnlyHint]), [['list_posts', true], ['read_post', true], ['create_post', false], ['edit_post', false], ['move_post', false], ['save_feedback', false], ['list_feedback', true], ['upload_link', false]]);
   for (const t of tools) { assert.ok(t.title && t.description); assert.equal(t.inputSchema.type, 'object'); assert.ok(!Array.isArray(t.inputSchema.properties)); }
 
   // Reading: what is coming up, a part at a time; the ideas, what is out with its links, and the deleted ones when asked.
@@ -186,6 +186,12 @@ try {
   assert.deepEqual((await tool('list_feedback', { since: day(1) })).feedback, []); assert.match((await tool('list_feedback', { since: 'x' })).error, /date/i); assert.equal((await tool('list_feedback', { skip: 3 })).feedback.length, 1);
   await desk({ do: 'trash', id: f.post }); assert.ok((await tool('list_feedback')).feedback.every((x) => x.thrown_out)); await desk({ do: 'purge', ids: [f.post] });
   const left = await tool('list_feedback'); assert.deepEqual([left.feedback.length, left.feedback.every((x) => x.thrown_out && !x.today), left.thrown_out.map((x) => [x.title, x.start])], [4, true, [['Talked about', 'C by hand']]]);
+
+  // Said in a chat: kept first, and the edit answers it. About a post that can't be changed it is a note.
+  let g = await tool('create_post', { title: 'From a chat', text: 'One' }); g = await tool('save_feedback', { post: g.post, about: 'text', said: 'Who is talking?' }); assert.deepEqual(g.feedback, [{ about: 'text', said: 'Who is talking?', open: true }]);
+  g = await tool('edit_post', { post: g.post, version: g.version, text: 'Two' }); assert.equal(g.feedback[0].open, false); { const [x] = (await tool('list_feedback')).feedback; assert.deepEqual([x.said, x.before, x.after], ['Who is talking?', 'One', 'Two']); }
+  for (const [args, why] of [[{ post: g.post, about: 'text', said: ' ' }, /word for word/], [{ post: g.post, about: 'mood', said: 'x' }, /Invalid about/], [{ post: 'ok', about: 'text', said: 'x' }, /approved/], [{ post: 'gone', about: 'picture', said: 'x' }, /deleted/]]) assert.match((await tool('save_feedback', args)).error, why);
+  for (const id of ['ok', 'out', 'gone']) assert.equal((await tool('save_feedback', { post: id, about: 'note', said: 'Good one' })).feedback[0].open, false, id);
 
   // Approved, out or deleted: read only. What Rihards said yes to is what goes out, and nothing here reaches Zernio.
   const was = JSON.stringify(kept().posts.filter((p) => ['ok', 'out', 'gone'].includes(p.id)));
