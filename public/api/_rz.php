@@ -10,7 +10,7 @@ const RZ_FROM = 'Rihards Zeila site <' . RZ_SENDER . '>';
 const RZ_SENDER_GROUP = 'dN2qwz'; // Sender group "Rihards Zeila (EN)"
 const RZ_SPEND = ['under-10k', '10k-20k', '20k-50k', '50k-plus'];
 const RZ_SOURCES = ['linkedin-post', 'linkedin-profile', 'blog', 'newsletter', 'google', 'referral', 'other'];
-const RZ_TYPES = ['project', 'cofounder', 'cmo', 'speaking', 'other', 'workshop', 'mba-module', 'corporate-training', 'public-program', 'drama-ads'];
+const RZ_TYPES = ['project', 'cofounder', 'cmo', 'speaking', 'other', 'workshop', 'mba-module', 'corporate-training', 'public-program', 'drama-ads', 'ad-engine-room'];
 const RZ_ROLES = ['founder', 'growth', 'buyer', 'other'];
 const RZ_TIMELINES = ['now', 'month', 'quarter', 'exploring'];
 

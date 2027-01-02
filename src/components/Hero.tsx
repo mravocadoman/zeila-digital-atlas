@@ -5,7 +5,7 @@ import { FactsRow } from "@/components/system";
 const facts: [string, string][] = [
   ["12 yrs", "buying ads, up to $5M a year"],
   ["40+", "automations running my two businesses"],
-  ["$161K", "sales in my own store's first 6 months"],
+  ["$181K", "sales in my own store's first 6 months"],
   ["5 yrs", "teaching the RBS MBA"],
 ];
 
@@ -30,7 +30,7 @@ const Hero = () => (
       </h1>
       <p className="mx-auto mt-5 max-w-[600px] text-[17px] leading-[1.65] text-foreground">
         I've bought ads for 12 years, up to $5M a year, and taught digital marketing on the Riga Business School
-        MBA. The same kind of AI runs my own online store, which made $161K in sales in its first six months.
+        MBA. The same kind of AI runs my own online store, which made $181K in sales in its first six months.
       </p>
       <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
         <Link to="/apply?from=hero" className="btn-primary">

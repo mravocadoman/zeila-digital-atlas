@@ -36,6 +36,14 @@ const blogPreviews = (): Plugin => ({
       url: `${SITE}/drama-ads`,
       image: `${SITE}/og/drama-ads.jpg`,
     });
+    // The founding page of Ad Engine Room: live, but only by its link. To list it, drop `noindex` and add it to the sitemap.
+    write("ad-engine-room", {
+      title: "Ad Engine Room: the AI ad system for your own Claude or Codex",
+      description: "The AI ad system that runs our stores, packed so you can build it in your own Claude or Codex. 20 founding places at €390 until 31 January.",
+      url: `${SITE}/ad-engine-room`,
+      image: `${SITE}/og/ad-engine-room.jpg`,
+      noindex: true,
+    });
     for (const file of readdirSync(src).filter((f) => f.endsWith(".md"))) {
       const a = parseArticle(file.slice(0, -3), readFileSync(path.join(src, file), "utf8"));
       write(`blog/${a.slug}`, {

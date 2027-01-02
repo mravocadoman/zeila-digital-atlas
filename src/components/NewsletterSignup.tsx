@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { postForm } from "@/lib/api";
@@ -6,12 +6,15 @@ import { postForm } from "@/lib/api";
 // The English newsletter signup (Founder OS: an owned list between the posts and the offer). Posts to the
 // /api/newsletter.php endpoint, which adds the reader to the "Rihards Zeila (EN)" group in Sender.
 // `source` says which page it sat on; `compact` is the one-line version under articles; `intro={false}` drops the
-// heading and blurb where the page around it already says them.
+// heading and blurb where the page around it already says them; `action` and `done` are the button and what replaces the
+// form afterwards, for a page that gives something for the address (/ad-engine-room).
 export const ISSUE_DAY = "Thursday";
 
 type Status = "idle" | "sending" | "done" | "error";
 
-const NewsletterSignup = ({ source, compact = false, intro = true }: { source: string; compact?: boolean; intro?: boolean }) => {
+type Props = { source: string; compact?: boolean; intro?: boolean; action?: string; done?: ReactNode };
+
+const NewsletterSignup = ({ source, compact = false, intro = true, action = "Get the newsletter", done }: Props) => {
   const id = useId();
   const [email, setEmail] = useState("");
   const [firstname, setFirstname] = useState("");
@@ -31,7 +34,7 @@ const NewsletterSignup = ({ source, compact = false, intro = true }: { source: s
   };
 
   if (status === "done") {
-    return (
+    return done ? <div role="status">{done}</div> : (
       <div role="status">
         <p className="text-xl lg:text-2xl font-bold text-white mb-2">You're on the list.</p>
         <p className="text-muted-foreground">The next issue arrives on {ISSUE_DAY}. Check your inbox for a welcome email first.</p>
@@ -104,7 +107,7 @@ const NewsletterSignup = ({ source, compact = false, intro = true }: { source: s
           </>
         )}
         <button type="submit" disabled={status === "sending"} className={`btn-primary h-10 py-0 ${compact ? "" : "sm:col-span-2"}`}>
-          {status === "sending" ? "Signing you up..." : "Get the newsletter"}
+          {status === "sending" ? "Signing you up..." : action}
         </button>
       </div>
 

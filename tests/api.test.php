@@ -23,6 +23,7 @@ check(preg_match('/source/', rz_validate_contact($base + ['source' => 'tiktok'])
 check(preg_match('/spend/', rz_validate_contact($base + ['spend' => 'lots'])['error'] ?? '') === 1, 'unknown spend refused');
 check(!rz_validate_contact(['name' => str_repeat('x', 101)] + $base)['ok'], 'long name refused');
 check(rz_validate_contact(['type' => 'drama-ads'] + $base)['ok'], 'the /drama-ads form passes');
+check(rz_validate_contact(['type' => 'ad-engine-room'] + $base)['ok'], 'the /ad-engine-room form passes');
 check(!rz_validate_contact(['type' => 'astronaut'] + $base)['ok'], 'unknown type refused');
 check(!rz_validate_contact(null)['ok'], 'no body refused');
 check(rz_validate_contact($base + ['website' => 'http://spam'])['value']['bot'] ?? false, 'honeypot flags a bot');

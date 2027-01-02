@@ -55,5 +55,7 @@ assert.ok(!out.includes('hreflang'));  // English-only site since 2026-11-21: no
 // no head tag still carries the homepage card (the Person JSON-LD keeps it, rightly: it's the author)
 assert.ok(!/<title>[^<]*Paid Growth|(og|twitter):(title|description)" content="[^"]*Paid Growth/.test(out));
 assert.ok(!/(og|twitter):image" content="[^"]*headshot/.test(out));
+assert.ok(out.includes('name="robots" content="index, follow'));
+assert.ok(previewHtml(base, { title: "T", description: "D", url: "u", image: "i", noindex: true }).includes('name="robots" content="noindex, follow"'));
 // the app's script tags survive
 assert.ok(out.includes('src="/src/main.tsx"') || out.includes("<script"));

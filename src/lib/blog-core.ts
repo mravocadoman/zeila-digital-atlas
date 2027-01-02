@@ -63,7 +63,7 @@ const esc = (s: string) =>
  */
 export const previewHtml = (
   base: string,
-  m: { title: string; description: string; url: string; image: string },
+  m: { title: string; description: string; url: string; image: string; noindex?: boolean },
 ): string => {
   const t = esc(m.title);
   const d = esc(m.description);
@@ -86,5 +86,6 @@ export const previewHtml = (
   out = set(out, "name", "twitter:title", t);
   out = set(out, "name", "twitter:description", d);
   out = set(out, "name", "twitter:image", m.image);
+  if (m.noindex) out = set(out, "name", "robots", "noindex, follow");
   return out;
 };

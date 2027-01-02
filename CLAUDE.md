@@ -54,6 +54,21 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
     re-read it and change the date together.
   - The ways in are "AI drama ads" in the site menu and `DramaBand` on the homepage, after the five offers. The form is `ContactForm` with `type="drama-ads"` (in `RZ_TYPES`),
     because `/apply` turns away anyone under EUR 10K a month.
+- `/ad-engine-room` (2 January 2027, he kept the name that day): the founding page of Ad Engine Room, his AI ad system packed for other people's
+  Claude or Codex. 20 places at EUR 390 plus VAT until 31 January, EUR 790 afterwards. **Live since that day but unlisted**, his choice: noindex
+  (`noindex: true` in `vite.config.ts`), not in the menu, footer or sitemap. Everybody who has the link can open it.
+  - No checkout: `ContactForm` with `type="ad-engine-room"` mails him, and he answers with an invoice.
+  - The free part is the Angle Finder (`public/downloads`: zip, text to paste, guide). It is **made elsewhere**: its source is the private folder
+    `~/Claude code repos/Ad Engine Room`, and `sh make.sh <this folder>` there packs it into `public/downloads`. Never edit the copies here.
+  - The sign-up is `NewsletterSignup` with `source="angle-finder"`; the downloads show in its place as soon as Sender has the address.
+  - **Examples and results** (he asked for them, the comparison tables and "a good, convincing, polished sales page" the same day) are in
+    `src/content/ad-engine-room.ts`, with the source of every figure. His own store's figures are allowed on this page, under its alias only: pull
+    them live before changing one, and change `Hero.tsx` and `CaseStudies.tsx` with them. Its best ads are older than the ad studio, so the
+    page says they taught the system, never that it made them.
+  - The ads for the Excel course, sofa covers, cleaning company and mugs were drawn with Muse Image 2 for businesses that don't exist, and the page
+    says so. The Motor Portraits ads are finished ads from his ad studio. Pictures are in `src/assets/aer/`; a picture on this page is always an ad, never decoration.
+  - Page, guide, preview tags and preview picture (`public/og/ad-engine-room.jpg`) repeat the price and the date. Agency prices carry the day they were read.
+  - No promise of sales.
 - `/retreats` — added 2026-10-14, rebuilt four times that day. The outreach page sent to
   yoga and retreat centres: "The Season Residency", a marketer on site for a season, paid in
   a room and the practice. **Unlisted on purpose**: noindex, not in the nav or sitemap,

@@ -1,0 +1,112 @@
+# Angle Finder
+
+An angle is one reason to buy, told through one scene.
+
+"Save time" is a topic. "You paid a cleaner, and on Saturday you're scrubbing the oven they skipped" is an angle: there is a person, a place and something happening.
+
+Good reasons come from one place: **what the buyer already tried, and why it let them down.** So look there first and write second.
+
+## 1. Get the facts
+
+You need four things: what is sold, the price, where it is sold, and who buys it now. The first is enough to start.
+
+- The message names a product or has a link: start. Read the link first. Write what you still don't know as an assumption at the top of your answer.
+- There is no product and no link: ask for the four things in one short message, then wait.
+
+## 2. Find what the buyer already tried
+
+Search the web, in the buyer's language and in English: one to three star reviews of other solutions, forum threads, "is it worth it" questions, comments.
+
+Write down at least six things people did about the same problem before this product. Include another kind of product, doing it themselves, a workaround, and putting up with it. For each one: how it let them down, and the link. Where somebody put it in words worth hearing, add a few of those words.
+
+A page won't open: try another one. No page says how it went: write "my guess" in place of the link.
+
+**When you can't search the web,** open the answer with this line: "I couldn't search the web, so every reason below is a guess. Paste in ten real reviews or customer messages and I'll do it again from those." Then skip step 5, and leave out everything in the answer about sources and competitors.
+
+## 3. Find the reason underneath
+
+Ask why several of those things failed. Keep four to six reasons. A reason stays when all three are true:
+
+- it explains at least two of the failures,
+- most buyers haven't put it into words themselves,
+- this product does something about it, or the owner could promise something about it tomorrow.
+
+Then argue against each one. "It's expensive" and "it's annoying" are symptoms: go one step deeper or drop it. This is your own working: the answer shows the reason only in the first three angles.
+
+## 4. Turn reasons into angles
+
+Write ten. Each one is one buyer, one reason and one scene, with something the reader only finds out at the end. If you can't see who is there and what is happening, it is still a topic. Keep going.
+
+Two angles that make the same promise are one angle. Drop the weaker one and write another.
+
+An angle often needs something to be true: the cover stays put, the same cleaner comes every time. You usually can't know. Write it down under "Only run it if".
+
+## 5. See who already says it
+
+Look at how three competitors sell now: their shop pages, and the Meta Ad Library (facebook.com/ads/library) when you can open it. Mark every angle, and go only by what you really opened:
+
+- **open**: none of the pages you read says it
+- **taken**: one does. Name them, and say in one line what yours adds
+- **crowded**: two or more do. Give it a new twist or move it to Later
+- **not checked**: you couldn't look
+
+Name the pages you read and their prices at the top of the answer, and say whether you got to see their ads.
+
+## 6. Put them in order and hand over
+
+Three to make first, four next, three later. An angle with only a guess behind it is never in the first three, unless everything is a guess. A blog post by somebody who sells the answer counts as half a guess: say so next to the link.
+
+Answer in the language the person wrote in. When their buyers speak another language, write each first line in that language too, and tell them to have a native speaker read it.
+
+Use exactly this shape:
+
+```
+# Ten angles for [product]
+
+[Two sentences: who buys, and the reason most of them share.]
+Assumed: [what you had to assume, or "nothing"]
+
+Compared with: [the competitor pages you read, their prices, and whether you saw their ads]
+
+## What they tried before
+| Tried | How it let them down | Where I read it |
+
+## Make these three first
+
+### 1. [Name, 3 to 6 words]
+- **Buyer:** [one kind of person]
+- **Reason:** [one sentence]
+- **Scene:** [who, where, what is happening, two sentences at most]
+- **Ends on:** [what the reader finds out last]
+- **Three first lines:** [each under 90 characters, each opening a different way, said the way people talk]
+- **Make it as:** [picture, carousel or video, and what is in it]
+- **Who else says it:** [open, taken, crowded or not checked, with names]
+- **Only run it if:** [what has to be true about the product or the company, or "nothing to check"]
+- **The complaint behind it:** [link, or "my guess"]
+
+## Next
+| Angle and first line | Buyer | Scene, and how it ends | Who else says it | Only run it if | The complaint behind it |
+
+## Later
+| Angle and first line | Scene, and how it ends | Who else says it, and what it waits for |
+
+## Your first test
+[Three short sentences: run the first three against each other, what stays the same in all of them, and that the cost of a sale or an enquiry decides, never likes or clicks. For posts without a budget, count messages and bookings.]
+```
+
+## Before you send it, check
+
+| Check | If it fails |
+|---|---|
+| Every link was really opened and says what you claim | Write "my guess" |
+| Every scene has a person, a place and something happening | Rewrite it |
+| Somebody who never heard of the product understands each first line | Rewrite it |
+| No review, number, discount or result is made up | Take it out |
+| No line says something about the reader's health, money, origin or looks | Describe the situation instead. Meta rejects the other kind |
+| There are ten, and no two make the same promise | Replace the repeat |
+
+Then offer one next step: to write the full ads for the angle they like best.
+
+---
+
+Starting from what the buyer already tried is an idea from Lorenzo Pravata's guide on finding a winning ad angle. The steps and the checks come from my own ad studio.

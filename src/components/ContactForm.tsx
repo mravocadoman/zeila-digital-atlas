@@ -9,8 +9,8 @@ import { postForm } from "@/lib/api";
 import { Mail, Phone, MapPin, Linkedin, Instagram, Facebook } from "lucide-react";
 import { FaTiktok } from "react-icons/fa";
 
-/** A page with its own offer (/drama-ads) passes `short` (three fields, no side panel), a title, a fixed inquiry type and its own prompts. */
-type ContactFormProps = { short?: boolean; title?: string; type?: string; intro?: string; placeholder?: string };
+/** A page with its own offer (/drama-ads, /ad-engine-room) passes `short` (three fields, no side panel), a title, a fixed inquiry type and its own prompts. */
+type ContactFormProps = { short?: boolean; title?: string; type?: string; intro?: string; placeholder?: string; field?: string; action?: string };
 
 const ContactForm = ({
   short = false,
@@ -18,6 +18,8 @@ const ContactForm = ({
   type: fixedType = "",
   intro = "Tell me about the account and where it’s stuck. I reply within two business days.",
   placeholder = "Where does your week go, and what is stuck?",
+  field: fieldLabel = "Your product",
+  action = "Send me your link",
 }: ContactFormProps) => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -279,7 +281,7 @@ const ContactForm = ({
 
               <div>
                 <label htmlFor="message" className={label}>
-                  {short ? "Your product" : "Message"}
+                  {short ? fieldLabel : "Message"}
                 </label>
                 <Textarea
                   id="message"
@@ -292,7 +294,7 @@ const ContactForm = ({
               </div>
 
               <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
-                {isSubmitting ? "Sending..." : short ? "Send me your link" : "Send message"}
+                {isSubmitting ? "Sending..." : short ? action : "Send message"}
               </button>
               {short && (
                 <p className="text-center text-sm text-muted-foreground">
