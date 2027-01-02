@@ -30,6 +30,9 @@ switch ($d['do'] ?? '') {
   case 'takeback': $one(posts_sync($id, false));
   case 'sync': $one(posts_sync($id, again: true));
   case 'trash': $one(posts_trash($id));
+  case 'purge': rz_reply(200, ['gone' => posts_purge($d['ids'] ?? null)]);
+  case 'say': $one(posts_say($id, $rev, $d['about'] ?? null, $d['say'] ?? null));
+  case 'unsay': $one(posts_unsay($id, rz_str($d, 'said')));
   case 'restore': $one(posts_change($id, fn($p) => array_replace($p, ['trashed' => 0])));
 }
 rz_reply(400, ['error' => 'Invalid action']);

@@ -102,6 +102,12 @@
   .ask { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; }
   .ask input { width: 100%; border: 1px solid var(--edge); border-radius: 4px; background: var(--surface); padding: 7px 10px; font-size: 14px; color: var(--ink); height: 38px; } .ask .word { text-transform: uppercase; } .ask .word::placeholder { text-transform: none; }
   .ask .hint { grid-column: 1 / -1; display: grid; gap: 4px; } .ask .hint a { color: var(--cyan); justify-self: start; }
+  /* What you say about a post, and what Claude made of it */
+  .talk { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 18px; } .talk .notes { min-height: 68px; }
+  .said { list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--body); }
+  .said li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .said p { flex: 1 0 100%; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; } .said small { color: var(--muted); font-size: 13px; } .said .link { padding: 0; }
+  .said details { flex: 1 0 100%; order: 1; } .said summary { cursor: pointer; color: var(--muted); font-size: 13px; width: fit-content; padding: 4px 0; } .said .pics { max-width: 380px; }
   .none { max-width: 420px; margin: 18vh auto 0; padding: 0 24px; text-align: center; color: var(--muted); }
   .back { display: none; }
   .toast { position: fixed; inset: auto 16px calc(20px + env(safe-area-inset-bottom, 0px)); margin: 0 auto; width: fit-content; z-index: 9; display: flex; gap: 16px; align-items: center; background: #060609; border: 1px solid var(--field); color: #fff; padding: 11px 16px; border-radius: 4px; font-size: 14px; }
@@ -147,7 +153,8 @@
   const WORDS = { draft: "Draft", approved: "Scheduled", missed: "Its day has passed", problem: "Needs a look", published: "Published", idea: "Idea", trash: "Deleted" };
   const TABS = [["up", "Upcoming"], ["idea", "Ideas"], ["published", "Published"], ["trash", "Deleted"]];
   // posts: as the server has them. edits: typed here and not sent yet. going: on its way.
-  const S = { posts: [], edits: {}, going: {}, stuck: {}, timers: {}, busy: {}, id: null, tab: "up", net: "post", ready: true, answer: null };
+  const S = { posts: [], edits: {}, going: {}, stuck: {}, timers: {}, busy: {}, words: {}, id: null, tab: "up", net: "post", ready: true, answer: null };
+  try { S.words = JSON.parse(sessionStorage.words); } catch {} // what you were typing about a post, should the page load again
 
   const riga = () => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Riga", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value])); return { iso: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` }; };
   const mine = (p) => p && { ...p, ...S.going[p.id], ...S.edits[p.id] };
@@ -178,7 +185,7 @@
 
   // ---- the server ---------------------------------------------------------------
   const SAY = { past: "That moment has passed. Pick a later one.", approved: "Take the approval back first.", sent: "It is already out, so only the notes can change.", trashed: "It is in Deleted. Bring it back first.", idea: "Turn it into a post first.",
-    no_zernio: "Zernio is not connected yet, so nothing can be scheduled.", still_scheduled: "Zernio still has it, so it is still going out. Try again in a minute.", notion: "Notion did not answer, so nothing was brought over yet.", notion_key: "Notion's key has expired, so nothing was brought over yet.", zernio: "Zernio did not answer, so nothing was brought over yet.", storage: "The server could not keep that. Nothing was changed.", not_found: "That post is gone. Reload the page.", "Invalid file": "That file is not a picture, a PDF or an mp4." };
+    no_zernio: "Zernio is not connected yet, so nothing can be scheduled.", still_scheduled: "Zernio still has it, so it is still going out. Try again in a minute.", notion: "Notion did not answer, so nothing was brought over yet.", notion_key: "Notion's key has expired, so nothing was brought over yet.", zernio: "Zernio did not answer, so nothing was brought over yet.", storage: "The server could not keep that. Nothing was changed.", not_found: "That post is gone. Reload the page.", not_deleted: "Only posts in Deleted can be deleted for good.", "Invalid file": "That file is not a picture, a PDF or an mp4." };
   const say = (e) => toast(e.problems?.join(" ") || (e.why && `${e.why} It was not taken out.`) || SAY[e.code] || "The server did not answer. Try again in a minute.");
   async function api(body, keepalive) {
     let r, j;
@@ -187,7 +194,7 @@
     if (r.status !== 200) throw { ...j, code: j.error };
     return j;
   }
-  const FIELDS = ["kind", "title", "date", "time", "account", "networks", "text", "x", "threads", "comment", "keyword", "guide", "media", "notes"], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const FIELDS = ["kind", "title", "date", "time", "account", "networks", "text", "x", "threads", "comment", "keyword", "guide", "media", "notes", "said"], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   /** Takes posts from the server. The one on screen is drawn again only if something in it changed that was not typed here. */
   function take(posts, shown) {
     let redraw = false;
@@ -201,9 +208,9 @@
   }
   /** The newest of everything. A post being typed in keeps the version it was typed on, so a change from elsewhere still shows as a clash. */
   async function fresh() {
-    const r = await api({ do: "list" }), was = get(S.id), old = S.posts; S.ready = r.ready; S.answer = r.answer;
+    const had = new Set(S.posts.map((p) => p.id)), r = await api({ do: "list" }), was = get(S.id), old = S.posts; S.ready = r.ready; S.answer = r.answer;
     S.posts = r.posts.map((p) => { const o = old.find((x) => x.id === p.id); return o && (o.rev > p.rev || (unsaved(p.id) && o.rev !== p.rev)) ? o : p; });
-    S.posts.push(...old.filter((o) => !r.posts.some((p) => p.id === o.id))); // made while this was on its way
+    S.posts.push(...old.filter((o) => !had.has(o.id) && !r.posts.some((p) => p.id === o.id))); // made while this was on its way
     drawList(); const now = get(S.id); if (!was !== !now || (was && FIELDS.some((k) => !same(was[k], now[k])))) drawPost(); else touch();
   }
   /** No answer came, but it may have worked: ask until it is known how things stand. */
@@ -254,8 +261,25 @@
   /** Opens Claude with the job typed in. What you typed here is saved first, so Claude reads your version. The rules are not on this public site. */
   async function repurpose(id) {
     await save(id); if (unsaved(id)) return toast("Your last change is not saved yet. Try again in a moment.");
-    const ask = `Repurpose this Post Desk post to X and Threads: ${id}\n\nUse the repurpose-post skill. If you do not have it, follow the tab "X versions" of my private Claude Doc with the post editor's rules. Start from the text as it is in Post Desk now.`;
-    location.href = (/Mac/.test(navigator.platform) && !navigator.maxTouchPoints ? "claude://code/new?q=" : "https://claude.ai/new?q=") + encodeURIComponent(ask);
+    claude(`Repurpose this Post Desk post to X and Threads: ${id}\n\nUse the repurpose-post skill. If you do not have it, follow the tab "X versions" of my private Claude Doc with the post editor's rules. Start from the text as it is in Post Desk now.`);
+  }
+  const claude = (job) => { location.href = (/Mac/.test(navigator.platform) && !navigator.maxTouchPoints ? "claude://code/new?q=" : "https://claude.ai/new?q=") + encodeURIComponent(job); };
+
+  // ---- what you say about a post ----------------------------------------------------------
+  // It is kept with the post, and after it, so the next posts learn from it. Claude reads it there: an address never carries your words.
+  const JOBS = {
+    text: (id) => `Rewrite this Post Desk post from my feedback: ${id}\n\nUse the rewrite-post skill. If you do not have it: read the post and its feedback with the Post Desk connector, follow the tabs "Writer" and "Verdicts" of my private Claude Doc with the post editor's rules, and save the new text with edit_post.`,
+    picture: (id) => `Make a picture for this Post Desk post: ${id}\n\nUse the post-picture skill. If you do not have it: read the post and its feedback with the Post Desk connector, follow the tab "Pictures" of my private Claude Doc with the post editor's rules, and show me the picture here.`,
+  };
+  const words = (id) => (S.words[id] ?? "").trim();
+  function setWords(id, v) { if (v) S.words[id] = v; else delete S.words[id]; try { sessionStorage.words = JSON.stringify(S.words); } catch {} }
+  const waits = (s) => s.now == null && s.about !== "note";
+  const keep = (id, about, done) => act(id, { do: "say", about, say: words(id) }, () => { setWords(id, ""); drawPost(); done?.(); });
+  function ask(id, about) {
+    const p = get(id), go = () => claude(JOBS[about](id));
+    if (!words(id) && p.said.some((s) => s.about === about && waits(s))) return go(); // said before, and Claude was closed without sending
+    if (about === "text" && !words(id) && p.text.trim()) { toast("Write what should change first."); return document.querySelector(".talk textarea").focus(); }
+    keep(id, about, go);
   }
   const unsaved = (id) => !!(S.edits[id] || S.going[id]);
   const saveAll = (keepalive) => Promise.all(Object.keys(S.edits).filter((id) => !S.stuck[id]?.other).map((id) => save(id, keepalive)));
@@ -265,8 +289,9 @@
 
   /** One button's work: everything typed is saved first, and it cannot be pressed twice. */
   async function act(id, body, done) {
-    await save(id); if (unsaved(id)) return;
-    S.busy[id + "!"] = true; touch();
+    if (S.busy[id + "!"]) return;
+    S.busy[id + "!"] = true; await save(id); if (unsaved(id)) { delete S.busy[id + "!"]; return touch(); }
+    touch();
     try { const p = S.posts.find((x) => x.id === id), { post } = await api({ id, rev: p.rev, ...body }); delete S.busy[id + "!"]; take([post]); drawPost(); done?.(post); }
     catch (e) { if (e.code === "offline") { await settle(); delete S.busy[id + "!"]; drawPost(); return; } delete S.busy[id + "!"]; if (e.post) take([e.post]); if (e.code === "changed") { drawPost(); toast("It changed somewhere else meanwhile. This is the newest version."); } else say(e); touch(); }
   }
@@ -274,7 +299,14 @@
   const outOn = (p) => Object.keys(p.zernio).filter((n) => p.zernio[n].status === "published"), names = (list) => list.map((n) => NAMES[n]).join(", ");
   async function remove(id) {
     const p = get(id), was = p.approved && status(p) !== "published";
+    if (words(id)) { await keep(id, "note"); if (words(id)) return; } // why it goes
     await act(id, { do: "trash" }, (now) => { if (S.id === id) go(null); toast(outOn(now).length ? `Deleted here only: it is already out on ${names(outOn(now))}.` : was ? "Deleted, and taken out of Zernio." : "Deleted.", "Undo", () => act(id, { do: "restore" })); });
+  }
+  async function purge(ids) {
+    if (!confirm(ids.length > 1 ? `Delete all ${ids.length} posts for good?\n\nThis cannot be undone. Only their names, first words and what you said about them stay, so that nobody suggests them again.`
+      : `Delete “${name(get(ids[0]))}” for good?\n\nThis cannot be undone. Only its name, first words and what you said about it stay, so that nobody suggests it again.`)) return;
+    try { const { gone } = await api({ do: "purge", ids }); S.posts = S.posts.filter((p) => !gone.includes(p.id)); drawList(); if (gone.includes(S.id)) go(null); toast(gone.length > 1 ? `${gone.length} posts are gone for good.` : "Gone for good."); }
+    catch (e) { if (e.code === "offline") settle(); else say(e); }
   }
   async function create(set) {
     try { const { post } = await api({ do: "create", set }); take([post]); go(post.id); document.querySelector(".body")?.focus(); } catch (e) { if (e.code === "offline") settle(); else say(e); }
@@ -305,7 +337,8 @@
       el("div", { class: "acts" },
         up && btn("↑", stop(() => reorder(p.id, D.step(list, p.id, -1, now))), { "aria-label": `Move ${name(p)} up`, disabled: D.step(list, p.id, -1, now) == null }),
         up && btn("↓", stop(() => reorder(p.id, D.step(list, p.id, 1, now))), { "aria-label": `Move ${name(p)} down`, disabled: D.step(list, p.id, 1, now) == null }),
-        st === "trash" ? btn("↩", stop(() => act(p.id, { do: "restore" })), { class: "x", "aria-label": `Bring ${name(p)} back`, title: "Bring it back" }) : btn("×", stop(() => remove(p.id)), { class: "x", "aria-label": `Delete ${name(p)}`, title: "Delete" })));
+        st === "trash" && btn("↩", stop(() => act(p.id, { do: "restore" })), { "aria-label": `Bring ${name(p)} back`, title: "Bring it back" }),
+        st === "trash" ? btn("×", stop(() => purge([p.id])), { class: "x", "aria-label": `Delete ${name(p)} for good`, title: "Delete for good" }) : btn("×", stop(() => remove(p.id)), { class: "x", "aria-label": `Delete ${name(p)}`, title: "Delete" })));
     return n;
   }
   function drawList() {
@@ -317,7 +350,7 @@
       const dated = here.filter((p) => p.date), loose = here.filter((p) => !p.date);
       out.push(...dated.map(row), el("li", { class: "sep", "data-id": "end" }, "Waiting for a day"), ...loose.map(row), el("li", { class: "foot", "data-id": "none" }, loose.length ? "" : el("p", { class: "empty", style: "padding-top:4px" }, "Nothing. Drag a post here to take its day away.")));
     } else if (!here.length) out.push(el("li", { class: "empty" }, { idea: "No ideas waiting.", published: "Posts show up here with their links once they are out.", trash: "Nothing deleted." }[S.tab]));
-    else out.push(...here.map(row));
+    else out.push(...(S.tab === "trash" && here.length > 1 ? [el("li", { class: "sep" }, btn(`Delete all ${here.length} for good`, () => purge(here.map((p) => p.id)), { class: "link bad" }))] : []), ...here.map(row));
     const y = $("list").scrollTop; $("list").replaceChildren(...out); $("list").scrollTop = y;
   }
   function drawRow(id) { const old = document.querySelector(`.row[data-id="${id}"]`), p = get(id); if (old && p) old.replaceWith(row(p)); }
@@ -364,14 +397,36 @@
         pictures(p, locked),
         S.net === "post" && nets.some((n) => p.networks.includes(n) && ["linkedin", "facebook"].includes(n)) && el("label", { class: "comment" }, el("small", {}, "First comment"), area({ placeholder: "A link, for example", disabled: dis }, p.comment, (v) => edit(id, { comment: v })))),
       el("p", { class: "hint", id: "count" }),
-      canRepurpose(p) && el("div", { class: "set" }, btn("Repurpose to X and Threads", () => repurpose(id), { class: "btn" }), el("span", { class: "hint" }, "Opens Claude, which works from the text as it is now. Press send there.")),
+      talk(p),
       p.account === "ms" && el("div", { class: "ask" },
         el("label", { class: "t" }, "Keyword to comment", el("input", { class: "word", value: p.keyword, maxlength: "20", placeholder: "None", autocomplete: "off", spellcheck: "false", disabled: dis, oninput: (e) => { const v = e.target.value.replace(/[^\p{L}\p{N}]/gu, ""); if (v !== e.target.value) e.target.value = v; edit(id, { keyword: v.toUpperCase() }); } })),
         el("label", { class: "t" }, "Link of the guide they get", el("input", { type: "url", value: p.guide, maxlength: "600", placeholder: "https://marketingaskola.lv/…", autocomplete: "off", spellcheck: "false", disabled: dis, oninput: (e) => edit(id, { guide: e.target.value.trim() }) })),
         el("div", { class: "hint", id: "answer" })),
       el("label", { class: "t" }, "Notes, never published", el("textarea", { class: "notes", value: p.notes, disabled: p.trashed ? true : null, oninput: (e) => edit(id, { notes: e.target.value }) })),
-      p.trashed ? "" : el("div", { class: "set" }, p.kind === "idea" ? "" : st !== "published" && !p.approved && btn("Turn into an idea", () => { edit(id, { kind: "idea" }); drawPost(); }, { class: "link" }), btn("Delete", () => remove(id), { class: "link bad" }))));
+      p.trashed ? btn("Delete for good", () => purge([id]), { class: "link bad", style: "justify-self:start" }) : el("div", { class: "set" }, p.kind === "idea" ? "" : st !== "published" && !p.approved && btn("Turn into an idea", () => { edit(id, { kind: "idea" }); drawPost(); }, { class: "link" }), btn("Delete", () => remove(id), { class: "link bad" }))));
     drawParts(); touch();
+  }
+
+  /** Where you tell Claude what to change, and what came of it before. A post that is approved, out or deleted stays as it is, but what you think of it still counts. */
+  function talk(p) {
+    const id = p.id, free = !p.trashed && !p.approved && !p.sent;
+    return el("section", { class: "talk", "aria-label": "Your feedback" },
+      el("label", { class: "t" }, free ? (p.text.trim() ? "What should change?" : "What should it say?") : p.trashed ? "What was wrong with it?" : "What do you think of it?",
+        el("textarea", { class: "notes", maxlength: "3000", placeholder: free && p.text.trim() ? "Too long. Start with the dinner." : null, value: S.words[id] ?? "", oninput: (e) => setWords(id, e.target.value) })),
+      el("div", { class: "set" },
+        free && btn(p.text.trim() ? "Rewrite with Claude" : "Write it with Claude", () => ask(id, "text"), { class: "btn" }),
+        free && btn("Make a picture", () => ask(id, "picture"), { class: "btn" }),
+        canRepurpose(p) && btn("Repurpose to X and Threads", () => repurpose(id), { class: "btn" }),
+        btn(free ? "Only save it" : "Save it", () => (words(id) ? keep(id, "note", () => toast("Saved. The next posts learn from it.")) : document.querySelector(".talk textarea").focus()), { class: free ? "link" : "btn" })),
+      el("p", { class: "hint" }, free ? "The buttons start Claude with the job typed in, and you press send there. What you write here is saved, and the next posts learn from it." : `${p.approved && !p.sent ? "Take the approval back to have it changed. " : ""}What you write here is saved, and the next posts learn from it.`),
+      p.said.length > 0 && el("ul", { class: "said" }, [...p.said].reverse().map((s) => {
+        const pic = s.about === "picture", k = pic ? "media" : "text", day = new Date(s.at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Riga" }), had = s.now != null && s.was.length > 0;
+        return el("li", {}, el("p", {}, s.say || (pic ? "A picture" : "The first version")),
+          el("small", {}, `${day}. ${s.about === "note" ? "Saved" : waits(s) ? "Waiting for Claude" : pic ? "Claude made another picture" : "Claude rewrote it"}`),
+          had && el("details", {}, el("summary", {}, "How it was before"), pic ? el("div", { class: "pics" }, s.was.map((u) => el("div", { class: "pic" }, thumb(u)))) : el("p", {}, s.was)),
+          had && free && !same(p[k], s.was) && btn(pic ? "Bring the old picture back" : "Bring the old text back", () => { edit(id, { [k]: s.was }); drawPost(); $("work").scrollTop = 0; }, { class: "link" }),
+          btn("Forget it", () => act(id, { do: "unsay", said: s.id }), { class: "link" }));
+      })));
   }
 
   /** The boxes of a thread. They follow the text until one is changed by hand. */

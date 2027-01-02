@@ -197,8 +197,10 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   to Zernio directly. Notion and the n8n packager and publishers are out of it. **No post text goes in this repo** (it is public).
   - **Storage:** `rz-desk/posts.json` above the web root, one file, with a copy from before the first change of each day (`posts-<day>.json`, a month of
     them). To bring one back: copy it over `posts.json` on the server. Uploaded pictures are in `rz-desk/media/`, served by `api/media.php/<name>`.
-  - `public/api/_posts.php` does the work, `posts.php` is the page's endpoint, `mcp.php` the connector for Claude (list, read, create, edit, move; never
-    approve, delete or publish, and never an approved post). `public/tools/posts/`: `index.html` (the page), `core.js` (dates and order), `gate.js` (generated
+  - `public/api/_posts.php` does the work, `posts.php` is the page's endpoint, `mcp.php` the connector for Claude (list, read, create, edit, move, bring a
+    picture, read the feedback; never approve, delete or publish, and never an approved post). It gives a LinkedIn post of Rihards's own a day only when its notes
+    begin with `REVIEWER <date>: PASS`, or with `asked: true` when Rihards named the day (2 January 2027: ten posts nobody had read stood on the calendar).
+    `public/tools/posts/`: `index.html` (the page), `core.js` (dates and order), `gate.js` (generated
     by `post-desk/make-gate.mjs` in the acquisition-md repo, don't edit it). Raise `?v=` in `index.html` when either script changes.
   - **Sending:** one Zernio post per network, scheduled at the moment he approves, at Riga time. A change to an approved post goes to Zernio with the save;
     taking back or deleting removes it there first, and is refused if Zernio does not confirm. A post is never made twice: each has its own
@@ -210,6 +212,14 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
     job typed in; he presses send. No model runs on this server and no rules are in this repo: they are in his private doc, read by the skill
     `repurpose-post` on the Mac. `adapted` on a post is the hash of the text its X and Threads versions were made from (for a short X post, notes
     `X OF <id>`, the text of that post), so the page can say when the text changed after them.
+  - **Feedback** (2 January 2027, Rihards asked: "rewrite / adjust the posts with AI according to the feedback and save the changes in the system to learn from"):
+    the box under each post. "Rewrite with Claude" and "Make a picture" save the words and open Claude with the job typed in, like the button above; the
+    skills are `rewrite-post` and `post-picture` on the Mac. The address never carries the words. Each is kept in the post's `said`: `{ id, at, about, say, was, now }`,
+    where `was` is the text or the pictures it was about and `now` what Claude made of it. An edit through the connector answers what was open, Rihards's own edits don't.
+    The weekly run on the Mac learns from `list_feedback`.
+  - **Delete for good** (same day, also asked for): only from Deleted, with its uploaded pictures unless another post has them too, and refused while Zernio still has it.
+    `thrown` in `posts.json` keeps the name, the first 200 characters and what was said, so that nobody suggests it again. The daily copies hold the rest for a month.
+  - **A picture from Claude:** `upload_link` gives an address on `media.php` that takes one file, once, within 15 minutes (`rz-desk/uploads.json`, hashed).
   - **Keyword answers** (2026-12-24, Mārketinga Skola only; the old n8n Latvian publisher did this): a post with a `keyword` and a `guide` gets one Zernio
     comment automation per network once Zernio has the post, bound to it by `postId`, so it starts when the post goes out. Facebook and Instagram send a
     private message with a button; LinkedIn allows only a public reply. The words are `POSTS_ANSWER` in `_posts.php`. A text that says "Komentē X" without

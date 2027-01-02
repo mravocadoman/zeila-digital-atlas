@@ -223,6 +223,31 @@ try {
   assert.equal((await ask(file(jpg, 'a.jpg'), { cookie: '' })).status, 401);
   for (const bad of ['posts.json', '../posts.json', '..%2Fposts.json', '0'.repeat(32) + '.jpg', '']) assert.equal((await fetch(site + '/api/media.php/' + bad)).status, 404, bad);
 
+  // What Rihards says about a post is kept with the words it was about. Nothing said by mistake about a newer text, and no job for Claude on a post that is settled.
+  let s2 = await ok({ do: 'create', set: { title: 'Said', text: 'First words', media: ['https://x.co/old.jpg'], date: day(6), networks: ['linkedin'] } });
+  for (const [b, e] of [[{ about: 'text' }, 'Invalid say'], [{ about: 'text', say: 5 }, 'Invalid say'], [{ about: 'text', say: 'x'.repeat(3001) }, 'Invalid say'], [{ about: 'note', say: ' ' }, 'Invalid say'], [{ about: 'z', say: 'x' }, 'Invalid about']]) await no({ do: 'say', id: s2.id, rev: s2.rev, ...b }, 400, e);
+  assert.equal((await no({ do: 'say', id: s2.id, rev: 9, about: 'text', say: 'x' }, 409, 'changed')).post.text, 'First words');
+  s2 = await ok({ do: 'say', id: s2.id, rev: s2.rev, about: 'text', say: ' Too long \r\n' }); s2 = await ok({ do: 'say', id: s2.id, rev: s2.rev, about: 'picture', say: '' });
+  assert.deepEqual(s2.said.map(({ about, say, was, now }) => [about, say, was, now]), [['text', 'Too long', 'First words', null], ['picture', '', ['https://x.co/old.jpg'], null]]); assert.equal(s2.rev, 3);
+  s2 = await ok({ do: 'save', id: s2.id, rev: s2.rev, set: { text: 'Typed by hand' } }); assert.equal(s2.said[0].now, null); // only Claude's edit answers it
+  await no({ do: 'save', id: s2.id, rev: s2.rev, set: { said: [] } }, 400, 'Invalid said');
+  s2 = await ok({ do: 'unsay', id: s2.id, said: s2.said[1].id }); assert.deepEqual(s2.said.map((x) => x.say), ['Too long']);
+  s2 = await ok({ do: 'approve', id: s2.id, rev: s2.rev }); await no({ do: 'say', id: s2.id, rev: s2.rev, about: 'text', say: 'x' }, 409, 'approved'); s2 = await ok({ do: 'say', id: s2.id, rev: s2.rev, about: 'note', say: 'Good one' }); assert.ok(s2.approved && s2.said.length === 2);
+
+  // Deleting for good: only what is in the bin, all of it or nothing, and never a post Zernio still has.
+  const up1 = await ok(file(jpg, 'a.jpg')), up2 = await ok(file(jpg, 'b.jpg')), up3 = await ok(file(jpg, 'c.jpg')), there2 = (u) => fs.existsSync(tmp + '/media/' + u.url.split('/').pop());
+  let j1 = await ok({ do: 'create', set: { title: 'Junk', text: 'Bad '.repeat(100), media: [up1.url, up2.url, 'https://x.co/../../posts.json'] } }); const j2 = await ok({ do: 'create', set: { title: 'Kept', text: 'Good', media: [up2.url] } }), count = (await list()).length;
+  await no({ do: 'purge', ids: [j1.id] }, 409, 'not_deleted'); await no({ do: 'purge', ids: [s2.id] }, 409, 'not_deleted');
+  j1 = await ok({ do: 'say', id: j1.id, rev: j1.rev, about: 'picture', say: 'Ugly' }); { const s = JSON.parse(fs.readFileSync(tmp + '/posts.json', 'utf8')); s.posts.find((p) => p.id === j1.id).said[0].was = [up3.url]; fs.writeFileSync(tmp + '/posts.json', JSON.stringify(s)); }
+  j1 = await ok({ do: 'trash', id: j1.id }); j1 = await ok({ do: 'say', id: j1.id, rev: j1.rev, about: 'note', say: 'Nobody talks like this' }); await no({ do: 'say', id: j1.id, rev: j1.rev, about: 'text', say: 'x' }, 409, 'trashed');
+  for (const ids of [undefined, [], 'x', [5]]) await no({ do: 'purge', ids }, 400, 'Invalid ids');
+  await no({ do: 'purge', ids: [j1.id, j2.id] }, 409, 'not_deleted'); await no({ do: 'purge', ids: [j1.id, 'nope'] }, 404, 'not_found'); assert.equal((await list()).length, count); assert.ok(there2(up1));
+  { const s = JSON.parse(fs.readFileSync(tmp + '/posts.json', 'utf8')), p = s.posts.find((p) => p.id === j1.id); p.zernio = { linkedin: { try: 1, id: 'z9', status: 'scheduled' } }; fs.writeFileSync(tmp + '/posts.json', JSON.stringify(s)); await no({ do: 'purge', ids: [j1.id] }, 409, 'still_scheduled'); p.zernio = {}; fs.writeFileSync(tmp + '/posts.json', JSON.stringify(s)); }
+  assert.equal((await ask({ do: 'purge', ids: [j1.id] }, { cookie: '' })).status, 401);
+  assert.deepEqual((await ok({ do: 'purge', ids: [j1.id, j1.id] })).gone, [j1.id]); assert.equal((await list()).length, count - 1); await no({ do: 'restore', id: j1.id }, 404, 'not_found');
+  assert.deepEqual([there2(up1), there2(up2), there2(up3)], [false, true, false]); // a picture another post has stays
+  { const t = JSON.parse(fs.readFileSync(tmp + '/posts.json', 'utf8')).thrown; assert.deepEqual([t.length, t[0].title, t[0].start.length, t[0].said.map((x) => x.say)], [1, 'Junk', 200, ['Ugly', 'Nobody talks like this']]); }
+
   // Nothing is lost: a copy from before the first change of the day, and a broken file is never written over.
   const copies = fs.readdirSync(tmp).filter((f) => /^posts-\d{4}-\d\d-\d\d\.json$/.test(f)); assert.ok(copies.length >= 1); assert.equal(fs.statSync(tmp + '/posts.json').mode & 0o077, 0);
   fs.writeFileSync(tmp + '/posts.json', '{"posts":[{"id'); await no({ do: 'create', set: { text: 'x' } }, 500, 'storage'); assert.equal(fs.readFileSync(tmp + '/posts.json', 'utf8'), '{"posts":[{"id');

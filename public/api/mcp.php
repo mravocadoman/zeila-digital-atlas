@@ -1,21 +1,26 @@
 <?php
 // The Post Desk connector: the posts from any Claude chat (Rihards, 2026-12-24: "can you add mcp connector to this system").
-// Claude signs in through oauth.php. It can list, read, write, edit and move posts that wait for a yes. Approving, deleting and publishing
-// stay buttons on /tools/posts, and an approved post is read only here: what Rihards said yes to is what goes out.
+// Claude signs in through oauth.php. It can list, read, write, edit and move posts that wait for a yes, bring a picture, and read what Rihards
+// said about them. Approving, deleting and publishing stay buttons on /tools/posts, and an approved post is read only here: what Rihards said
+// yes to is what goes out.
 // MCP over plain HTTP: one JSON answer per POST, nothing kept between calls. Tested by tests/connect.test.mjs.
 declare(strict_types=1);
 require __DIR__ . '/_posts.php';
 
 const MCP_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const MCP_PAGE = 50;
+const MCP_SAID = 10; // each brings up to three whole texts
 const MCP_ABOUT = "Post Desk holds Rihards' social posts and ideas: their own posts (account \"me\": LinkedIn, Facebook, X, Threads) and Mārketinga Skola's in Latvian (account \"ms\": Facebook, Instagram, LinkedIn).
 Find a post with list_posts, read it with read_post, then change it with edit_post or move_post. create_post adds a draft or an idea.
 Change only what was asked for and keep the rest word for word. Never add a fact, a number or an opinion that Rihards did not give.
 Show the new text in the chat after an edit.
+\"feedback\" in read_post is what Rihards said about that post. Where \"open\" is true, they are waiting for Claude to change it: a new text with edit_post answers what they said about the text, a new picture what they said about the picture. Read all of it with list_feedback before writing new posts.
+A picture, PDF or mp4 from this computer goes in with upload_link.
 Approving, deleting and publishing are done by Rihards at https://rihardszeila.com/tools/posts. An approved post cannot be changed here.";
 const MCP_POST = ['type' => 'string', 'description' => 'The post: its id, as list_posts gives it.'];
 const MCP_DAY = ['type' => 'string', 'description' => 'The day, YYYY-MM-DD. Empty for no day yet.'];
 const MCP_TIME = ['type' => 'string', 'description' => 'The time in Riga, HH:MM. 09:00 unless asked for another.'];
+const MCP_ASKED = ['type' => 'boolean', 'description' => 'True only when Rihards named this day for this post themself. Without it a LinkedIn post of Rihards gets a day only once its notes say "REVIEWER <date>: PASS".'];
 const MCP_LINES = ['type' => 'array', 'items' => ['type' => 'string']];
 const MCP_FIELDS = [
   'title' => ['type' => 'string', 'description' => 'A name for the list. Never published.'],
@@ -44,13 +49,22 @@ const MCP_TOOLS = [
     'inputSchema' => ['type' => 'object', 'properties' => ['post' => MCP_POST], 'required' => ['post']]],
   ['name' => 'create_post', 'title' => 'Add a post or an idea', 'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => false, 'openWorldHint' => false],
     'description' => 'Adds a draft, or an idea with kind "idea". It never goes out by itself: Rihards approves it on the page.',
-    'inputSchema' => ['type' => 'object', 'properties' => MCP_FIELDS + ['date' => MCP_DAY, 'time' => MCP_TIME, 'account' => ['type' => 'string', 'enum' => ['me', 'ms'], 'description' => 'Whose post: Rihards ("me") or Mārketinga Skola ("ms"). "me" when left out.']]]],
+    'inputSchema' => ['type' => 'object', 'properties' => MCP_FIELDS + ['date' => MCP_DAY, 'time' => MCP_TIME, 'asked' => MCP_ASKED, 'account' => ['type' => 'string', 'enum' => ['me', 'ms'], 'description' => 'Whose post: Rihards ("me") or Mārketinga Skola ("ms"). "me" when left out.']]]],
   ['name' => 'edit_post', 'title' => 'Edit a post', 'annotations' => ['readOnlyHint' => false, 'destructiveHint' => true, 'idempotentHint' => true, 'openWorldHint' => false],
     'description' => 'Changes a post that is not approved yet. Read it first. Send only what changes; each part sent replaces the whole of the old one.',
     'inputSchema' => ['type' => 'object', 'properties' => ['post' => MCP_POST, 'version' => ['type' => 'integer', 'description' => 'The version read_post gave. The edit is refused if the post changed since.']] + MCP_FIELDS, 'required' => ['post', 'version']]],
   ['name' => 'move_post', 'title' => 'Move a post', 'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => true, 'openWorldHint' => false],
     'description' => 'Gives a post that is not approved yet another day, another time, or no day. Other posts stay where they are, so check list_posts for one on that day already.',
-    'inputSchema' => ['type' => 'object', 'properties' => ['post' => MCP_POST, 'date' => MCP_DAY, 'time' => MCP_TIME], 'required' => ['post', 'date']]],
+    'inputSchema' => ['type' => 'object', 'properties' => ['post' => MCP_POST, 'date' => MCP_DAY, 'time' => MCP_TIME, 'asked' => MCP_ASKED], 'required' => ['post', 'date']]],
+  ['name' => 'list_feedback', 'title' => 'What Rihards said about the posts', 'annotations' => ['readOnlyHint' => true, 'openWorldHint' => false],
+    'description' => 'What Rihards said about the posts, newest first, to learn from: their words ("said"), the text or the pictures they were about ("before"), what Claude made of it ("after"), and how it stands today if that is different again. "thrown_out" names the posts that were deleted for good: never suggest those again. ' . MCP_SAID . ' at a time.',
+    'inputSchema' => ['type' => 'object', 'properties' => [
+      'since' => ['type' => 'string', 'description' => 'First day, YYYY-MM-DD. Everything when left out.'],
+      'skip' => ['type' => 'integer', 'description' => 'How many to leave out, to read on when "more" is not 0.'],
+    ]]],
+  ['name' => 'upload_link', 'title' => 'Get a link to upload a picture', 'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => false, 'openWorldHint' => false],
+    'description' => 'An address that takes one JPG, PNG, GIF, PDF or mp4 from this computer, once, within 15 minutes: curl -F file=@picture.png "<upload>". It answers with the public address of the file, which then goes into the media of a post with edit_post.',
+    'inputSchema' => ['type' => 'object']],
 ];
 
 /** Something Claude can act on or tell the person. */
@@ -63,7 +77,8 @@ function mcp_brief(array $p): array {
 }
 function mcp_post(array $p): array {
   $own = fn(string $net): array => $p[$net] ? [$net => $p[$net]] : ["{$net}_automatic" => posts_parts($p, $net)];
-  return mcp_brief($p) + ['version' => $p['rev'], 'text' => $p['text']] + $own('x') + $own('threads') + ['comment' => $p['comment']] + ($p['account'] === 'ms' ? ['keyword' => $p['keyword'], 'guide' => $p['guide']] : []) + ['media' => $p['media'], 'networks' => $p['networks'], 'notes' => $p['notes'], 'not_ready' => posts_problems($p)];
+  $said = array_map(fn($s) => ['about' => $s['about'], 'said' => $s['say'], 'open' => $s['about'] !== 'note' && $s['now'] === null], $p['said']);
+  return mcp_brief($p) + ['version' => $p['rev'], 'text' => $p['text']] + ($said ? ['feedback' => $said] : []) + $own('x') + $own('threads') + ['comment' => $p['comment']] + ($p['account'] === 'ms' ? ['keyword' => $p['keyword'], 'guide' => $p['guide']] : []) + ['media' => $p['media'], 'networks' => $p['networks'], 'notes' => $p['notes'], 'not_ready' => posts_problems($p)];
 }
 /** The post, unless it is no longer Claude's to change. */
 function mcp_open(string $id): array {
@@ -74,7 +89,14 @@ function mcp_open(string $id): array {
   return $p;
 }
 
+/** No day for a LinkedIn post of Rihards that nobody has read: on 2 January 2027 ten of them stood on the calendar. */
+function mcp_read_first(array $p, mixed $day, bool $asked): void {
+  if ($asked || !is_string($day) || $day === '' || ($p['account'] ?? 'me') !== 'me' || ($p['kind'] ?? 'post') !== 'post' || !in_array('linkedin', $p['networks'] ?? ['linkedin'], true)) return;
+  if (!preg_match('/^REVIEWER \S+: PASS\b/', is_string($p['notes'] ?? null) ? $p['notes'] : '')) throw new McpRefusal('Nobody has read this post yet, so it gets no day. Put it through the post room first; its notes then say "REVIEWER <date>: PASS". Or send asked: true, if Rihards named this day for it themself.');
+}
+
 function mcp_call(string $name, array $in): array {
+  $asked = ($in['asked'] ?? false) === true; unset($in['asked']);
   $id = preg_replace('/^.*#/', '', rz_str($in, 'post'));
   if ($name === 'list_posts') {
     foreach (['from', 'to'] as $k) if (isset($in[$k])) posts_fields(['date' => $in[$k]], 'me');
@@ -82,14 +104,24 @@ function mcp_call(string $name, array $in): array {
     $all = array_values(array_filter(posts_list(), fn($p) => mcp_shelf($p) === $show && $p['date'] >= $from && ($to === '' || $p['date'] !== '' && $p['date'] <= $to) && ($words === '' || str_contains(mb_strtolower("$p[title]\n$p[text]"), $words))));
     return ['posts' => array_map(mcp_brief(...), array_slice($all, 0, MCP_PAGE)), 'more' => max(0, count($all) - MCP_PAGE)];
   }
+  if ($name === 'list_feedback') {
+    if (isset($in['since'])) posts_fields(['date' => $in['since']], 'me');
+    [$said, $thrown] = posts_said($in['since'] ?? ''); $skip = is_int($in['skip'] ?? null) ? max(0, $in['skip']) : 0;
+    return ['feedback' => array_slice($said, $skip, MCP_SAID), 'more' => max(0, count($said) - $skip - MCP_SAID), 'thrown_out' => $skip ? [] : $thrown];
+  }
+  if ($name === 'upload_link') {
+    $key = bin2hex(random_bytes(32));
+    rz_state('uploads.json', function (array &$s) use ($key) { $s = array_filter($s, fn($until) => $until > time()); $s[hash('sha256', $key)] = time() + 900; });
+    return ['upload' => posts_site() . "/api/media.php/$key", 'works' => 'once, within 15 minutes'];
+  }
   if ($name === 'read_post') return mcp_post(posts_get($id));
   if ($name === 'move_post') {
-    $p = mcp_open($id);
+    $p = mcp_open($id); mcp_read_first($p, $in['date'] ?? null, $asked);
     return mcp_brief(posts_save($id, $p['rev'], ['date' => $in['date'] ?? null] + array_intersect_key($in, ['time' => 1]), false));
   }
   $set = array_diff_key($in, ['post' => 1, 'version' => 1]);
   if (!$set) throw new McpRefusal('There is nothing to change: send at least one part of the post.');
-  if ($name === 'create_post') return mcp_post(posts_create($set));
+  if ($name === 'create_post') { mcp_read_first($set, $set['date'] ?? '', $asked); return mcp_post(posts_create($set)); }
   // edit_post
   if (isset($set['date']) || isset($set['time'])) throw new McpRefusal('Use move_post for the day and the time.');
   if (!is_int($in['version'] ?? null)) throw new McpRefusal('Use read_post first and send the version it gives.');

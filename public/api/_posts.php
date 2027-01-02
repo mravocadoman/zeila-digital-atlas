@@ -52,7 +52,7 @@ function posts_store(callable $f) {
   $file = "$dir/posts.json";
   $s = is_file($file) ? json_decode((string) file_get_contents($file), true) : ['posts' => []];
   if (!is_array($s['posts'] ?? null)) throw new PostsError(500, 'storage'); // damaged: never write over it
-  foreach ($s['posts'] as $i => $p) $s['posts'][$i] += ['keyword' => '', 'guide' => '', 'adapted' => posts_basis($s['posts'], $p)]; // older posts have none of these
+  foreach ($s['posts'] as $i => $p) $s['posts'][$i] += ['keyword' => '', 'guide' => '', 'said' => [], 'adapted' => posts_basis($s['posts'], $p)]; // older posts have none of these
   $was = $s;
   $out = $f($s);
   if ($s !== $was) {
@@ -130,7 +130,7 @@ function posts_fields($in, string $account): array {
   return $in;
 }
 function posts_new(array $set): array {
-  $new = posts_fields($set, 'me') + ['kind' => 'post', 'title' => '', 'date' => '', 'time' => '09:00', 'account' => 'me', 'networks' => array_keys(POSTS_ACCOUNTS['me']), 'text' => '', 'x' => [], 'threads' => [], 'comment' => '', 'keyword' => '', 'guide' => '', 'media' => [], 'notes' => '', 'approved' => false, 'trashed' => 0, 'sent' => false, 'zernio' => []];
+  $new = posts_fields($set, 'me') + ['kind' => 'post', 'title' => '', 'date' => '', 'time' => '09:00', 'account' => 'me', 'networks' => array_keys(POSTS_ACCOUNTS['me']), 'text' => '', 'x' => [], 'threads' => [], 'comment' => '', 'keyword' => '', 'guide' => '', 'media' => [], 'notes' => '', 'said' => [], 'approved' => false, 'trashed' => 0, 'sent' => false, 'zernio' => []];
   return ['id' => bin2hex(random_bytes(5)), 'rev' => 1, 'updated' => posts_now()] + $new;
 }
 function posts_create(array $set): array {
@@ -159,6 +159,7 @@ function posts_save(string $id, int $rev, $set, bool $approved = true): array {
     $short = posts_source($new) !== ''; $own = $new['x'] || $new['threads'];
     $made = $short ? !$approved && isset($set['text']) : !$own || !($p['x'] || $p['threads']) || !$approved && (isset($set['x']) || isset($set['threads']));
     if ($made) $new['adapted'] = posts_basis($all, $new);
+    if (!$approved) $new['said'] = posts_answered($p, $new);
     return $new;
   });
   return $p['approved'] ? posts_sync($id) : $p;
@@ -181,6 +182,69 @@ function posts_order($order, $dates): array {
     return $moved;
   });
   return array_map(fn($p) => $p['approved'] ? posts_sync($p['id']) : $p, $moved);
+}
+
+// --- what Rihards says about a post ---
+// $p['said'], oldest first: { id, at, about, say, was, now }. about: "text" and "picture" ask Claude for another one, a "note" only says what they think.
+// was: the text or the pictures it was said about. now: what Claude made of it, null until then. The next posts are written by it (list_feedback in mcp.php).
+
+function posts_say(string $id, int $rev, $about, $say): array {
+  $say = is_string($say) ? trim(str_replace(["\r\n", "\r"], "\n", $say)) : null;
+  if (!in_array($about, ['text', 'picture', 'note'], true)) throw new PostsError(400, 'Invalid about');
+  if ($say === null || mb_strlen($say) > 3000 || $about === 'note' && $say === '') throw new PostsError(400, 'Invalid say');
+  return posts_change($id, function (array $p) use ($rev, $about, $say) {
+    if ($p['rev'] !== $rev) throw new PostsError(409, 'changed', ['post' => posts_view($p)]); // said about words that are no longer there
+    if ($about !== 'note') foreach (['trashed', 'sent', 'approved'] as $k) if ($p[$k]) throw new PostsError(409, $k);
+    $p['said'][] = ['id' => bin2hex(random_bytes(4)), 'at' => posts_now(), 'about' => $about, 'say' => $say, 'was' => $about === 'picture' ? $p['media'] : $p['text'], 'now' => null];
+    return $p;
+  });
+}
+function posts_unsay(string $id, string $said): array {
+  return posts_change($id, fn($p) => array_replace($p, ['said' => array_values(array_filter($p['said'], fn($s) => $s['id'] !== $said))]));
+}
+/** `said` after an edit by Claude: a new text answers what was asked about the text, new pictures what was asked about those. A second try counts instead of the first. */
+function posts_answered(array $p, array $new): array {
+  $said = $new['said'];
+  foreach (['text' => 'text', 'picture' => 'media'] as $about => $k) {
+    if ($new[$k] === $p[$k]) continue;
+    $open = array_filter($said, fn($s) => $s['about'] === $about && $s['now'] === null);
+    foreach ($said as $i => $s) if ($s['about'] === $about && $s['now'] === ($open ? null : $p[$k])) $said[$i]['now'] = $new[$k];
+  }
+  return $said;
+}
+/** Deletes for good what is already in the bin, with its uploaded pictures unless another post has them too. Gives the ids back.
+ *  `thrown` keeps the name, the first words and what was said, so that nobody suggests it again. The daily copies hold the rest for a month. */
+function posts_purge($ids): array {
+  if (!is_array($ids) || !$ids || array_filter($ids, fn($id) => !is_string($id))) throw new PostsError(400, 'Invalid ids');
+  // Its pictures now, and the ones from before Claude made others.
+  $pictures = fn(array $p) => array_merge($p['media'], ...array_map(fn($s) => $s['about'] === 'picture' ? [...$s['was'], ...($s['now'] ?? [])] : [], $p['said']));
+  $files = posts_store(function (array &$s) use ($ids, $pictures) {
+    $out = array_map(fn($id) => $s['posts'][posts_at($s, $id)], array_values(array_unique($ids)));
+    foreach ($out as $p) {
+      if (!$p['trashed']) throw new PostsError(409, 'not_deleted');
+      foreach ($p['zernio'] as $e) if (($e['status'] ?? '') !== 'published' && (isset($e['id']) || isset($e['unsure']))) throw new PostsError(409, 'still_scheduled');
+      $s['thrown'][] = ['id' => $p['id'], 'at' => posts_now(), 'title' => $p['title'], 'account' => $p['account'], 'start' => mb_substr(trim($p['text']), 0, 200), 'said' => $p['said']];
+    }
+    $s['posts'] = array_values(array_filter($s['posts'], fn($p) => !in_array($p['id'], $ids, true)));
+    return array_diff(array_merge(...array_map($pictures, $out)), ...array_map($pictures, $s['posts']));
+  });
+  foreach ($files as $url) if (preg_match('#/api/media\.php/([0-9a-f]{32}\.\w{3})\z#', $url, $m)) @unlink(posts_dir() . "/media/$m[1]");
+  return array_values(array_unique($ids));
+}
+/** Everything said since a day, newest first, with what became of it, also about posts that are gone. */
+function posts_said(string $since): array {
+  $day = fn(int $at) => (new DateTimeImmutable("@$at"))->setTimezone(new DateTimeZone('Europe/Riga'))->format('Y-m-d');
+  [$posts, $thrown] = posts_store(fn(array &$s) => [$s['posts'], $s['thrown'] ?? []]);
+  $all = [];
+  foreach ([...$posts, ...$thrown] as $p) foreach ($p['said'] as $s) {
+    if ($s['say'] === '' || $day($s['at']) < $since) continue;
+    $there = isset($p['text']); $k = $s['about'] === 'picture' ? 'media' : 'text';
+    $all[] = ['at' => $s['at'], 'out' => ['id' => $s['id'], 'post' => $p['id'], 'title' => $p['title'], 'account' => $p['account'], 'day' => $day($s['at']), 'about' => $s['about'], 'said' => $s['say'], 'before' => $s['was']]
+      + ($s['now'] === null ? [] : ['after' => $s['now']]) + ($there && $p[$k] !== ($s['now'] ?? $s['was']) ? ['today' => $p[$k]] : []) + ($there && !$p['trashed'] ? [] : ['thrown_out' => true])];
+  }
+  usort($all, fn($a, $b) => $b['at'] <=> $a['at']);
+  $gone = array_filter($thrown, fn($p) => $day($p['at']) >= $since);
+  return [array_column($all, 'out'), array_map(fn($p) => ['title' => $p['title'], 'start' => $p['start'], 'day' => $day($p['at'])], array_reverse(array_values($gone)))];
 }
 
 // --- what each network gets ---

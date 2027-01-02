@@ -115,7 +115,7 @@ try {
   assert.equal((await rpc('resources/list')).json.error.code, -32601); assert.equal((await rpc('tools/call', { name: 'approve_post' })).json.error.code, -32602);
   for (const body of ['x', '[]', '5']) assert.equal((await ask('/api/mcp.php', { method: 'POST', body, headers: { authorization: 'Bearer ' + bearer } })).status, 400);
   const tools = (await rpc('tools/list')).json.result.tools;
-  assert.deepEqual(tools.map((t) => [t.name, t.annotations.readOnlyHint]), [['list_posts', true], ['read_post', true], ['create_post', false], ['edit_post', false], ['move_post', false]]);
+  assert.deepEqual(tools.map((t) => [t.name, t.annotations.readOnlyHint]), [['list_posts', true], ['read_post', true], ['create_post', false], ['edit_post', false], ['move_post', false], ['list_feedback', true], ['upload_link', false]]);
   for (const t of tools) { assert.ok(t.title && t.description); assert.equal(t.inputSchema.type, 'object'); assert.ok(!Array.isArray(t.inputSchema.properties)); }
 
   // Reading: what is coming up, a part at a time; the ideas, what is out with its links, and the deleted ones when asked.
@@ -137,7 +137,7 @@ try {
   assert.equal((await tool('read_post', { post: 'a' })).version, 4);
 
   // Writing a new one: a draft, whatever is sent along.
-  const n = await tool('create_post', { title: 'New', text: 'Words', date: day(9), media: ['https://x.co/b.jpg'] }); assert.deepEqual([n.version, n.approved, n.date, n.account, n.networks.length], [1, false, day(9), 'me', 4]); assert.ok(kept().posts.some((p) => p.id === n.post && !p.approved));
+  const n = await tool('create_post', { title: 'New', text: 'Words', date: day(9), asked: true, media: ['https://x.co/b.jpg'] }); assert.deepEqual([n.version, n.approved, n.date, n.account, n.networks.length], [1, false, day(9), 'me', 4]); assert.ok(kept().posts.some((p) => p.id === n.post && !p.approved));
   { // Claude's own new version counts as made from the text as it is now, also a short post saved again word for word.
     const of = (id) => kept().posts.find((p) => p.id === id).adapted, s = await tool('create_post', { text: 'Short', notes: `X OF ${n.post}: list`, networks: ['x'] }), first = of(s.post);
     const m = await tool('edit_post', { post: n.post, version: 1, x: ['On X'] }), made = of(n.post); assert.ok(made && made === first);
@@ -153,8 +153,39 @@ try {
   assert.match((await tool('create_post', { text: 'x', keyword: 'META' })).error, /keyword/);
 
   // Moving: another day, another time, or no day.
-  const m = await tool('move_post', { post: 'a', date: day(21), time: '18:30' }); assert.deepEqual([m.date, m.time], [day(21), '18:30']); assert.equal((await tool('move_post', { post: 'a', date: '' })).date, '');
-  for (const [o, why] of [[{ date: '2027-02-30' }, /date/i], [{ date: day(1), time: '9' }, /time/i], [{ date: null }, /date/i]]) assert.match((await tool('move_post', { post: 'a', ...o })).error, why);
+  const m = await tool('move_post', { post: 'a', date: day(21), time: '18:30', asked: true }); assert.deepEqual([m.date, m.time], [day(21), '18:30']); assert.equal((await tool('move_post', { post: 'a', date: '' })).date, '');
+  for (const [o, why] of [[{ date: '2027-02-30' }, /date/i], [{ date: day(1), time: '9' }, /time/i], [{ date: null }, /date/i]]) assert.match((await tool('move_post', { post: 'a', asked: true, ...o })).error, why);
+
+  // A LinkedIn post of Rihards gets a day only after the readers passed it, or when Rihards named the day. Ideas, X posts and Mārketinga Skola are left alone.
+  const unread = await tool('create_post', { text: 'Nobody read me', notes: 'REVIEWER 2027-01-02: NOT YET, 5 of 10. A PASS would be nice' });
+  for (const r of [await tool('create_post', { text: 'x', date: day(4) }), await tool('move_post', { post: unread.post, date: day(4) })]) assert.match(r.error, /Nobody has read/);
+  assert.equal(kept().posts.find((p) => p.id === unread.post).date, '');
+  for (const o of [{ account: 'ms' }, { kind: 'idea' }, { networks: ['x'] }, { notes: 'REVIEWER 2027-01-02: PASS, 8 of 10' }]) assert.equal((await tool('create_post', { text: 'x', date: day(4), ...o })).date, day(4));
+
+  // What Rihards said about a post is there when Claude reads it. A new text answers what was said about the text, and only that; a second try counts instead of the first.
+  const desk = async (b) => { const r = await json('/api/posts.php', b, { origin: site, cookie: '__Host-desk=' + cookie }); assert.equal(r.status, 200, JSON.stringify([b, r.json])); return r.json.post ?? r.json; };
+  let f = await tool('create_post', { title: 'Talked about', text: 'A' }); assert.equal(f.feedback, undefined);
+  await desk({ do: 'say', id: f.post, rev: 1, about: 'text', say: 'Shorter' }); await desk({ do: 'say', id: f.post, rev: 2, about: 'picture', say: 'Show the tube' });
+  f = await tool('read_post', { post: f.post }); assert.deepEqual(f.feedback, [{ about: 'text', said: 'Shorter', open: true }, { about: 'picture', said: 'Show the tube', open: true }]);
+  f = await tool('edit_post', { post: f.post, version: f.version, notes: 'n' }); assert.ok(f.feedback.every((x) => x.open)); f = await tool('edit_post', { post: f.post, version: f.version, text: 'B' }); assert.deepEqual(f.feedback.map((x) => x.open), [false, true]);
+  f = await tool('edit_post', { post: f.post, version: f.version, text: 'B2' }); await desk({ do: 'say', id: f.post, rev: f.version, about: 'text', say: 'Warmer' }); f = await tool('edit_post', { post: f.post, version: f.version + 1, text: 'C' });
+  const sent = async (name, type, to, body = name) => { const d = new FormData(); d.set('file', new Blob([body], { type }), name); const r = await fetch(to, { method: 'POST', body: d }); return { status: r.status, json: await r.json() }; };
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  const link = (await tool('upload_link')).upload; assert.match(link, new RegExp(`^${site}/api/media\\.php/[0-9a-f]{64}$`)); assert.ok(!fs.readFileSync(tmp + '/uploads.json', 'utf8').includes(link.split('/').pop())); assert.equal(fs.statSync(tmp + '/uploads.json').mode & 0o077, 0);
+  const got = await sent('a.png', 'image/png', link, png); assert.equal(got.status, 200); assert.match(got.json.url, /\/api\/media\.php\/[0-9a-f]{32}\.png$/); assert.equal((await fetch(got.json.url)).headers.get('content-type'), 'image/png');
+  assert.equal((await sent('a.png', 'image/png', link, png)).status, 403); // once
+  for (const key of ['', '0'.repeat(64), got.json.url.split('/').pop()]) assert.equal((await sent('a.png', 'image/png', site + '/api/media.php/' + key, png)).status, 403, key);
+  assert.equal((await sent('a.php', 'image/png', (await tool('upload_link')).upload, '<?php echo 1;')).status, 400);
+  { const old = (await tool('upload_link')).upload, s = JSON.parse(fs.readFileSync(tmp + '/uploads.json', 'utf8')); for (const k in s) s[k] = now() - 1; fs.writeFileSync(tmp + '/uploads.json', JSON.stringify(s)); assert.equal((await sent('a.png', 'image/png', old, png)).status, 403); }
+  f = await tool('edit_post', { post: f.post, version: f.version, media: [got.json.url] }); assert.ok(f.feedback.every((x) => !x.open));
+
+  // Reading it back to learn from: the newest first, with the text before, Claude's, and today's where that is another one. Also about a post that is gone.
+  await desk({ do: 'save', id: f.post, rev: f.version, set: { text: 'C by hand' } }); await desk({ do: 'say', id: f.post, rev: f.version + 1, about: 'note', say: 'Better' });
+  const said = await tool('list_feedback'), of2 = Object.fromEntries(said.feedback.map((x) => [x.said, x])); assert.equal(said.more, 0); assert.deepEqual(said.thrown_out, []); assert.equal(new Set(said.feedback.map((x) => x.id)).size, 4);
+  assert.deepEqual([of2.Shorter, of2.Warmer, of2['Show the tube'], of2.Better].map((x) => [x.before, x.after, x.today]), [['A', 'B2', 'C by hand'], ['B2', 'C', 'C by hand'], [[], [got.json.url], undefined], ['C by hand', undefined, undefined]]);
+  assert.deepEqual((await tool('list_feedback', { since: day(1) })).feedback, []); assert.match((await tool('list_feedback', { since: 'x' })).error, /date/i); assert.equal((await tool('list_feedback', { skip: 3 })).feedback.length, 1);
+  await desk({ do: 'trash', id: f.post }); assert.ok((await tool('list_feedback')).feedback.every((x) => x.thrown_out)); await desk({ do: 'purge', ids: [f.post] });
+  const left = await tool('list_feedback'); assert.deepEqual([left.feedback.length, left.feedback.every((x) => x.thrown_out && !x.today), left.thrown_out.map((x) => [x.title, x.start])], [4, true, [['Talked about', 'C by hand']]]);
 
   // Approved, out or deleted: read only. What Rihards said yes to is what goes out, and nothing here reaches Zernio.
   const was = JSON.stringify(kept().posts.filter((p) => ['ok', 'out', 'gone'].includes(p.id)));
