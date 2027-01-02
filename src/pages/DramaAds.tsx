@@ -126,10 +126,10 @@ const measured = [
 
 const LONG = 180;
 const live: [number, string][] = [
-  [406, "23 Oct"], [372, "19 Oct"], [60, "10 Sep"], [273, "10 Sep"], [970, "22 Dec"],
-  [220, "16 Dec"], [381, "12 Nov"], [92, "28 Aug"], [25, "10 Dec"], [1238, "20 Dec"],
-  [404, "22 Nov"], [404, "13 Oct"], [86, "18 Oct"], [102, "24 Nov"], [970, "22 Dec"],
-  [182, "24 Nov"], [37, "3 Nov"], [0, "11 Dec"], [667, "30 Oct"], [363, "23 Nov"],
+  [970, "22 Dec"], [571, "22 Dec"], [220, "16 Dec"], [406, "23 Oct"], [372, "19 Oct"],
+  [60, "10 Sep"], [273, "10 Sep"], [381, "12 Nov"], [92, "28 Aug"], [37, "3 Nov"],
+  [970, "22 Dec"], [86, "18 Oct"], [404, "22 Nov"], [404, "13 Oct"], [297, "24 Nov"],
+  [363, "23 Nov"], [0, "15 Nov"], [182, "24 Nov"], [410, "21 Dec"], [0, "14 Dec"],
 ];
 const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
 const liveMax = Math.max(...live.map(([n]) => n));
@@ -702,8 +702,8 @@ const DramaAds = () => {
         <Section id="live">
           <SectionHeader
             kicker="Already running"
-            title="A face cream's most-shown ad is almost seven minutes long."
-            lead="Koriderm keeps paying for long ones: 13 of its 20 most-shown live ads run longer than three minutes, and the top two have been running since October."
+            title="The ad this face cream shows most is 16 minutes long."
+            lead="Koriderm keeps paying for long ones: 14 of its 20 most-shown live ads run longer than three minutes, and ten of those longer than six."
           />
           <figure className="mt-14 max-w-[820px] mx-auto">
             <div className="relative h-[240px] flex items-end gap-0.5 sm:gap-1.5 border-b border-brand-edge" aria-hidden="true">
@@ -752,7 +752,7 @@ const DramaAds = () => {
               >
                 Meta Ad Library
               </a>{" "}
-              on 27 December 2026. One of the 20 has no video. They are not a client of mine, and the library doesn't show
+              on 2 January 2027. Two of the 20 have no video. They are not a client of mine, and the library doesn't show
               what an ad earns.
             </figcaption>
           </figure>

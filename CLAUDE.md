@@ -50,7 +50,7 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
   - Delivery is "under a week" (his word, 27 December; it was three weeks).
   - **No "you pay nothing" promise** and no guarantee of results (he took it off on 27 December: the product itself may be the problem).
   - No results are claimed until an ad has produced some, and the page never says that there are none ("don't say this on a sales page", 27 December). The `animated` and `kinds` pictures were drawn for the page (no client, no
-    film); never name a film studio beside them. The `live` chart is a dated snapshot of Koriderm's Ad Library page (27 Dec 2026):
+    film); never name a film studio beside them. The `live` chart is a dated snapshot of Koriderm's Ad Library page (2 January 2027):
     re-read it and change the date together.
   - The ways in are "AI drama ads" in the site menu and `DramaBand` on the homepage, after the five offers. The form is `ContactForm` with `type="drama-ads"` (in `RZ_TYPES`),
     because `/apply` turns away anyone under EUR 10K a month.
@@ -216,6 +216,7 @@ Five routes in `src/App.tsx`, English only (see Languages), plus a NotFound catc
     the box under each post. "Rewrite with Claude" and "Make a picture" save the words and open Claude with the job typed in, like the button above; the
     skills are `rewrite-post` and `post-picture` on the Mac. The address never carries the words. Each is kept in the post's `said`: `{ id, at, about, say, was, now }`,
     where `was` is the text or the pictures it was about and `now` what Claude made of it. An edit through the connector answers what was open, Rihards's own edits don't.
+    What is said in a chat comes in with `save_feedback`.
     The weekly run on the Mac learns from `list_feedback`.
   - **Delete for good** (same day, also asked for): only from Deleted, with its uploaded pictures unless another post has them too, and refused while Zernio still has it.
     `thrown` in `posts.json` keeps the name, the first 200 characters and what was said, so that nobody suggests it again. The daily copies hold the rest for a month.
