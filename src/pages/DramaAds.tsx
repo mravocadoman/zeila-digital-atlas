@@ -17,6 +17,7 @@ import o5 from "@/assets/drama/o5.webp";
 import filmPoster from "@/assets/drama/poster.webp";
 import pillowsPoster from "@/assets/drama/poster-pillows.webp";
 import truckPoster from "@/assets/drama/poster-truck.webp";
+import motherPoster from "@/assets/drama/poster-mother.webp";
 import fParcel from "@/assets/drama/f-parcel.webp";
 import fWife from "@/assets/drama/f-wife.webp";
 import f1989 from "@/assets/drama/f-1989.webp";
@@ -47,6 +48,7 @@ import aFelt from "@/assets/drama/a-felt.webp";
  * sales page"): add numbers only once an ad has produced them.
  * "For Pillows" (added 29 December, his pick of the versions: piano and violin) is the ad for this very page. The words beside it
  * don't give the ending away. "The proposal truck" (his pick, 30 December) is a 23-second canvas ad for Motor Portraits.
+ * "Next to Your Mother" (2 January 2027, his word: "put in our drama ads portfolio") is the 91-second cartoon for Fitosauna.
  * Every plan has a launch price and a regular one (his wish, 27 December: the lower prices as a temporary discount). The page
  * says they are for the first clients. They end once the first films have run as ads (not said on the page). No countdown and no "was": the regular price is what
  * comes after. When it ends, put `regular` into `price`. The preview tags in vite.config.ts repeat the lowest price.
@@ -61,6 +63,16 @@ const openings = [
 
 /** The other films, under the first one. To add one: the mp4 (720p) in public/video/drama, its first good frame as the poster, a row here. */
 const films = [
+  {
+    id: "next-to-your-mother",
+    src: "/video/drama/next-to-your-mother.mp4",
+    poster: motherPoster,
+    label: "Next to Your Mother, the whole film for Fitosauna, with captions",
+    cta: "Watch it, 91 seconds",
+    title: "He did it next to her mother.",
+    body: "He confesses in the car, in traffic, with her mother on the back seat. It gets worse before she finds out what he means.",
+    last: "A cartoon for Fitosauna, told in 91 seconds.",
+  },
   {
     id: "for-pillows",
     src: "/video/drama/for-pillows.mp4?v=2",
@@ -443,13 +455,13 @@ const DramaAds = () => {
         <Hero />
 
         <Section id="more-films">
-          <SectionHeader kicker="More films" title="A marriage on the edge, and a proposal." />
+          <SectionHeader kicker="More films" title="A confession, a marriage on the edge, and a proposal." />
           <div className="mt-12 md:mt-14">
-            <Row label="More films" cols="md:grid-cols-2 md:gap-10" basis="[&>li]:basis-[82%]">
+            <Row label="More films" cols="md:grid-cols-3 md:gap-10" basis="[&>li]:basis-[82%]">
               {films.map((f) => (
-                <li key={f.id} id={f.id} className="md:grid md:grid-cols-[230px_1fr] md:items-center md:gap-7">
+                <li key={f.id} id={f.id}>
                   <Film src={f.src} poster={f.poster} label={f.label} cta={f.cta} />
-                  <div className="mt-6 md:mt-0">
+                  <div className="mt-6">
                     <h3 className="text-[22px] md:text-[24px] leading-tight">{f.title}</h3>
                     <p className="mt-3 text-[15px] leading-relaxed text-foreground">{f.body}</p>
                     <p className="mt-3 text-[15px] leading-relaxed text-white">{f.last}</p>
